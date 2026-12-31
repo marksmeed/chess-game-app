@@ -1027,7 +1027,7 @@ function mark(){clearMarks();const add=(...a)=>{const m=flat(...a);dyn.add(m);ma
  for(const m of opts){const hit=m.c>=0&&m.c===m.t,y=.13*(holes()&&tun(S).includes(m.t))+.03;add(hit?hitE:goE,mEdge,m.t,y).userData.pulse=1;const x=add(hit?hitG:goG,m.c>=0?mHit:mGo,m.t,y+.004);x.renderOrder=2;if(m.t!==m.l){add(hitE,mEdge,m.l,.15);add(hitG,m.c>=0?mHit:mGo,m.l,.154).renderOrder=2}x.userData.pulse=1}
  if(blocking)S.b.forEach((_,q)=>{if(canBlock(S,q))add(dotG,mSel,q)})}
 function buttons(){const x=me(),mine=x===S.turn&&!busy&&!over;$('markb').hidden=!S.vip||x<0||over;$('markb').disabled=!mine;$('markb').textContent=G.mode==='pass'?'Hold to see your marked piece':'Show my marked piece';$('blk').hidden=W!==1||!!S.md||x<0;$('snz').hidden=!snzMove()||busy||over;if(x>=0){$('blk').textContent=blocking?'Cancel':`Block (${S.left[x]} left)`;$('blk').disabled=!mine||!blocking&&(S.left[x]<1||S.blk[x]>=0||inCheck(S,x))}$('blk').setAttribute('aria-pressed',blocking);
- $('replay').hidden=!solo()&&G.mode!=='pass'||G.mode==='pass'&&(set.spin||secret())||over||!S.ply;$('replay').disabled=!canReplay();$('undo').hidden=x<0||G.mode==='pass'&&secret()||G.mode==='net'&&!(x===S.turn&&S.blk[x]>=0);$('undo').disabled=busy||over||!hist.length;$('hint').hidden=!S||!hintable();$('hint').disabled=busy||S.turn!==x;$('stop').hidden=G.mode!=='watch';lesButtons();$('acts').hidden=[...$('acts').children].every(b=>b.hidden)}
+ $('replay').hidden=!solo()&&G.mode!=='pass'||G.mode==='pass'&&(set.spin||secret())||over||!S.ply;$('replay').disabled=!canReplay();$('undo').hidden=x<0||G.mode==='pass'&&secret()||G.mode==='net'&&!(x===S.turn&&S.blk[x]>=0);$('undo').disabled=busy||over||!hist.length;$('hint').hidden=!S||!hintable();$('hint').disabled=busy||S.turn!==x;$('stop').hidden=G.mode!=='watch';lesButtons();caseButtons();$('acts').hidden=[...$('acts').children].every(b=>b.hidden)}
 function pick(q){if(q>=0&&q!==sel)hello(q);sel=q;opts=q<0?[]:legal(S).filter(m=>m.f===q&&!m.sn);mark();buttons()}
 /* ---------- Check: impossible to miss, with or without animations and sound ---------- */
 let told='';
@@ -1049,7 +1049,7 @@ function announce(){const t=threat();if(!t){told='';return}const key=epoch+':'+S
 function checkTip(t){if(!t.all.length)return S.md==='maze'?'The beast is about to pounce on your king. Move the king!':S.md==='spikes'?'Spikes are about to come up under your king. Move the king!':'The floor is about to fall from under your king. Move the king!';
  const extra=t.floor?' And that square is about to be very bad news.':'';if(t.all.length>1)return'More than one enemy is after your king. Get the king out of there!'+extra;if(!t.seen.length)return'Something in the dark is after your king. Move the king, or get in the way.'+extra;
  const m=t.seen[0],p=S.b[m.f],n=nameOf(p).toLowerCase(),far=m.t!==m.l||Math.max(Math.abs((m.f/BW|0)-(t.k/BW|0)),Math.abs(m.f%BW-t.k%BW))>1&&(S.md==='swap'?SWAP[p.t]:p.t)!=='n';return`The ${n} is about to take your king! Move the king${far?', get in the way,':''} or take the ${n}.`+extra}
-const prompt=()=>{if(G.les)return lesPrompt();const ch=inCheck(S,S.turn);scared=ch?S.b[kingAt(S,S.turn)]?.id??-1:-1;announce();const th=ch&&S.turn===me()&&threat();if(th){say(!th.all.length?'Move your king!':G.mode==='pass'?`Check! ${sidesName(S.turn)}, save your king`:'Check! Save your king',checkTip(th));return}if(watching())say(sidesName(S.turn)+' to move'+(ch?', in check':''),tipNow());else if(G.mode==='pass')say(ch?`Check! ${sidesName(S.turn)}, save your king`:sidesName(S.turn)+' to move',tipNow());else if(S.turn===me())say(ch?'Check! Save your king':'Your turn',tipNow())};
+const prompt=()=>{if(G.cs)return;if(G.les)return lesPrompt();const ch=inCheck(S,S.turn);scared=ch?S.b[kingAt(S,S.turn)]?.id??-1:-1;announce();const th=ch&&S.turn===me()&&threat();if(th){say(!th.all.length?'Move your king!':G.mode==='pass'?`Check! ${sidesName(S.turn)}, save your king`:'Check! Save your king',checkTip(th));return}if(watching())say(sidesName(S.turn)+' to move'+(ch?', in check':''),tipNow());else if(G.mode==='pass')say(ch?`Check! ${sidesName(S.turn)}, save your king`:sidesName(S.turn)+' to move',tipNow());else if(S.turn===me())say(ch?'Check! Save your king':'Your turn',tipNow())};
 function status(){const v=G.quit||verdict(S,seenL);if(!v){prompt();return}
  over=true;sync();const mate=v.win>=0,won=v.win,you=solo(),kings=S.b.filter(p=>p&&p.t==='k').length===2&&S.md!=='lose',topple=v.how==='mate'||v.how==='pit';
  const head=!mate?'It\u2019s a draw':you?(won===G.side?'You win!':sidesName(won)+' win!'):sidesName(won)+' win!',why=v.how==='mate'&&you&&won!==G.side?'Your king is trapped.':HOW[v.how](v);if(crowd){crowd.T=1e9;crowd.d.forEach((d,i)=>d.set(!mate?'shrug':i===won?'cheer':'sad'))}
@@ -1061,14 +1061,14 @@ let mind=null,asks={},askId=0;
 (async()=>{try{const t=await(await fetch('rules.js')).text(),w=new Worker(URL.createObjectURL(new Blob([t],{type:'text/javascript'})));w.onmessage=e=>{mind=w;const f=asks[e.data.id];delete asks[e.data.id];f&&f(e.data)};w.onerror=()=>{mind=null};w.postMessage({id:0,s:remember(fresh(0)),level:1,o:{ms:30}})}catch(e){mind=null}})();
 function ask(s,level,o){const here=()=>brain(s,level,{...o,ms:Math.min(o.ms,300)});if(!mind)return Promise.resolve(here());
  return new Promise(r=>{const id=++askId;let done=0;const end=x=>{if(!done){done=1;r(x)}};asks[id]=end;setTimeout(()=>{if(!done){mind=null;end(here())}},o.ms+5000);mind.postMessage({id,s,level,o})})}
-async function next(){if(G.les)return lesNext();const E=epoch;busy=true;if(!legal(S).length&&(S.blk[0]>=0||S.blk[1]>=0)){S={...S,blk:[-1,-1]};sync()}buttons();keep();
+async function next(){if(G.cs)return caseNext();if(G.les)return lesNext();const E=epoch;busy=true;if(!legal(S).length&&(S.blk[0]>=0||S.blk[1]>=0)){S={...S,blk:[-1,-1]};sync()}buttons();keep();
  if(G.mode==='pass'&&!over){if(!verdict(S,seenL)){if(secret()){await hold(news?900:0);if(E!==epoch)return;await handover();if(E!==epoch)return}else if(set.spin&&view!==S.turn){await hold(250);if(E!==epoch)return;await swing(S.turn);if(E!==epoch)return}else if(S.vip&&!set.spin&&view){setView(0);sync()}}}
  busy=false;status();mark();buttons();keep();music();if(S.vip&&S.ply<2&&!over&&S.turn===me())setPeek(true,5500);if(over||S.turn===me())return;if(G.mode==='net')return netNext();
  busy=true;buttons();if(!watching())say(sidesName(S.turn)+' are thinking',tipNow());
  const w=watching(),[x]=await Promise.all([ask(S,w?2:G.level,{fog:fog(),seen:seenL,showy:w,...(!w&&G.str?{str:G.str}:{}),ms:!w&&G.str?G.md==='normal'&&S.big&&!fog()?3000:S.big||G.str>7?1700:900:!w&&G.level===5?3000:S.big&&G.level===3?1700:900}),hold(w?(set.anim?450:900):0)]);if(E!==epoch)return;if(G.silly&&!inCheck(S,S.turn)&&Math.random()<G.silly){const L=legal(S);x.m=L[Math.random()*L.length|0]}while(screen==='pause'||screen==='set'||screen==='how'||screen==='look'||screen==='idea'||screen==='piece'){await hold(200);if(E!==epoch)return}
  if(x.q>=0){await placeBlock(x.q);await hold(300);if(E!==epoch)return}await play(x.m);if(E!==epoch)return;next()}
 async function placeBlock(q){const i=S.turn;S=withBlock(S,q);const m=blkMesh[i]=barrier(q);say(i!==me()?sidesName(i)+' dropped a roadblock':'Roadblock down. Now make your move',WORLDS[1].tip);await tween(330,t=>m.position.y=3.5*(1-t),'in');snd('stomp');shake=calm.matches?0:.1;puffs(at(q),7,1.5)}
-async function tapSq(q){audio();if(G.les&&LT.phase!=='go'){if(LT.phase==='talk')lesPress();return}const x=me();if(busy||over||screen||x!==S.turn)return;if(peek)setPeek(false);const E=epoch;
+async function tapSq(q){audio();if(G.cs)return caseTap(q);if(G.les&&LT.phase!=='go'){if(LT.phase==='talk')lesPress();return}const x=me();if(busy||over||screen||x!==S.turn)return;if(peek)setPeek(false);const E=epoch;
  if(blocking){if(canBlock(S,q)&&legal(withBlock(S,q)).length){const before=S;blocking=false;busy=true;clearMarks();await placeBlock(q);if(E!==epoch)return;hist.push(before);busy=false;mark();buttons();keep()}else say('Pick a square with a dot');return}
  const m=opts.find(m=>m.t===q)||opts.find(m=>m.l===q)||opts.find(m=>m.c===q);if(m)return commit(m);
  const p=S.b[q],D=WORLDS[W];if(p&&p.s===x&&(q!==sel||G.les)){pick(q);snd('tap');if(!G.les)say(nameOf(p),(p.sick>0?p.t==='k'?'Sick! Can\u2019t take anyone until cured. ':`Sick: ${p.sick} ${p.sick>1?'turns':'turn'} left. The red cross cures it. `:S.vip&&S.vip[x]===p.id&&solo()?'This is your marked piece. Guard it! ':'')+movesLike(p)+(opts.length?(opts.some(m=>m.c>=0)?'Red ring: smash them. Green dot: move there.':'Tap a green dot to move there.'):'No moves from here right now.'));const o=objs.get(p.id);turn(o,.25+(view?Math.PI:0),220);squash(o,.25,240)}
@@ -1077,7 +1077,7 @@ async function tapSq(q){audio();if(G.les&&LT.phase!=='go'){if(LT.phase==='talk')
 const ray=new T.Raycaster,pl=new T.Plane(new T.Vector3(0,1,0),0);
 function hitSq(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);let best=-1,bd=1e9;const P=new T.Vector3;
  // where bodies overlap on screen, take the one whose middle is nearest the finger
- S.b.forEach((p,q)=>{if(!p)return;if(p.s!==me()&&!opts.some(m=>m.c===q))return;const o=objs.get(p.id),a=at(q),r=ray.ray.intersectBox(new T.Box3(new T.Vector3(a.x-.4,0,a.z-.4),new T.Vector3(a.x+.4,o.h*.9,a.z+.4)),P);if(r){P.set(a.x,o.h*.42,a.z).project(cam);const d=Math.hypot((P.x+1)/2*innerWidth-x,(1-P.y)/2*innerHeight-y);if(d<bd){bd=d;best=q}}});
+ S.b.forEach((p,q)=>{if(!p)return;if(!G.cs&&p.s!==me()&&!opts.some(m=>m.c===q))return;const o=objs.get(p.id),a=at(q),r=ray.ray.intersectBox(new T.Box3(new T.Vector3(a.x-.4,0,a.z-.4),new T.Vector3(a.x+.4,o.h*.9,a.z+.4)),P);if(r){P.set(a.x,o.h*.42,a.z).project(cam);const d=Math.hypot((P.x+1)/2*innerWidth-x,(1-P.y)/2*innerHeight-y);if(d<bd){bd=d;best=q}}});
  const g=ray.ray.intersectPlane(pl,new T.Vector3);let f=-1;if(g){const c=Math.round(g.x+(BW-1)/2),r=Math.round(g.z+(BH-1)/2);if(c>=0&&c<BW&&r>=0&&r<BH)f=r*BW+c}
  if(f>=0&&(blocking||opts.some(m=>m.t===f)))return f;return best>=0?best:f}
 for(const n of['click','pointerup','keydown'])addEventListener(n,e=>{if(!S&&e.key!=='Tab'&&e.target.id!=='title')e.stopPropagation()},true); // nothing to press until the figures have loaded
@@ -1226,7 +1226,7 @@ async function commit(m){if(G.les)return lesMove(m);if(peek)setPeek(false);const
 
 /* ---------- Starting, saving, turning the board ---------- */
 const bigOf=g=>!!sizes(g.md||'').includes(1)&&(g.md==='normal'&&!g.small||!!g.big);
-function start(g,s){if(g.mode!=='net')hangUp();peek=false;clearTimeout(peekT);G={...g};closeStage();recruit(G.foe,G.w,G.army);if(G.md==='mate3'&&G.n===undefined)G.n=Math.random()*MATES.length|0;S=s||G.les&&lesState(G.les)||without(dealt(G.daily,()=>fresh(G.w,G.md,G.n,bigOf(G),G.mode==='home'&&!G.setup?2:canMix(G.md||'')&&G.mix?1:0)),G.gone);if(G.thin&&!s)S.b=S.b.map((p,q)=>p&&'pk'.includes(p.t)&&!G.thin.includes(q)?p:null);resize(S);setup(G.w);seatCrowd();if(foe==='hens')loadHens();if(!S.mem)S=remember(S);hist=[];seenL=[...(G.seen||[])];news='';sel=-1;opts=[];mLastSq=[];lastPlay=null;replaying=false;over=blocking=false;cursor=-1;curM.visible=false;cs.x=cs.z=cs.k=cs.t=0;camRun++;uvRun++;uv.k=1;uv.x=uv.z=0;$('wide').hidden=true;if(!s)Promise.resolve().then(()=>{if(S&&!S.ply)lineUp()});setView(solo()?G.side:G.mode==='pass'&&(set.spin||secret())?S.turn:0);sync();$('where').textContent=G.les?LES[G.les-1].t:G.daily?dailyOf(G.daily).n:G.story?LV().t:S.md?gameName(G).split(': ').pop().replace(/^./,c=>c.toUpperCase()):WORLDS[W].tab;$('where').hidden=false;fit();next()}
+function start(g,s){if(g.mode!=='net')hangUp();peek=false;clearTimeout(peekT);G={...g};closeStage();recruit(G.foe,G.w,G.army);if(G.md==='mate3'&&G.n===undefined)G.n=Math.random()*MATES.length|0;S=s||G.cs&&caseState(G.cs)||G.les&&lesState(G.les)||without(dealt(G.daily,()=>fresh(G.w,G.md,G.n,bigOf(G),G.mode==='home'&&!G.setup?2:canMix(G.md||'')&&G.mix?1:0)),G.gone);if(G.thin&&!s)S.b=S.b.map((p,q)=>p&&'pk'.includes(p.t)&&!G.thin.includes(q)?p:null);resize(S);setup(G.w);seatCrowd();if(foe==='hens')loadHens();if(!S.mem)S=remember(S);hist=[];seenL=[...(G.seen||[])];news='';sel=-1;opts=[];mLastSq=[];lastPlay=null;replaying=false;over=blocking=false;cursor=-1;curM.visible=false;cs.x=cs.z=cs.k=cs.t=0;camRun++;uvRun++;uv.k=1;uv.x=uv.z=0;$('wide').hidden=true;if(!s)Promise.resolve().then(()=>{if(S&&!S.ply)lineUp()});setView(solo()?G.side:G.mode==='pass'&&(set.spin||secret())?S.turn:0);sync();$('where').textContent=G.cs?CASES[G.cs-1].t:G.les?LES[G.les-1].t:G.daily?dailyOf(G.daily).n:G.story?LV().t:S.md?gameName(G).split(': ').pop().replace(/^./,c=>c.toUpperCase()):WORLDS[W].tab;$('where').hidden=false;fit();next()}
 /* ---------- How strong the computer plays ----------
    set.skill is how well this player plays, 1 to 10. It starts from what they say and moves a little after each game, never during one. */
 const STEPS=['Sleepy hen','Garden gnome','Sunday driver','Tea break champion','Bus driver','Allotment king','Shed genius','Chess club captain','Retired spy','Somebody\u2019s gran'],SAID=[1,3,6];
@@ -1356,7 +1356,7 @@ $('s-shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('goshop').onclick=()=>{audio();drawShop();show('shop')};$('shopback').onclick=()=>{if(shopBack==='army'){shopBack='';openArmy()}else $('gohome').click()};
 
 /* ---------- Achievements ---------- */
-const ACH=[['star','Star Pupil','Finish all twelve of Trevor\u2019s lessons'],['bunker','Above Ground','Finish the bunker chapter of the story'],['win','Off the Starting Line','Beat the computer for the first time'],['hard','Giant Toppler','Beat the computer at 5 or more out of 10'],['gap','Mind the Gap','Take a piece through a wormhole'],['block','Road Closed','Win a game where you used a roadblock'],['fog','Who Turned Out the Lights?','Win a game in fog'],['pawn','Small But Mighty','Trap the king with a pawn'],['crown','Promotion Day','Get a pawn to the far side'],['tea','Tea Break','Finish a game in a draw'],['pass','Good Sports','Finish a game of pass and play'],['tour','World Tour','Win in all four worlds'],['med','Just What the Doctor Ordered','Cure a sick piece in Plague'],['three','Three Is Plenty','Solve a Win in three puzzle'],['crowd','Crowd Control','Beat the mob with the king\u2019s side'],['maze','Fresh Air','Get your king out of the maze'],['lose','Champion Loser','Win on Opposite Day by losing everything']];
+const ACH=[['sleuth','Bean Detective','Solve every case in Trevor\u2019s case book'],['star','Star Pupil','Finish all twelve of Trevor\u2019s lessons'],['bunker','Above Ground','Finish the bunker chapter of the story'],['win','Off the Starting Line','Beat the computer for the first time'],['hard','Giant Toppler','Beat the computer at 5 or more out of 10'],['gap','Mind the Gap','Take a piece through a wormhole'],['block','Road Closed','Win a game where you used a roadblock'],['fog','Who Turned Out the Lights?','Win a game in fog'],['pawn','Small But Mighty','Trap the king with a pawn'],['crown','Promotion Day','Get a pawn to the far side'],['tea','Tea Break','Finish a game in a draw'],['pass','Good Sports','Finish a game of pass and play'],['tour','World Tour','Win in all four worlds'],['med','Just What the Doctor Ordered','Cure a sick piece in Plague'],['three','Three Is Plenty','Solve a Win in three puzzle'],['crowd','Crowd Control','Beat the mob with the king\u2019s side'],['maze','Fresh Air','Get your king out of the maze'],['lose','Champion Loser','Win on Opposite Day by losing everything']];
 let toasts=[],toasting=false;const real=()=>G.mode==='pass'||solo();
 function award(id){if(!real()||set.ach[id])return;set.ach[id]=1;store.put();toasts.push(ACH.find(a=>a[0]===id)[1]);if(!toasting)popToast()}
 async function popToast(){toasting=true;while(toasts.length){{const q=toasts.shift();$('toastk').textContent=Array.isArray(q)?q[0]:'Achievement';$('toastt').textContent=Array.isArray(q)?q[1]:q}$('toast').hidden=false;snd('win');await hold(3200);$('toast').hidden=true;await hold(250)}toasting=false}
@@ -1573,7 +1573,7 @@ function openLevel(n){lvl=n;const L=LEVELS[n-1],st=set.story;if(!st.seen[n]){aud
  $('lvh').textContent=`${n}. ${L.t}`;$('lvd').textContent=skillNow()>=5&&L.d2||L.d;$('lvg').textContent=L.goal;$('lvs').textContent=L.sec;$('lvsn').textContent=st.sec[n]?'\u2605 Secret mission, done':'Secret mission, 15 extra scrap';$('lvscene').hidden=false;lesOffer(n);show('level')}
 function beginLevel(n){closeStage();play1({mode:'ai',w:3,side:0,fog:false,story:n,foe:LEVELS[n-1].foe,...LEVELS[n-1].g})}
 /* Trevor and his rival watch from the back of the board, and react to everything */
-function seatCrowd(){if(crowd)crowd.g.parent&&crowd.g.parent.remove(crowd.g);crowd=null;if(!G.story&&!G.les)return;const g=new T.Group,L=G.les?LEVELS[0]:LV(),z=-BH/2-1.1,x=BW/2-.3,f=BW>6?.82:.92,me1=new Doll('trevor',g,-x,z,.35,f),him=new Doll(L.who,g,x,z,-.35,L.who==='mate'?f*1.15:f*.85);wear2(me1,'band1R','band1L');me1.lift=him.lift=-.36;scene.add(g);crowd={g,d:[me1,him],T:0}}
+function seatCrowd(){if(crowd)crowd.g.parent&&crowd.g.parent.remove(crowd.g);crowd=null;if(!G.story&&!G.les&&!G.cs)return;const g=new T.Group,L=G.les||G.cs?LEVELS[0]:LV(),z=-BH/2-1.1,x=BW/2-.3,f=BW>6?.82:.92,me1=new Doll('trevor',g,-x,z,.35,f),him=new Doll(L.who,g,x,z,-.35,L.who==='mate'?f*1.15:f*.85);wear2(me1,'band1R','band1L');me1.lift=him.lift=-.36;scene.add(g);crowd={g,d:[me1,him],T:0}}
 function crowdSee(side,taken){if(!crowd)return;const big='qr'.includes(taken);crowd.d[side].set('cheer');crowd.d[1-side].set(big?'panic':side?'cross':'sad');crowd.T=clock+(big?2.4:1.7);if(crowd.d[side].who==='mate'||crowd.d[1-side].who==='mate')cluck(.6)}
 function crowdFrame(dt,still){if(!crowd)return;crowd.g.visible=!cine;if(crowd.T&&clock>crowd.T&&!over){crowd.T=0;crowd.d.forEach(d=>d.set('idle'))}if(!crowd.T&&!over&&S&&!busy)crowd.d[S.turn].mood==='idle'&&S.turn===0&&clock%14>11?crowd.d[0].set('think'):crowd.d[0].mood==='think'&&clock%14<11&&crowd.d[0].set('idle');for(const d of crowd.d)d.step(dt,still)}
 /* What Trevor says at the end. Each level's first win has its own line; the rest take turns, so no joke wears out */
@@ -1616,6 +1616,7 @@ const playAs=id=>{fromShop=false;const w=pickG.w;setupFor('ai',{side:0,army:[id,
 /* ---------- Daily challenge: one a day, the same for everybody, worked out from the date ---------- */
 const today=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const DAILY=[
+ {n:'Trevor investigates',d:'Somebody has taken the queen again. Find the clues, rule out the innocent and catch the thief.',md:'case'},
  {n:'Three moves to midnight',d:'A puzzle. Trap the king within three turns.',md:'mate3'},
  {n:'The queen\u2019s day off',d:'Classic chess, but your queen is at the spa. Manage without her.',md:'normal',gone:'q',level:1,silly:.15,look:'desert'},
  {n:'Who\u2019s got the biscuits?',d:'One enemy piece is secretly marked. Find it and flatten it, and look after yours.',md:'assassin',level:1,look:'camp'},
@@ -1623,12 +1624,14 @@ const DAILY=[
  {n:'Tight corner',d:'A puzzle. Trap the king within three turns.',md:'mate3'},
  {n:'Mind your feet',d:'Spikes come up every third turn. Trap the king without getting pricked.',md:'spikes',level:1,look:'grave'},
  {n:'The great pawn race',d:'Only a pawn can win it. Get one to the far side.',md:'pawn',level:1,look:'garden'},
+ {n:'Who took the queen?',d:'The queen has vanished. Question the suspects, check the clues and work out who did it.',md:'case'},
  {n:'They keep getting up',d:'Anyone you take comes back as your zombie. The same goes for them.',md:'zombie',level:1,look:'grave'},
  {n:'The kettle\u2019s nearly boiled',d:'A puzzle. Trap the king within three turns.',md:'mate3'},
  {n:'One king, many problems',d:'You have a king. They have a mob. Take every last one of them.',md:'mob',level:1,look:'camp'},
  {n:'Everyone\u2019s confused',d:'The pieces have swapped moves with each other. The badges tell you who does what.',md:'swap',level:1,look:'neon'},
  {n:'The floor is leaving',d:'Squares fall away as you play. Trap the king before you run out of board.',md:'crumble',level:1,look:'scrap'},
  {n:'Towers for repair',d:'Classic chess, but both your rooks are in the garage.',md:'normal',gone:'r',level:1,silly:.15,look:'bunker'},
+ {n:'The case of the missing queen',d:'Ketchup everywhere, and no queen. One of the orcs did it. The way the pieces move tells you which.',md:'case'},
  {n:'Something\u2019s going round',d:'One piece on each side is poorly, and it is catching. Trap the king.',md:'plague',level:1,look:'garden'},
  {n:'Mind the beast',d:'Get your king to the exit. Something hungry lives in this maze.',md:'maze',level:1,look:'bunker'}];
 const dailyOf=d=>DAILY[(d%DAILY.length+DAILY.length)%DAILY.length],hashed=n=>{let t=(n+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return(t^t>>>14)>>>0};
@@ -1638,7 +1641,7 @@ function without(s,gone){if(!gone)return s;return{...s,b:s.b.map(p=>p&&!p.s&&gon
 const book=()=>set.daily||(set.daily={won:{},best:0});
 const run=()=>{const w=book().won,t=today();let d=w[t]?t:t-1,n=0;while(w[d]){n++;d--}return n};
 const daysRow=n=>n===1?'1 day in a row':n+' days in a row';
-const beginDaily=()=>beginDailyFor(today()),beginDailyFor=d=>{const c=dailyOf(d);play1({mode:'ai',w:3,side:0,fog:false,daily:d,level:c.level||3,silly:c.silly||0,md:c.md,gone:c.gone,big:c.md==='normal',...(c.md==='mate3'?{n:hashed(d*31)%40}:{}),look:c.look||['scrap','desert','neon'][d%3]})};
+const beginDaily=()=>beginDailyFor(today()),beginDailyFor=d=>{const c=dailyOf(d);if(c.md==='case'){const n=csOfDay(d);return play1({mode:'case',cs:n,daily:d,w:3,side:0,md:'normal',look:CASES[n-1].look,fog:false})}play1({mode:'ai',w:3,side:0,fog:false,daily:d,level:c.level||3,silly:c.silly||0,md:c.md,gone:c.gone,big:c.md==='normal',...(c.md==='mate3'?{n:hashed(d*31)%40}:{}),look:c.look||['scrap','desert','neon'][d%3]})};
 function drawDaily(){const t=today(),c=dailyOf(t),b=book(),done=b.won[t],n=run(),left=Math.ceil((864e5-(Date.now()-new Date().getTimezoneOffset()*6e4)%864e5)/36e5);
  $('dayd').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});$('dayn').textContent=c.n;$('dayt').textContent=c.d;
  $('dayw').innerHTML=[6,5,4,3,2,1,0].map(i=>{const d=t-i,w=b.won[d],l='SMTWTFS'[(d+4)%7];return`<li class="${w?'got':''}${i?'':' now'}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][(d+4)%7]}, ${w?'won':'not won'}"><i>${l}</i><b aria-hidden="true">${w?'\u2713':i?'\u00b7':'?'}</b></li>`}).join('');
@@ -1648,8 +1651,8 @@ const openDaily=()=>{audio();if(G.mode!=='home')home();drawDaily();show('daily')
 $('godaily').onclick=openDaily;$('dayback').onclick=()=>home();$('daygo').onclick=beginDaily;
 $('dayshare').onclick=()=>{const n=run();shareCard({top:'Daily challenge',title:dailyOf(today()).n,line:n>1?daysRow(n)[0].toUpperCase()+daysRow(n).slice(1)+'!':'Done and dusted.'},'daily')};
 function dailyOver(v,why){const d=G.daily,c=dailyOf(d),b=book(),win=v.win===0,first=win&&!b.won[d];if(first){b.won[d]=1;for(const k in b.won)if(k<d-400)delete b.won[k];set.story.scrap+=20;b.best=Math.max(b.best||0,run())}
- const say1=v.win<0?'':quip(0,win,false),n=run();store.put();if(say1)speak(say1);else shush();
- $('dnh').textContent=win?'You win!':v.win<0?'It\u2019s a draw':'Not this time';$('dnp').textContent=why+(say1?` \u201c${QUIPS[say1]}\u201d`:v.win<0?' You need a win for this one.':'');$('dns').hidden=!win;$('dns').textContent=`Daily challenge done. ${daysRow(n)[0].toUpperCase()+daysRow(n).slice(1)}.`+(b.best>n?` Your best is ${b.best}.`:'');
+ const say1=G.cs||v.win<0?'':quip(0,win,false),n=run();store.put();if(say1)speak(say1);else shush();
+ $('dnh').textContent=win?G.cs?'Case closed!':'You win!':v.win<0?'It\u2019s a draw':'Not this time';$('dnp').textContent=why+(say1?` \u201c${QUIPS[say1]}\u201d`:v.win<0?' You need a win for this one.':'');$('dns').hidden=!win;$('dns').textContent=`Daily challenge done. ${daysRow(n)[0].toUpperCase()+daysRow(n).slice(1)}.`+(b.best>n?` Your best is ${b.best}.`:'');
  $('dnc').hidden=!first;$('dnc').textContent=`+20 scrap. You have ${set.story.scrap}.`;$('dngo').textContent=win?'Main menu':'Try again';$('dnre').textContent=win?'Play it again':'Main menu';const again=()=>play1({...G,undone:0});$('dngo').onclick=win?home:again;$('dnre').onclick=win?again:home;
  offerShare($('dnshare'),win&&{top:'Daily challenge',title:c.n,line:n>1?daysRow(n)[0].toUpperCase()+daysRow(n).slice(1)+'!':say1?QUIPS[say1]:'Done and dusted.'},'done');show('done')}
 
@@ -1894,6 +1897,173 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='les')$('lesback').
 {const m=$('menu').onclick,g=$('gomap').onclick,r=$('restart').onclick,q=$('quit').onclick,kept=$('quit').querySelector('span');
  $('menu').onclick=()=>{m();const on=!!G.les;$('gomap').textContent=on?'All lessons':'Back to the map';if(on){$('gomap').hidden=false;$('restart').textContent='Start this lesson again'}if(kept)kept.hidden=on};
  $('gomap').onclick=()=>G.les?openLessons():g();$('restart').onclick=()=>G.les?openLesson(G.les):r();$('quit').onclick=()=>{shush();lesFrom=0;q()}}
+
+/* ---------- Who took the queen? Detective cases, solved from how chess pieces move ---------- */
+/* map: capitals are Trevor's cars, small letters are the suspects, * is where the queen was. Squares are [row, column] from the top left.
+   sus = suspects in reading order: [name, alibi, what the alibi claims (fib cases only)].
+   n = the thief made exactly n moves (see csRoutes for stop and lamps); otherwise,
+   what the thief must fit: one legal move to the queen, or all = everyone could reach her (the words say so); via = two moves with a stop there; over = went across it; clean = did not; shade = colour they set off from (0 light); fib = the only one whose claim is false.
+   check.js proves that each case has exactly one answer, and that no clue is spare */
+const CASES=[
+ {t:'The Empty Chair',k:'Who can reach?',look:'bunker',dots:1,map:'...... ...b.. ..p... ..*..r ...... .P..P. ......',
+  say:['The lights went out. When they came back on, the queen was gone. Nothing left but ketchup.','One of that lot did it, Mate. One chess move, there and back in the dark. Tap them and see who could reach her.'],
+  sus:[['Brother Kevin','I was on my own slanty bit. Humming.'],['Nigel','She was right in front of me. Then she wasn\u2019t.'],['Big Barry','I never left this row. Ask the wall.']],
+  hint:'Tap each one and look at the dots. Whose dots touch the ketchup?',end:'All right, it was me. She was sat on my sandwich.',found:'The queen was behind the bins, finishing it.'},
+ {t:'Always a Pony',k:'Who is blocked?',look:'garden',map:'..r... .....b ..Pn.. ...N.. ..*... ...p.. ......',
+  say:['Another queen gone. We\u2019re getting through them.','This time, look at who\u2019s in the way. You can\u2019t grab what you can\u2019t get to.'],
+  sus:[['Big Barry','Straight down? With all that traffic?'],['Brother Kevin','There was a pony in my way. There\u2019s always a pony.'],['Brenda','What traffic? I just went over the, um. What traffic?'],['Nigel','I only go forwards. Mum says it\u2019s a strength.']],
+  hint:'Trucks, queens and racers all stop when something is in the way. One kind of piece doesn\u2019t.',end:'I jumped. I always jump. I wanted a go of her spanner.',found:'The queen was up on the shelf. She\u2019d fixed it.'},
+ {t:'Ketchup on the Carpet',k:'Follow the drips',look:'desert',map:'...... .....q ...... ..n... p..... .*...r ......',
+  say:['Every single one of them could have reached her. Typical.','But look. Drips! Somebody was in a hurry with the ketchup.'],
+  over:[[3,3]],all:1,clue:['Drips on the floor. The thief went right over that square.'],
+  sus:[['Lady Gertrude','I was nowhere near that drip. What drip?'],['Brenda','I jump over drips. They ruin my socks.'],['Nigel','I did wave at her.'],['Big Barry','I went for a roll along the bottom. Then I had a roll. Cheese.']],
+  hint:'Draw a line from each suspect to the ketchup. Whose line goes through the drips?',end:'She put ketchup on a scone. I had to step in.',found:'The queen was in the pantry, guarding the scones.'},
+ {t:'Wet Paint',k:'Light and dark squares',look:'garden',map:'...... ..nk.. ...P.. q..*.. ...... .b.... ...r..',
+  say:['Who paints a floor on a day like this? Clive. Clive does.','Still, it helps. There\u2019s pale paint in the ketchup.'],
+  shade:0,clue:['Pale paint in the ketchup. The thief set off from a light square.'],
+  sus:[['Brenda','Every jump, I land on the other colour. It drives me mad.'],['King Gurgle','One step at a time, me. It\u2019s my knees.'],['Lady Gertrude','I always stand on dark squares. Light ones show the crumbs.'],['Brother Kevin','I\u2019ve never touched a dark square in my life. Wait. Is that bad?'],['Big Barry','If it was me, there\u2019d be a dent.']],
+  hint:'First, find everyone standing on a light square. Then see which of them can reach her.',end:'I only wanted to ask if she likes humming.',found:'She does. They were in the shed, doing the high bits.'},
+ {t:'The One Fibber',k:'Check their stories',look:'bunker',map:'.....q ...... ..p... ..*..r .n..R. ....b. ......',
+  say:['I\u2019ve taken statements. Mate wrote them down. Well, she stood on them.','They\u2019re all telling the truth except one. And the one who\u2019s fibbing did it.'],
+  fib:1,clue:['Only the thief is fibbing. Check each story against the board.'],
+  sus:[['Lady Gertrude','I had a clear run at her. But I was doing my nails.','can'],['Nigel','She was right in front of me. I only grab on the slant.','ahead'],['Big Barry','I could have got her easily. I just couldn\u2019t be bothered.','can'],['Brenda','I can\u2019t land there from here. I tried once. I fell off.','cant'],['Brother Kevin','I couldn\u2019t get to her. That truck\u2019s in my way.','blocked']],
+  hint:'Saying \u201cI could have done it\u201d isn\u2019t a crime. Look for somebody who says they couldn\u2019t, but could.',end:'The truck was not in my way. I\u2019ve let myself down.',found:'The queen was in the truck. She says it needs a service.'},
+ {t:'The Sandwich Stop',k:'Two moves',look:'camp',map:'...... ...... .*..q. ...p.. r..... ...... ..n..b',
+  say:['Crumbs, Mate! Not \u201coh, crumbs\u201d. Actual crumbs.','So the thief made two moves. One to the sandwich, and then one to the queen.'],
+  via:[4,3],clue:['The thief made two chess moves this time.','Crumbs. They stopped there after the first move, then went to the ketchup.'],
+  sus:[['Lady Gertrude','I could have gone straight there. Why would I stop for egg?'],['Nigel','I like a sandwich. I don\u2019t like going back for things.'],['Big Barry','I had one bite. That\u2019s not illegal.'],['Brenda','I hopped over for the crusts. That\u2019s all.'],['Brother Kevin','I\u2019m not a sandwich person. I\u2019m more of a soup.']],
+  hint:'Who could get to the crumbs in one move? Now pretend they\u2019re stood there. Who could go on to the ketchup?',end:'It was egg and cress. I\u2019m only an orc.',found:'The queen had the other half. She says it needed ketchup.'},
+ {t:'The King Would Notice',k:'Nobody leaves the king in danger',look:'grave',map:'...k.. ..nb.. ...... B*...r p..... ...... ...R..',
+  say:['Now then. Two of these are standing guard. If they step away, their king\u2019s in check.','And nobody\u2019s allowed to do that. Not even for ketchup.'],
+  pin:1,clue:['Nobody may leave King Gurgle in check, not even for a second.'],
+  sus:[['King Gurgle','Nobody left my side. I\u2019d have felt the draught.'],['Brenda','If I\u2019d jumped, that racer would have had the king.'],['Brother Kevin','I was stood between the king and a truck. It\u2019s a living.'],['Big Barry','Nobody asked me to guard anything. I just stood here.'],['Nigel','Backwards? Me? I get dizzy.']],
+  hint:'Take a suspect away in your head. Can one of our cars now see the king?',end:'I was bored! They all had jobs!',found:'The queen has given Barry a job. Barry is a door now.'},
+ {t:'The Great Trifle Disaster',k:'Everything at once',look:'scrap',map:'...... k.q..R .n.... ...p.. ..*..r ...... ....b.',
+  say:['This is the big one, Mate. Six suspects. One trifle.','Take your time. I\u2019ll put the kettle on. You keep an eye on that custard.'],
+  shade:1,clean:[[4,3]],pin:1,clue:['Nobody may leave King Gurgle in check.','Dark paint in the ketchup. They set off from a dark square.','A perfect trifle. Nobody went over that square.'],
+  sus:[['King Gurgle','I was asleep. With a spoon.'],['Lady Gertrude','I was shielding the king. From a truck. In heels.'],['Brenda','I like a trifle. I like a queen. I\u2019m saying nothing.'],['Nigel','I\u2019m on a light square. It\u2019s nice. You should visit.'],['Big Barry','A trifle wouldn\u2019t survive me. Look at it. Not a wobble.'],['Brother Kevin','Light squares only. It\u2019s a whole thing with me.']],
+  hint:'One clue at a time. Rule out everybody on a light square first.',end:'I wanted the cherry! I got the wrong end of the table!',found:'The queen ate the cherry. The queen always gets the cherry.'},
+ {t:'Three Little Moves',k:'One sandwich on the way',look:'garden',n:3,map:'...... ...r.. .p.p.. ..N... ..n... P.*..P .....b',
+  say:['Three moves, Mate. Somebody put some effort in.','They all had time to get to her. But only one of them could have stopped for that sandwich on the way.'],
+  stop:{2:[4,1]},clue:['Crumbs. That\u2019s where the thief was after the second move.'],
+  sus:[['Big Barry','I was here all night. You\u2019d have felt it through the floor.'],['Nigel','I\u2019m only little. It\u2019d take me ages.'],['Other Nigel','People always blame me. I\u2019m the other Nigel.'],['Brenda','I was right next to her. Do you know how far that is for a knight? Miles.'],['Brother Kevin','I don\u2019t eat between meals. I barely eat during them.']],
+  hint:'Work backwards. Who could go from the sandwich to the ketchup in one move? Then, who could get to the sandwich in two?',end:'Nobody ever suspects a Nigel.',found:'The queen was teaching the other Nigel to drive.'},
+ {t:'Headlights',k:'Stay out of the light',look:'desert',n:3,map:'..b... ....R. p.pr.. ....P. .P..B. .*.... .n....',
+  say:['I left the headlights on. All night. That\u2019s going to be a flat battery.','But it means the thief had to sneak. They may have gone past the lights, but they never once stopped in one.'],
+  lamps:1,clue:['Headlights. The thief went past them, but never stopped on a lit square.'],
+  sus:[['Brother Kevin','I don\u2019t like bright lights. They show up my robe.'],['Nigel','I\u2019m scared of the dark. And the light. Mostly the light.'],['Other Nigel','It was the other one. Whichever one you\u2019re not asking.'],['Big Barry','I can\u2019t sneak. I\u2019ve had complaints.'],['Brenda','I was right behind her. That\u2019s the hardest place to get there from!']],
+  hint:'One move at a time. Find the dark squares each suspect could stop on, then go again from there.',end:'Hop, hop, hop. I was so quiet! I\u2019m never quiet!',found:'The queen was outside, changing the battery.'},
+ {t:'The Long Way Round',k:'Sandwich first, then sneak',look:'camp',n:3,map:'...... ...... .p..n. ..bq.r ...P.. ..*... .N.R..',
+  say:['Egg again. One bite, right at the start. Then two more moves.','And the headlights were on, so no stopping in the light. I bought a bigger battery.'],
+  stop:{1:[4,5]},lamps:1,clue:['Crumbs. That\u2019s where the thief was after the first move.','Headlights. They never stopped on a lit square.'],
+  sus:[['Nigel','I go in a straight line. There\u2019s no long way round in a straight line.'],['Brenda','You don\u2019t stand on food. I was brought up properly.'],['Brother Kevin','I was just up the road from her. Why would I go round the houses?'],['Lady Gertrude','Three moves? Darling, I\u2019d have done it in two.'],['Big Barry','I don\u2019t do corners.']],
+  hint:'Start at the sandwich. Who could get there in one move? Then find two more moves that stay in the dark.',end:'I did a corner! I\u2019m quite proud of it, actually.',found:'The queen let Barry have a go of the indicators.'},
+ {t:'The Midnight Feast',k:'The hardest one',look:'neon',n:3,map:'.b.... .rp.p. ...... .B...n ...*.. .R.N.. q.....',
+  say:['Last one. It\u2019s got everything. Crumbs, paint, headlights. I\u2019ve had to sit down.','Three moves. Take it slowly. Mate\u2019s already worked it out, but she\u2019s not saying.'],
+  stop:{1:[1,0]},lamps:1,shade:0,clue:['Crumbs. They were there after the first move.','Headlights. They never stopped on a lit square.','Pale paint. They set off from a light square.'],
+  sus:[['Brother Kevin','I was up at the back, thinking about soup.'],['Big Barry','That sandwich was right next to me. I was very brave about it.'],['Nigel','I can\u2019t go sideways for a sandwich. I\u2019ve asked.'],['Other Nigel','I saw the other Nigel do nothing. All night. He\u2019s very good at it.'],['Brenda','I was looking after the pony. I am mostly pony.'],['Lady Gertrude','I was at the far end, minding my own crown.']],
+  hint:'Do the paint first, it\u2019s quick. Then the sandwich. Save the headlights for whoever is left.',end:'There can only be one queen at a midnight feast.',found:'There were two. They had a lovely time.'}];
+const csAt=a=>a[0]*6+a[1],csPal=q=>((q/6|0)+q%6)%2;
+/* Everything the solver needs, worked out from the map. The suspects are side 1; the queen herself is put back for the solving */
+function csBoard(C){const b=[];let id=0,x=-1;for(const c of C.map.replace(/ /g,''))if(c==='*'){x=b.length;b.push({t:'q',s:0,id:99})}else b.push(c==='.'?null:{t:c.toLowerCase(),s:c===c.toLowerCase()?1:0,id:id++});return{x,s:{w:3,b,turn:1,blk:[-1,-1],left:[0,0],quiet:0,ply:0,md:'normal'},who:b.map((p,q)=>p&&p.s?q:-1).filter(q=>q>=0)}}
+const csPath=(f,t)=>{const r=(t/6|0)-(f/6|0),c=t%6-f%6,n=Math.max(Math.abs(r),Math.abs(c));if(r&&c&&Math.abs(r)!==Math.abs(c))return[];return[...Array(Math.max(0,n-1))].map((_,i)=>f+(i+1)*(Math.sign(r)*6+Math.sign(c)))};
+const csGo=(s,f,t,free)=>(free?moves(s,1):legal(s)).find(m=>m.f===f&&m.t===t);
+/* Longer jobs: every way for a suspect to reach the queen in exactly C.n moves, everybody else standing still and nobody squashed on the way.
+   stop = {after which move: square}; lamps = never stopping on a square our cars could take on (their headlights) */
+const csLit=B=>new Set([...csShine(B)].filter(q=>!B.s.b[q]||q===B.x));
+function csShine(B){const v=new Set,b=B.s.b.map((p,q)=>q===B.x?null:p);b.forEach((p,q)=>{if(!p||p.s)return;if(p.t==='p'){const r=q/6|0,c=q%6;if(r)for(const e of[-1,1])if(c+e>=0&&c+e<6)v.add((r-1)*6+c+e)}else for(const m of moves({...B.s,b},0))if(m.f===q)v.add(m.t)});return v}
+function csRoutes(C,B,q,o={}){const out=[],lit=C.lamps&&!o.lamps?csLit(B):null,stop=o.stop?{}:C.stop||{};const go=(s,f,way)=>{const k=way.length+1;for(const m of moves(s,1)){if(m.f!==f)continue;if(k===C.n?m.t!==B.x:m.c>=0||lit&&lit.has(m.t)||stop[k]&&csAt(stop[k])!==m.t)continue;if(!safe(s,m))continue;if(k===C.n)out.push([...way,m.t]);else go({...apply(s,m),turn:1},m.t,[...way,m.t])}};go(B.s,q,[]);return out}
+/* Why it can't have been this one: a list of [clue, reason]. Empty means they fit */
+function csAlibi(C,B,q){const{s,x}=B,p=s.b[q],N=csNames(C,B),out=[],K=KIND1[p.t],shut=t=>csPath(q,t).find(k=>s.b[k]);
+ const cant=(S1,f,t,w)=>{const r=(t/6|0)-(f/6|0),c=t%6-f%6,line=!r||!c,slant=Math.abs(r)===Math.abs(c),b=csPath(f,t).find(k=>S1.b[k]&&k!==q),bn=b>=0&&(S1.b[b].s?N[b]:'our '+CARS1[S1.b[b].t]);
+  if(p.t==='p')return r<=0?`Pawns never go backwards, and ${w} is behind.`:!c&&t===x?`${w[0].toUpperCase()+w.slice(1)} is straight ahead, and pawns only grab on the slant.`:`That\u2019s too far for a pawn. One step on the slant is all it gets.`;
+  if(p.t==='n')return`A knight goes two one way and one to the side. None of those jumps lands on ${w}.`;if(p.t==='k')return`Kings only go one step. ${w[0].toUpperCase()+w.slice(1)} is too far away.`;
+  if(p.t==='b'&&!slant)return csPal(f)!==csPal(t)?`Bishops stay on one colour for life, and ${w} is on the other one.`:`Bishops only go on the slant, and ${w} isn\u2019t in line.`;
+  if(p.t==='r'&&!line)return`Rooks only go in straight lines, and ${w} isn\u2019t in line.`;if(p.t==='q'&&!line&&!slant)return`Even a queen needs a line, and ${w} isn\u2019t on one.`;return`The way to ${w} is blocked by ${bn}.`};
+ if(C.n){const W3=['','one move','two moves','three moves'][C.n],go=o=>csRoutes(C,B,q,o).length,k=+Object.keys(C.stop||{})[0]||0,M=k?csAt(C.stop[k]):-1,mv=i=>i===1?'one move':i===2?'two moves':'three moves';
+  if(!go({lamps:1,stop:1}))out.push(['reach',p.t==='b'&&csPal(q)!==csPal(x)?'Bishops stay on one colour for life, and the ketchup is on the other one.':p.t==='n'&&(csPal(q)+C.n)%2!==csPal(x)?`Knights change colour with every jump. After ${W3}, ${N[q]} would be on the wrong colour for the ketchup.`:p.t==='p'&&x<=q?'Pawns never go backwards, and the ketchup is behind.':`${N[q]} can\u2019t get to the ketchup in exactly ${W3}.`]);
+  else{const got=!k||csRoutes({n:k},{...B,x:M},q).length;
+   if(k&&!go({lamps:1}))out.push(['stop',got?`${N[q]} could reach the crumbs in time, but couldn\u2019t get from there to the ketchup in ${mv(C.n-k)}.`:`${N[q]} couldn\u2019t be at the crumbs after ${mv(k)}.`]);
+   else if(C.lamps&&!go({}))out.push(['lamps',k?`${N[q]} could have had the sandwich, but not without stopping in the headlights ${k===1?'afterwards':'first'}.`:`Every way in for ${N[q]} means stopping in the headlights.`])}}
+ else if(C.via){const m=csAt(C.via),a=csGo(s,q,m);if(!a)out.push(['via',cant(s,q,m,'the crumb square')]);else{const n={...apply(s,a),turn:1};if(!csGo(n,m,x))out.push(['via',`${N[q]} could reach the crumbs, but couldn\u2019t go on from there. `+cant(n,m,x,'the ketchup')])}}
+ else if(!csGo(s,q,x,1))out.push(['reach',cant(s,q,x,'the ketchup')]);
+ else if(!csGo(s,q,x)){const n=apply(s,csGo(s,q,x,1)),k=kingAt(n,1),by=moves(n,0).find(m=>m.c===k);out.push(['pin',`If ${N[q]} had left, our ${CARS1[n.b[by.f].t]} would have had King Gurgle in check.`])}
+ for(const o of C.over||[])if(!csPath(q,x).includes(csAt(o)))out.push(['over',p.t==='n'?'Knights jump. They don\u2019t go over the squares in between, so no drips.':`${N[q]} could reach her, but not by going over the drips.`]);
+ for(const o of C.clean||[])if(p.t!=='n'&&csPath(q,x).includes(csAt(o)))out.push(['clean',`${N[q]} would have gone straight through the trifle.`]);
+ if(C.shade!==undefined&&csPal(q)!==C.shade)out.push(['shade',`${N[q]} set off from a ${C.shade?'light':'dark'} square. The paint is ${C.shade?'dark':'pale'}.`]);
+ if(C.fib){const cl=C.sus[B.who.indexOf(q)][2];if(csTrue(B,q,cl))out.push(['fib',`${N[q]} was telling the truth. `+{can:'Yes, the way was clear. But owning up to that isn\u2019t a fib.',cant:p.t==='n'?'None of those knight jumps lands on the ketchup.':'There is no way there from that square.',ahead:'The ketchup is straight ahead, and pawns only grab on the slant.',blocked:'Something really is in the way.'}[cl]])}
+ return out}
+/* Is what they say about the board true? */
+function csTrue(B,q,cl){const go=!!csGo(B.s,q,B.x);return cl==='can'?go:cl==='cant'?!go:cl==='blocked'?!go&&csPath(q,B.x).some(k=>B.s.b[k]):cl==='ahead'?!go&&q%6===B.x%6&&B.x>q:null}
+const KIND1={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},CARS1={p:'wind-up car',n:'pony',b:'racer',r:'truck',q:'queen',k:'king'};
+const csNames=(C,B)=>Object.fromEntries(B.who.map((q,i)=>[q,C.sus[i][0]]));
+const csThief=(C,B)=>B.who.filter(q=>!csAlibi(C,B,q).length);
+/* On the board. G.cs is the case number; CT is what the player has worked out so far. Nothing is saved until a case is solved */
+let CT={phase:'',out:new Set,wrong:0,hints:0},CB=null,csPress=()=>{};
+const csDone=()=>CASES.filter((C,i)=>(set.cases||{})[i+1]).length,csC=()=>CASES[G.cs-1],csName=q=>csNames(csC(),CB)[q],csObj=q=>objs.get(S.b[q].id);
+const csOfDay=d=>{const n=DAILY.length,L=CASES.filter(C=>!C.n).length,k=DAILY.slice(0,(d%n+n)%n).filter(c=>c.md==='case').length;return(Math.floor(d/n)*DAILY.filter(c=>c.md==='case').length+k)%L+1}; // the three-move cases are for the case book only
+function caseState(n){CB=csBoard(CASES[n-1]);return{...CB.s,turn:0,b:CB.s.b.map((p,q)=>q===CB.x?null:p)}}
+function openCase(n,go){shush();play1({mode:'case',cs:n,go,w:3,side:0,md:'normal',look:CASES[n-1].look,fog:false})}
+/* Every new case arrives here instead of the usual turn-taking */
+function caseNext(){CT={phase:'talk',out:new Set,wrong:0,hints:0,line:0};$('tip').style.minHeight='';busy=false;csScene();mark();G.go?csLook():csTalk()}
+async function csTalk(){const E=epoch,C=csC();for(;CT.line<C.say.length;CT.line++){const p=new Promise(r=>csPress=r),d=crowd&&crowd.d[0];say('Detective Trevor',C.say[CT.line]);buttons();if(d){d.say(true);hold(900+C.say[CT.line].length*45).then(()=>d.say(false))}await p;if(E!==epoch||CT.phase!=='talk')return}csLook()}
+const csRules=()=>{const C=csC();return[...(C.n?['The thief made exactly three moves. Nobody else moved or got squashed.']:C.via?[]:['The thief got to the ketchup in one chess move.']),...(C.clue||[])]};
+function csLook(){CT.phase='look';CT.sus=-1;sel=-1;opts=[];const L=csRules();say(CT.out.size||CT.wrong?`Who took the queen?${CT.wrong?' One guess left':''}`:'Who took the queen?',(L.length>1?L.map((t,i)=>`${i+1}. ${t}`).join('\n'):L[0])+(CT.out.size||CT.hints?'':'\nTap a suspect to question them.'));csRoom();mark();buttons()}
+/* The card keeps the height of the longest clues, so the board doesn't jump about */
+const csRoom=()=>{const e=$('tip');e.style.minHeight=Math.max(e.offsetHeight,parseFloat(e.style.minHeight)||0)+'px'};
+const csHow={p:'One step at a time. Grabs on the slant, never straight ahead.',n:'Two squares one way, one to the side. Jumps over things.',b:'On the slant, as far as it likes, until something is in the way.',r:'Straight lines, as far as it likes, until something is in the way.',q:'Straight or on the slant, as far as she likes, until something is in the way.',k:'One step, any direction.'};
+function caseTap(q){if(CT.phase==='talk')return csPress();if(CT.phase!=='look'||busy||screen)return;const p=S.b[q],C=csC(),is=l=>(l||[]).some(a=>csAt(a)===q);
+ if(p&&p.s){snd('tap');CT.sus=sel=q;opts=C.dots?moves({...CB.s,turn:1},1).filter(m=>m.f===q):[];mark();const o=csObj(q);squash(o,.25,240);say(`${csName(q)}, the ${KIND1[p.t]}`,`\u201c${C.sus[CB.who.indexOf(q)][1]}\u201d\n${csHow[p.t]}`);buttons();return}
+ if(p)say(`Our ${CARS1[p.t]}`,'Not a suspect. But it might have been in somebody\u2019s way.');
+ else if(q===CB.x)say('Ketchup','This is where the queen was. It\u2019s definitely ketchup. Mate checked.');
+ else if(is(C.over))say('Ketchup drips','The thief went right over this square. Something that jumps wouldn\u2019t leave these.');
+ else if(is(C.via&&[C.via]))say('Crumbs','Egg and cress. The thief stopped here after the first move.');
+ else if(is(Object.values(C.stop||{})))say('Crumbs',`Egg and cress. The thief was here after the ${C.stop[1]?'first':'second'} move.`);
+ else if(C.lamps&&csLit(CB).has(q))say('Headlights','One of our cars is pointing this way. The thief went past, but never stopped here.');
+ else if(is(C.clean))say('A trifle','Not a wobble out of place. Nobody has been through here.');
+ else return csLook();CT.sus=sel=-1;opts=[];snd('tap');mark();buttons()}
+/* Small pictures on the floor, and a cross over anyone ruled out */
+function csDecal(q,f,s=.9){const e=document.createElement('canvas');e.width=e.height=160;const x=e.getContext('2d');x.translate(80,80);x.lineJoin=x.lineCap='round';x.lineWidth=6;x.strokeStyle='#170826';f(x);const tx=new T.CanvasTexture(e);tx.encoding=T.sRGBEncoding;const m=new T.Mesh(new T.PlaneGeometry(s,s),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-1.5708;m.position.copy(at(q));m.position.y=.024;m.renderOrder=1;dyn.add(m);return m}
+const csBlob=(x,r,pts,c)=>{x.beginPath();for(let i=0;i<=90;i++){const a=i/90*6.283,k=r*(1+.16*Math.sin(a*pts)+.07*Math.sin(a*3+1));x.lineTo(Math.cos(a)*k,Math.sin(a)*k)}x.fillStyle=c;x.fill();x.stroke()};
+function csScene(){const C=csC();csDecal(CB.x,x=>{csBlob(x,60,7,'#e02020');x.fillStyle='#ff8d7a';x.beginPath();x.ellipse(-26,-28,13,7,-.6,0,7);x.fill();
+  x.strokeStyle='#fff';x.lineWidth=7;x.setLineDash([11,9]);x.beginPath();for(const[a,b]of[[-24,36],[-28,-14],[-13,4],[0,-26],[13,4],[28,-14],[24,36],[-24,36]])x.lineTo(a,b);x.stroke()},1.08); // the chalk outline is a crown
+ for(const o of C.over||[])csDecal(csAt(o),x=>{for(const[a,b,r]of[[-26,20,17],[14,-18,21],[34,30,11],[-10,-44,9]]){x.save();x.translate(a,b);csBlob(x,r,5,'#e02020');x.restore()}});
+ if(C.lamps)for(const q of csLit(CB))csDecal(q,x=>{x.strokeStyle='#170826';x.fillStyle='#ffd21f';for(const w of[19,9]){x.lineWidth=w;x.strokeStyle=w>9?'#170826':'#ffd21f';for(let i=0;i<8;i++){const a=i*.7854;x.beginPath();x.moveTo(Math.cos(a)*42,Math.sin(a)*42);x.lineTo(Math.cos(a)*58,Math.sin(a)*58);x.stroke()}}x.lineWidth=6;x.strokeStyle='#170826';x.beginPath();x.arc(0,0,29,0,7);x.fill();x.stroke()},.72);
+ for(const q of[...(C.via?[C.via]:[]),...Object.values(C.stop||{})].map(csAt))csDecal(q,x=>{x.fillStyle='#fff';x.beginPath();x.arc(0,0,58,0,7);x.fill();x.stroke();x.fillStyle='#f3c56b';x.beginPath();x.moveTo(-32,24);x.lineTo(30,24);x.lineTo(-32,-34);x.closePath();x.fill();x.stroke();x.fillStyle='#59b83a';x.fillRect(-22,6,30,8);x.fillStyle='#c98a35';for(const[a,b]of[[26,-26],[38,-8],[10,-38],[42,14]]){x.beginPath();x.arc(a,b,6,0,7);x.fill()}if(C.n){x.fillStyle='#170826';x.beginPath();x.arc(46,44,25,0,7);x.fill();x.fillStyle='#fff';x.font='bold 36px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(C.stop[1]?'1':'2',46,47)}},1);
+ for(const o of C.clean||[]){const k=new Kit;k.cyl(.3,.22,.2,0xbfe9ff,0,.12,0).cyl(.29,.27,.08,0xff5a7a,0,.12,0).cyl(.31,.31,.07,0xffe27a,0,.24,0).ball(.2,0xfff8ea,0,.29,0,{s:[1.2,.55,1.2]}).ball(.07,0xe8202c,0,.44,0);const m=k.mesh();m.position.copy(at(csAt(o)));dyn.add(m)}}
+function csMark(q,on){const o=csObj(q);if(o.tag){dyn.remove(o.tag);o.tag=null}if(on){CT.out.add(q);o.tag=label('\u2715','#e8352e','#fff');o.tag.scale.setScalar(.56);dyn.add(o.tag)}else CT.out.delete(q)}
+function csRule(){const q=CT.sus;if(q<0)return;audio();const on=!CT.out.has(q);csMark(q,on);snd('tap');csLook()}
+/* First hint is Trevor's advice, after that he rules somebody out and says why */
+function csHint(){const C=csC();CT.sus=sel=-1;opts=[];mark();snd('tap');CT.hints++;if(CT.hints===1){say('Trevor\u2019s hint',C.hint);buttons();return}
+ const th=csThief(C,CB)[0],q=CB.who.find(q=>q!==th&&!CT.out.has(q));if(CT.out.has(th)){csMark(th,false);say('Trevor\u2019s hint',`Don\u2019t cross off ${csName(th)} just yet. Have another look.`)}else if(q===undefined)say('Trevor\u2019s hint','There\u2019s only one left! Tap them and accuse.');else{csMark(q,true);fidget(csObj(q),'yay');say(`It wasn\u2019t ${csName(q)}`,csAlibi(C,CB,q)[0][1])}buttons()}
+async function csAccuse(){const q=CT.sus,C=csC(),E=epoch;if(q<0||busy)return;const why=csAlibi(C,CB,q);sel=-1;opts=[];CT.sus=-1;clearMarks();
+ if(why.length){CT.wrong++;csMark(q,true);const o=csObj(q);snd('bump');fidget(o,'yay');if(crowd)crowd.d[0].set('shrug');hold(1600).then(()=>E===epoch&&crowd&&crowd.d[0].set('idle'));
+  if(CT.wrong<2){say(`It wasn\u2019t ${csName(q)}!`,why[0][1]+' One more guess.');CT.phase='talk';CT.again=1;csPress=()=>{CT.again=0;csLook()};buttons();return}
+  CT.phase='done';CT.lost=G.lost=1;over=true;say('The thief got away!',`It wasn\u2019t ${csName(q)}. ${why[0][1]}`);buttons();if(G.daily)hold(3800).then(()=>{if(E===epoch&&!screen)dailyOver({win:1},`It wasn\u2019t ${csName(q)}. Have another look at the clues.`)});return}
+ /* Right: they show how they did it */
+ busy=true;CT.phase='show';buttons();CB.who.forEach(k=>{if(k!==q&&!CT.out.has(k))csMark(k,true)});say(`It was ${csName(q)}!`,'Go on, then. Show us how you did it.');const o=csObj(q),home=at(q),hop=S.b[q].t==='n',legs=C.n?csRoutes(C,CB,q)[0]:[...(C.via?[csAt(C.via)]:[]),CB.x];hit('horn')||snd('check');o.g.position.copy(home);await hold(calm.matches?300:900);if(E!==epoch)return;
+ let from=home;for(const t of legs){await turn(o,head(from,at(t)),160);if(E!==epoch)return;await travel(o,at(t),hop);if(E!==epoch)return;from=at(t);await hold(260);if(E!==epoch)return}
+ fx('splat');burst(at(CB.x),[0xe02020,0xff5a4a],16,2,3.5);await hold(350);if(E!==epoch)return;for(const t of[...legs.slice(0,-1).reverse(),q]){await travel(o,at(t),hop);if(E!==epoch)return}await turn(o,rest(1),200);if(E!==epoch)return;
+ /* and the queen turns out to be fine */
+ S={...S,b:S.b.map((p,k)=>k===CB.x?{t:'q',s:0,id:99}:p)};const Q=makePiece(S.b[CB.x],CB.x);Q.g.position.y=3;await tween(420,t=>Q.g.position.y=3*(1-t),'in');if(E!==epoch)return;puffs(at(CB.x),7,1.2);fx('crown',.8);squash(Q,.3,260);Q.win=1;Q.party='wave';o.sad=1;busy=false;over=true;CT.phase='done';
+ if(crowd){crowd.T=0;crowd.d[0].set('cheer')}hit('win')||snd('win');const clean=!CT.wrong&&!CT.hints&&!G.lost;set.cases=set.cases||{};set.cases[G.cs]=Math.max(set.cases[G.cs]||0,clean?2:1);store.put();if(csDone()===CASES.length)award2('sleuth');
+ say(clean?'Case closed, first time!':'Case closed!',`${csName(q)}: \u201c${C.end}\u201d\n${C.found}`);buttons();if(G.daily)hold(6500).then(()=>{if(E===epoch&&!screen)csDaily()})}
+const csDaily=()=>dailyOver({win:0},csC().found);
+/* The buttons under the words. No other match button belongs in a case */
+function caseButtons(){const on=!!G.cs;if(!on)$('tip').style.minHeight='';const B=['cs1','cs2','cs3'].map($),P=CT.phase;document.body.classList.toggle('case',on);for(const b of B)b.hidden=true;if(!on)return;for(const c of $('acts').children)if(!B.includes(c))c.hidden=true;let i=0;const put=(t,f)=>{const b=B[i++];b.hidden=false;b.style.visibility='';b.textContent=t;b.onclick=()=>{audio();f()}};
+ if(P==='talk'){put(CT.again?'Look again':'Next',()=>csPress());if(!CT.again)put('Skip to the clues',csLook)}
+ else if(P==='look'){if(CT.sus>=0){put('Accuse!',csAccuse);put(CT.out.has(CT.sus)?'Put back':'Rule out',csRule);put('Clues',csLook)}else{put('Hint',csHint);if($('msg').textContent.startsWith('Who took'))put('Say it again',()=>{CT.phase='talk';CT.line=0;csTalk()});else put('Clues',csLook)}}
+ else if(P==='show'){put('Next',()=>{});B[0].style.visibility='hidden'}
+ else if(P==='done'){if(G.daily)put('Carry on',CT.lost?()=>dailyOver({win:1},'Have another look at the clues.'):csDaily);else{if(CT.lost)put('Try again',()=>play1({...G,go:1}));else if(csDone()<CASES.length)put('Next case',()=>{let n=G.cs;do n=n%CASES.length+1;while(set.cases[n]);openCase(n)});put('All cases',openCases)}}}
+/* The case book */
+function openCases(){audio();shush();if(G.mode!=='home'||stage)home();const d=csDone();$('casen').textContent=d===CASES.length?'Every case closed. Trevor has bought himself a pipe. It blows bubbles.':d?`${d} of ${CASES.length} solved. A star means first time, with no hints.`:'Somebody keeps taking the queen. Work out who, from how the pieces move. Easy ones first.';let now=0;
+ $('casel').innerHTML=CASES.map((C,i)=>{const v=(set.cases||{})[i+1],m=!v&&!now&&(now=1);return(C.n&&!CASES[i-1].n?'<li class="lab">Harder: the thief makes three moves</li>':'')+`<li><button data-n="${i+1}" class="${m?'main':''}"><i>${i+1}</i><b>${C.t}<span>${C.k}</span></b><em>${v===2?'\u2605 Solved':v?'\u2713 Solved':m?'Start':''}</em></button></li>`}).join('');show('cases')}
+$('gocases').onclick=openCases;$('caseback').onclick=openDaily;$('casel').onclick=e=>{const b=e.target.closest('button');if(b){audio();openCase(+b.dataset.n)}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='cases')$('caseback').click()});
+/* The pause menu, in a case's words */
+{const m=$('menu').onclick,g=$('gomap').onclick,r=$('restart').onclick,kept=$('quit').querySelector('span');
+ $('menu').onclick=()=>{m();if(!G.cs)return;$('gomap').hidden=!!G.daily;$('gomap').textContent='All cases';$('restart').textContent='Start this case again';if(kept)kept.hidden=true};
+ $('gomap').onclick=()=>G.cs?openCases():g();$('restart').onclick=()=>G.cs?play1({...G,go:0}):r()}
 
 /* ---------- Camera and loop ---------- */
 const DIRS=[2.2,1.8,1.4,.98].map(y=>new T.Vector3(0,y,1).normalize());let base=new T.Vector3,off=0;const UP=new T.Vector3(0,1,0),baseQ=new T.Quaternion;

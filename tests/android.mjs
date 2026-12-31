@@ -38,6 +38,8 @@ const press = async s => { await pg.evaluate(q => document.querySelector(q).clic
 // "Got an idea?" is hidden until it has an address, but its panel must still close with Back
 await press('#cog'); const inSet = await screen(); await press('#ideab'); const inIdea = await screen(); await shot('2b-idea'); await back(); const after = await screen(); await back();
 ok('Back closes the idea box, then Settings', inSet === 'set' && inIdea === 'idea' && after === 'set' && await screen() === 'home', [inSet, inIdea, after, await screen()].join(' > '));
+await press('#godaily'); await press('#gocases'); const inBook = await screen(); await shot('2c-cases'); await back(); const outBook = await screen(); await back();
+ok('Back closes the case book, then the daily challenge', inBook === 'cases' && outBook === 'daily' && await screen() === 'home', [inBook, outBook, await screen()].join(' > '));
 await press('#gostory'); await shot('3-story'); await memory('in the story'); const inStory = await screen();
 ok('the story opens', !['home', ''].includes(inStory), inStory);
 for (let i = 0; i < 4 && await screen() !== 'home'; i++) await back();

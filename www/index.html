@@ -100,6 +100,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 .typed{display:block;width:100%;box-sizing:border-box;font:400 30px/1.2 "Permanent Marker","Marker Felt",cursive;text-align:center;color:#221033;background:#fff;border:2.5px solid #170826;border-radius:14px;padding:8px;user-select:text;-webkit-user-select:text}.typed.caps{text-transform:uppercase;letter-spacing:.06em}#movet{font-size:24px}#palnick{font:inherit;font-size:20px;text-align:left;padding:10px 12px}.typed:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #s-mine{top:0;border:0;border-radius:0;height:100%}#minep{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.panel #minep button{padding:0;min-height:0;overflow:hidden;aspect-ratio:1}.panel #minep button::before{display:none}.panel #minep button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:1px}#minep img{display:block;width:100%;height:100%}#s-mine h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:8px 0 0}#mineres{display:grid;gap:8px}#mineres[hidden]{display:none}
 #palnick{margin-top:7px}
+#s-cases{top:0;border:0;border-radius:0;height:100%}#casel{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #casel button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:5px 12px}#casel i,#casel em{font-style:normal}#casel i{font-size:20px;text-align:center}#casel em{font-size:16px}#casel .main{font-size:18px}.case #tip{white-space:pre-line;min-height:6.6em}
 </style><link rel="stylesheet" href="title.css">
 <link rel="stylesheet" href="lib/app.css">
 </head>
@@ -112,7 +113,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 <div id="pow" aria-hidden="true"></div><div id="shoutb" aria-hidden="true"><b id="shout"></b></div>
 <div role="status" id="toastbox"><p id="toast" hidden><span>★ <i id="toastk" style="font-style:normal">Achievement</i></span><b id="toastt"></b></p></div>
 <footer><div class="card"><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
- <div class="acts" id="acts"><button id="les1" hidden>Next</button><button id="les2" hidden>Skip</button><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="replay" hidden aria-label="Replay the last move">Replay</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div></footer>
+ <div class="acts" id="acts"><button id="cs1" hidden></button><button id="cs2" hidden></button><button id="cs3" hidden></button><button id="les1" hidden>Next</button><button id="les2" hidden>Skip</button><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="replay" hidden aria-label="Replay the last move">Replay</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div></footer>
 
 <section class="panel" id="s-home" aria-label="Main menu" hidden>
  <button class="main" id="goon"></button><div id="tiles"><button id="gostory"></button><button id="godaily"></button><button id="goai"></button><button id="gopass"></button></div>
@@ -173,7 +174,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 <section class="panel" id="s-daily" aria-labelledby="dayh" hidden>
  <div class="head"><button id="dayback">Back</button><h2 id="dayh" tabindex="-1">Daily challenge</h2></div>
  <p class="lab" id="dayd"></p><h3 id="dayn"></h3><p id="dayt"></p><ul id="dayw"></ul><p id="dayr"></p>
- <button id="dayshare" class="main" hidden>Share it</button><button class="main" id="daygo">Play</button>
+ <button id="dayshare" class="main" hidden>Share it</button><button class="main" id="daygo">Play</button><button id="gocases">Trevor’s case book<span>Who took the queen? Solve it from the clues</span></button>
 </section>
 <section class="panel" id="s-share" aria-labelledby="shh" hidden>
  <div class="head"><button id="shback">Back</button><h2 id="shh" tabindex="-1">Share it</h2></div>
@@ -237,6 +238,9 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 <section class="panel" id="s-les" aria-labelledby="lesh" hidden>
  <div class="head"><button id="lesback">Back</button><h2 id="lesh" tabindex="-1">Learn chess with Trevor</h2></div>
  <p id="lesn"></p><button class="main" id="lesc" hidden></button><ol id="lesl"></ol><button data-open="how">Rules of the game</button>
+</section>
+<section class="panel" id="s-cases" aria-labelledby="caseh" hidden>
+ <div class="head"><button id="caseback">Back</button><h2 id="caseh" tabindex="-1">Trevor’s case book</h2></div><p id="casen"></p><ol id="casel"></ol>
 </section>
 <section class="panel" id="s-ach" aria-labelledby="achh" hidden>
  <div class="head"><button id="achback">Back</button><h2 id="achh" tabindex="-1">Trophies</h2></div>
