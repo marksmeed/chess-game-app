@@ -1,0 +1,9 @@
+{
+  "name": "quirky-chess-friends",
+  "private": true,
+  "type": "module",
+  "description": "Keeps games between friends in step for Quirky Chess",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node src/server.js", "test": "node test/run.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}
