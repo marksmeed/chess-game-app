@@ -31,6 +31,7 @@ if (process.argv.includes('--with-voices')) await cp(join(src, 'voice'), join(ww
 else await writeFile(join(www, 'game.js'), js.replace(/VOICES=new Set\(\[[^\]]*\]\)/, () => 'VOICES=new Set([])'));
 await cp(join(mod, 'three/build/three.min.js'), join(www, 'lib/three.min.js'));
 await cp(join(root, 'scripts/app.css'), join(www, 'lib/app.css'));
+for (const f of ['title.css', 'title.webp']) await cp(join(src, f), join(www, f)); // the first screen
 await cp(join(root, 'scripts/app.js'), join(www, 'lib/app.js'));
 let css = '';
 for (const [family, pkg] of [['Patrick Hand', 'patrick-hand'], ['Permanent Marker', 'permanent-marker']]) {

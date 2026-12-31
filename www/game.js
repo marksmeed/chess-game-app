@@ -924,10 +924,11 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;loudspeaker();if
 let stage=null,sTok=0;const lerp=(a,b,t)=>a+(b-a)*t;
 const mixC=(c,f)=>{const r=c>>16&255,g=c>>8&255,b=c&255,l=(r*.3+g*.59+b*.11)*.62+66,m=v=>Math.round(lerp(l,v,f));return m(r)<<16|m(g)<<8|Math.min(255,m(b)+Math.round(14*(1-f)))};
 class Tinted extends Kit{constructor(f){super();this.f=f}put(g,c,...r){return super.put(g,mixC(c,this.f),...r)}}
-function openStage(kind,o={}){epoch++;busy=true;cine=null;rush=false;tw.length=0;bits.forEach(b=>b.m.parent&&b.m.parent.remove(b.m));bits.length=0;crowd=null;delete document.body.dataset.fight;recruit('');document.body.dataset.w=3;
+function openStage(kind,o={}){epoch++;shush();busy=true;cine=null;rush=false;tw.length=0;bits.forEach(b=>b.m.parent&&b.m.parent.remove(b.m));bits.length=0;crowd=null;delete document.body.dataset.fight;recruit('');document.body.dataset.w=3;
  const s=new T.Scene,h=new T.HemisphereLight(0xffffff,0x8a7a6a,.66),l=new T.DirectionalLight(0xffffff,.66);l.position.set(-4,8,5);l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-6,right:6,top:7,bottom:-7,near:1,far:24});l.shadow.bias=-.002;l.shadow.normalBias=.02;s.add(h,l,l.target);
  stage={kind,s,h,l,dolls:[],tick:[],shot:null,now:null,refs:{}};SC=s;SETS[kind](stage,o);return stage}
-function closeStage(){if(stage){for(const n of ACTIVE)try{n.stop()}catch(e){}ACTIVE.clear();stage=null}SC=scene;rush=false}
+const shush=()=>{for(const n of ACTIVE)try{n.stop()}catch(e){}ACTIVE.clear()};
+function closeStage(){shush();stage=null;SC=scene;rush=false}
 /* at = what to look at, w/h = how much must fit round it, el = how high the camera sits, az = how far round */
 function look2(at,w,h,el=.16,az=0,cut=false){stage.shot={at:new T.Vector3(...at),w,h,el,az};if(cut||calm.matches)stage.now=null}
 function stageFrame(dt,still){const s=stage;for(const d of s.dolls)d.step(dt,still);for(const f of s.tick)f(dt,still);if(!still)U.tm.value=Math.floor(clock*7)%50*.37;
@@ -993,7 +994,7 @@ const wonIn=()=>LEVELS.filter((L,i)=>set.story.won[i+1]).length;
 const VOICES=new Set([]),spoken={},ACTIVE=new Set;
 const fetchVoice=id=>!VOICES.has(id)||!AC?Promise.resolve(null):spoken[id]||(spoken[id]=fetch(`voice/${id}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((y,n)=>AC.decodeAudioData(d,y,n))).catch(()=>{delete spoken[id];return null}));
 /* Plays a line; answers with how long it lasts, or 0 when there is nothing to hear */
-async function speak(id){for(const n of ACTIVE)try{n.stop()}catch(e){}ACTIVE.clear();if(!set.voice||!AC||AC.state!=='running')return 0;const tok=sTok,b=await Promise.race([fetchVoice(id),new Promise(y=>setTimeout(y,1500))]);if(!b||tok!==sTok)return 0;const n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;g.gain.value=.8;n.connect(g);g.connect(out());n.start();ACTIVE.add(n);n.onended=()=>ACTIVE.delete(n);dip(b.duration);return b.duration*1000}
+async function speak(id){for(const n of ACTIVE)try{n.stop()}catch(e){}ACTIVE.clear();if(!set.voice||!AC||AC.state!=='running')return 0;const tok=sTok,b=await Promise.race([fetchVoice(id),new Promise(y=>setTimeout(y,1500))]);if(!b||tok!==sTok)return 0;const n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;g.gain.value=.6;n.connect(g);g.connect(out());n.start();ACTIVE.add(n);n.onended=()=>ACTIVE.delete(n);dip(b.duration);return b.duration*1000}
 
 /* ---------- Scenes ---------- */
 const WHO={trevor:'Trevor',mate:'Mate',clive:'Clipboard Clive'};
@@ -1047,7 +1048,7 @@ async function playScene(id,then){const sc=SCENES[id],tok=++sTok;openStage(sc.se
  for(const b of sc.beats){const last=b===sc.beats[sc.beats.length-1];$('scnext').textContent=last?'Play':'Next';if(id==='end'&&last)$('scnext').textContent='Back to the map';const speaker=c[b.who[0]];$('scwho').textContent=$('scsay').textContent='';press=null;if(b.pre){await b.pre(c);if(tok!==sTok)return}rush=false;if(skip)break; // the joke is only written up once it has happened
   let hurry=false;const pressed=new Promise(r=>press=()=>{hurry=true;r()});$('scwho').textContent=WHO[b.who];$('scwho').dataset.who=b.who;$('scsay').textContent=b.text;
   const ms=await speak(b.id);if(tok!==sTok)return;speaker.say(true);const acting=Promise.resolve(b.act&&b.act(c)),talk=hold(ms||Math.min(3200,500+b.text.length*48)).then(()=>{speaker.say(false)});
-  if(!hurry){const own=ms?Promise.all([talk,acting]).then(()=>hold(last?1e9:450)):new Promise(()=>{});await Promise.race([own,pressed])}
+  if(!hurry){const flows=ms||set.voice&&VOICES.size&&AC&&AC.state==='running',own=flows?Promise.all([talk,acting]).then(()=>hold(last?1e9:450)):new Promise(()=>{});await Promise.race([own,pressed])}
   if(tok!==sTok)return;rush=hurry;speaker.say(false);await acting;rush=false;if(tok!==sTok)return;if(skip)break}
  rush=false;sTok++;for(const n of ACTIVE)try{n.stop()}catch(e){}ACTIVE.clear();then()}
 
