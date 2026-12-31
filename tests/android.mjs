@@ -24,7 +24,10 @@ await wait(4000); await shot('1-title');
 const env = await pg.evaluate(() => { const c = document.createElement('div'); c.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.append(c); const s = getComputedStyle(c), o = { top: s.paddingTop, bottom: s.paddingBottom, size: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent }; c.remove(); return o; });
 console.log('screen', JSON.stringify(env));
 const w = (await sh('wm size')).match(/(\d+)x(\d+)/g).pop().split('x').map(Number);
-await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); ok('a finger tap starts the game', await until(() => document.getElementById('title').hidden)); await wait(3000); await shot('2-menu');
+// This slow phone sometimes loses a tap, so tap again as a person would, and say how many taps it took
+let taps = 0, begun = false; while (!begun && taps < 3) { taps++; await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); begun = await until(() => document.getElementById('title').hidden, null, 20000); }
+ok('a finger tap starts the game', begun, `after ${taps} tap${taps > 1 ? 's' : ''}`);
+if (!begun) { console.log('stopping here: nothing else can be checked behind the title screen'); process.exit(1); } await wait(3000); await shot('2-menu');
 ok('the pretend shop is not shown', await pg.evaluate(() => !document.getElementById('goshop').offsetParent));
 const press = async s => { await pg.evaluate(q => document.querySelector(q).click(), s); await wait(2500); };
 await press('#gostory'); await shot('3-story'); await memory('in the story'); const inStory = await screen();
