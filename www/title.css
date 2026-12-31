@@ -2,11 +2,10 @@
    The name stays as ordinary text (.logo), so changing it needs no new picture. */
 body.titled{--pw:min(100vw,62vh);--ph:calc(var(--pw)*1.5)}
 #title{padding-bottom:calc(max(34px,6vh) + env(safe-area-inset-bottom,0px));background:#0a0320;overflow:hidden}
-#title::before{content:"";position:absolute;left:50%;bottom:clamp(0px,calc((100vh - var(--ph))*.42),20vh);width:var(--pw);height:var(--ph);transform:translateX(-50%);background:url(title.webp) center/100% 100%;
- -webkit-mask:linear-gradient(transparent,#000 16%,#000 80%,transparent);mask:linear-gradient(transparent,#000 16%,#000 80%,transparent)}
+#title::before{content:"";position:absolute;left:50%;bottom:clamp(0px,calc((100vh - var(--ph))*.42),20vh);width:var(--pw);height:var(--ph);transform:translateX(-50%);background:url(title.webp) center/100% 100%}
 #title span{position:relative}
 .titled header{z-index:6;pointer-events:none;padding-top:calc(max(18px,3vh) + var(--st,env(safe-area-inset-top,0px)))}
-body.titled[data-screen="home"] .logo{font-size:min(23vw,12vh);line-height:.92;white-space:normal;max-width:min(92vw,56vh);margin:auto;text-align:center;-webkit-text-stroke-width:16px;transform:rotate(-4deg);color:#ffe03a;filter:drop-shadow(0 7px 0 #ff2f9e)}
+body.titled[data-screen="home"] .logo{font-size:min(23vw,12vh);line-height:.92;white-space:normal;max-width:min(92vw,56vh);margin:auto;text-align:center;-webkit-text-stroke-width:16px;transform:rotate(-4deg);color:#ffe03a;text-shadow:0 7px 0 #ff2f9e}
 /* A finger tap doesn't need the keyboard outline */
 @media(hover:none){#title:focus-visible span{outline:0}}
 /* Main menu: a soft shade behind the name, so it reads over the pieces */
