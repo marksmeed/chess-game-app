@@ -1,0 +1,60 @@
+name: iPhone app
+on:
+  workflow_dispatch:
+    inputs:
+      send_to_testflight:
+        description: Send this build to TestFlight (needs the Apple account)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build for the simulator and take a picture of it running
+        if: ${{ !inputs.send_to_testflight }}
+        run: |
+          set -eo pipefail
+          mkdir -p build
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone 1"))][0].udid')
+          xcrun simctl boot "$UDID"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" "$(node -p "require('./capacitor.config.json').appId")"
+          sleep 25
+          xcrun simctl io "$UDID" screenshot build/simulator.png
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.send_to_testflight }}
+        with: { name: simulator-picture, path: build/simulator.png, retention-days: 7 }
+      - name: Build, sign and send to TestFlight
+        if: ${{ inputs.send_to_testflight }}
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -eo pipefail
+          for v in KEY KEY_ID ISSUER TEAM; do [ -n "${!v}" ] || { echo "Missing Apple secret: $v"; exit 1; }; done
+          mkdir -p build
+          P8="$RUNNER_TEMP/key.p8"; trap 'rm -f "$P8"' EXIT; printf '%s\n' "$KEY" > "$P8"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$P8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}" archive
+          cat > build/export.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out "${AUTH[@]}"

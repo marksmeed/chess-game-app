@@ -1,0 +1,7 @@
+{
+  "appId": "com.marksmeed.chessgame",
+  "appName": "Quirky Chess",
+  "webDir": "www",
+  "loggingBehavior": "debug",
+  "ios": { "backgroundColor": "#6b2a96", "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}

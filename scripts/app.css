@@ -1,0 +1,9 @@
+/* App-only fixes: keep the controls clear of the iPhone's camera cut-out and home bar */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+header{padding-top:calc(10px + var(--st))}
+footer{padding-bottom:calc(12px + var(--sb))}
+#toast{top:calc(64px + var(--st))}
+#s-shop,#s-ach,#s-modes,#s-hand{padding-top:calc(16px + var(--st))}
+#s-setup{max-height:calc(100% - var(--st))}
+#s-pause,#s-set,#s-how{top:var(--st);bottom:var(--sb);max-height:calc(100% - 24px - var(--st) - var(--sb));padding-bottom:16px}

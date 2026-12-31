@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Quirky Chess</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;--dim:#5b4470;overflow:hidden;background:var(--bg);color:var(--ink);font:400 18px/1.3 "Patrick Hand","Chalkboard SE",system-ui,sans-serif;--bg:#6b2a96;--ink:#221033;--card:#fff0dc;--hot:#ff8a2a;--hotink:#1a0b2a;-webkit-tap-highlight-color:transparent}
+body[data-w="3"]{--bg:#33207f;--card:#fff0dc;--hot:#ff62c8;--hotink:#221033}
+body[data-w="1"]{--bg:#2d2f8a;--ink:#221033;--card:#f3efff;--hot:#ff62c8}
+body[data-w="2"]{--bg:#0b2438;--ink:#effff5;--card:#184257;--dim:#b9dccb;--hot:#59ff9a;--hotink:#140a2a}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas:focus-visible{outline:4px solid var(--hot);outline-offset:-4px}
+header,footer{position:fixed;left:0;right:0;margin:auto;max-width:600px;padding:10px 12px;pointer-events:none;z-index:2}
+header{top:0}footer{bottom:0;padding-bottom:12px}
+header>*,footer>*{pointer-events:auto}
+.top{display:flex;align-items:center;gap:8px}
+h1{font:400 26px/1 "Permanent Marker","Marker Felt",cursive;margin:0;flex:1;color:#fff;-webkit-text-stroke:6px #170826;paint-order:stroke fill}
+button{font:400 18px/1.1 "Patrick Hand","Chalkboard SE",system-ui,sans-serif;color:var(--ink);background:var(--card);border:2.5px solid #170826;border-radius:16px 7px 18px 8px/8px 18px 7px 16px;min-height:44px;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #170826;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--hot);color:var(--hotink)}
+button:disabled{opacity:.55;cursor:default}
+.card{background:var(--card);border:2.5px solid #170826;border-radius:26px 10px 22px 12px/12px 24px 10px 22px;padding:10px 14px;box-shadow:0 4px 0 #170826}
+#msg{font:400 20px/1.15 "Permanent Marker","Marker Felt",cursive;margin:0}
+#tip{margin:3px 0 0;min-height:2.7em}
+.acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1 1 auto;padding-inline:6px}
+[hidden]{display:none!important}
+#shoutb{position:fixed;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;padding-bottom:14vh}#shout{font:400 90px/1 "Permanent Marker","Marker Felt",cursive;color:#ff2b3a;-webkit-text-stroke:16px #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #170826);opacity:0;white-space:nowrap}
+.danger .card:not(#radio){background:#ffe3df;border-color:#d3121f;border-width:5px;color:#221033}.danger #msg{color:#b00d18}.danger #tip{color:#221033}
+#markb{flex:3 1 auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+#lookr,#sizeb,#mixb,#sideb,#levelb{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px}#s-setup :is(#lookr,#sizeb,#mixb,#sideb,#levelb) .lab{margin:0;line-height:1.1}#s-setup .row button{padding-inline:4px}
+.panel #lookb{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:4px 12px;min-height:44px}#lookb em{font-style:normal;text-decoration:underline;font-size:17px}#s-set .main{position:sticky;bottom:0;flex:none}
+#pow{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font:400 58px/1 "Permanent Marker","Marker Felt",cursive;color:#ffe03a;-webkit-text-stroke:9px #170826;paint-order:stroke fill;opacity:0;white-space:nowrap}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:400 24px "Permanent Marker","Marker Felt",cursive;z-index:1;text-align:center;padding:24px}
+#where{flex:1;color:#fff;font:400 22px/1 "Permanent Marker","Marker Felt",cursive;-webkit-text-stroke:5px #170826;paint-order:stroke fill;margin:0}
+#title{position:fixed;inset:0;width:100%;height:100%;z-index:5;border:0;border-radius:0;background:none;box-shadow:none;padding:0 24px calc(12vh + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:center;cursor:pointer}#title[hidden]{display:none}
+#title span{font:400 32px/1 "Permanent Marker","Marker Felt",cursive;color:#221033;background:#ff62c8;border:4px solid #170826;border-radius:18px;padding:20px 30px;box-shadow:0 6px 0 #170826;animation:nudge 1.4s ease-in-out infinite alternate}#title:focus-visible span{outline:4px solid #fff;outline-offset:4px}@keyframes nudge{to{transform:scale(1.06) rotate(-1.5deg)}}@media(prefers-reduced-motion:reduce){#title span{animation:none}}
+.titled #s-home{visibility:hidden}
+#radiob{margin-left:auto;padding:3px 7px;flex:none;line-height:0}#where{min-width:0}
+#radio{margin-top:10px;background:#ff8a2a;color:#1a0b2a;display:grid;gap:10px;max-width:420px;margin-left:auto}#radio p{margin:0;background:#221033;color:#ffe9b8;border-radius:8px;padding:8px 12px}#radio p b{display:block;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive}#radio p span{font-size:17px}
+.dial{position:relative;height:34px;background:#ffe9b8;border:2.5px solid #170826;border-radius:7px;overflow:hidden;background-image:repeating-linear-gradient(90deg,#1708268c 0 2px,transparent 2px 5%);background-size:100% 10px;background-repeat:no-repeat}.dial i{position:absolute;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#170826}#needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#d3121f;transition:left .45s cubic-bezier(.3,1.6,.6,1)}#radio.off .dial{filter:brightness(.55)}@media(prefers-reduced-motion:reduce){#needle{transition:none}}
+.logo{display:none}body[data-screen="home"] .logo{display:block;text-align:center;font-size:46px;padding-top:10px;-webkit-text-stroke-width:9px;flex:1}
+body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="setup"],[data-screen="over"]) footer{display:none}
+#menu{min-width:76px}
+.panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;max-height:100%;overflow:auto;z-index:4;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);border:2.5px solid #170826;border-bottom:0;border-radius:28px 14px 0 0/18px 26px 0 0;display:flex;flex-direction:column;gap:10px}
+.panel h2{font:400 26px/1.1 "Permanent Marker","Marker Felt",cursive;margin:0;outline:0}.panel p{margin:0;font-size:18px;line-height:1.45}
+.panel button{width:100%;min-height:50px;background:#fff;color:#221033}.panel button.main{background:var(--hot);color:var(--hotink);font-size:22px;min-height:58px}
+.panel button span{display:block;font-size:16px;margin-top:2px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel .four button{text-align:left;padding:7px 12px}.panel button b{font-weight:400;font-size:19px}
+.panel button[aria-pressed=true]{background:#221033;color:#fff}.panel button[aria-pressed=true]::before{content:"\2713\00a0"}.panel .four button[aria-pressed=true]::before{float:left}
+.lab{font-size:17px;margin:4px 0 5px;color:var(--dim)}
+.panel .sw{display:flex;align-items:center;gap:12px;text-align:left;padding:7px 12px}.sw>div{flex:1}.sw::after{content:"Off";flex:none;width:58px;padding:5px 0;text-align:center;border-radius:14px;border:2px solid #221033;background:#fff;color:#221033}.sw[aria-checked=true]::after{content:"On \2713";background:#221033;color:#fff}
+.head{display:flex;align-items:center;gap:12px}.panel .head button{width:auto;min-width:72px;min-height:44px}
+#s-pause,#s-set,#s-how{top:0;bottom:0;height:max-content;max-width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border-bottom:2.5px solid #170826;border-radius:26px 12px 24px 14px;box-shadow:0 0 0 100vmax rgba(18,6,34,.62)}
+#s-hand{top:0;max-width:none;border:0;border-radius:0;justify-content:center;align-items:center;text-align:center;background:var(--bg);color:#fff;gap:18px}#s-hand h2{font-size:36px;max-width:12ch}#s-hand p{max-width:30ch;font-size:20px}#s-hand button{max-width:360px}
+#s-how h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:8px 0 0}
+@media(max-height:700px){.panel{gap:7px;padding-top:11px}.panel button{min-height:44px}.panel button.main{min-height:50px}body[data-screen="home"] .logo{font-size:38px;padding-top:2px}}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}.panel .nav button:nth-child(n+4){grid-column:span 3}
+#s-pause h2,#s-shop h3,.full h3{outline:0}#s-shop h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:6px 0 0}
+#s-shop,#s-ach,#s-modes{top:0;border:0;border-radius:0;height:100%}#shopnote:empty{display:none}#shopnote{font-size:18px;padding:8px 12px;border-radius:12px;background:#221033;color:#fff;outline:0}
+.note{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px}body[data-w="2"] .note{border-color:#effff5}
+.full{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
+#armies{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+#armies li{display:flex;flex-direction:column;gap:6px;background:#fff;color:#221033;border:2.5px solid #170826;border-radius:18px 9px 20px 10px;padding:0 8px 9px;overflow:hidden}#armies li>div:nth-child(2){flex:1}#armies img{display:block;width:calc(100% + 16px);margin:0 -8px;aspect-ratio:2;border-bottom:2.5px solid #170826}#armies p{font-size:16px;line-height:1.3}#armies h3{margin:0}
+#armies button{min-height:44px;padding-inline:4px}#armies [data-buy]{background:#221033;color:#fff}.panel p.own{align-self:center;text-align:center;font-size:18px}
+#achl{list-style:none;margin:0;padding:0;display:grid;gap:8px}#achl li{display:flex;align-items:center;gap:12px;padding:9px 12px;border:2.5px dashed #170826;border-radius:14px;background:#fff;color:#221033}#achl li.got{border-style:solid;background:#ffe03a}#achl b{font-size:28px;line-height:1}#achl div{flex:1}#achl i{font-style:normal;font-size:16px;white-space:nowrap}#achl h3{font:400 18px/1.2 "Permanent Marker","Marker Felt",cursive;margin:0}#achl p{font-size:16px;line-height:1.3}
+#toast{position:fixed;top:64px;left:0;right:0;margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:6;pointer-events:none;background:#ffe03a;color:#221033;border:2.5px solid #170826;border-radius:18px 9px 20px 10px;padding:8px 18px;text-align:center;box-shadow:0 4px 0 #170826}#toast span{display:block;font-size:16px}#toast b{font:400 21px/1.2 "Permanent Marker","Marker Felt",cursive}
+.panel #modeb{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 12px}#modeb>div{flex:1}#modeb i{font-style:normal;font-size:16px}#modeb b{display:block;font-size:20px}#modeb em{font-style:normal;text-decoration:underline;font-size:17px}
+.slim #worlds span{display:none}.slim #worlds button{min-height:44px}#s-setup .lab{margin:2px 0 4px}
+#begin{position:sticky;bottom:0;flex:none}#model{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.panel #model button{text-align:left;padding:8px 14px}#model b{font-size:20px}#snz{background:#8dff5a;color:#221033}
+@media(max-height:700px){#modeb span,#worlds span{display:none!important}.panel #modeb{min-height:48px;padding-block:3px}.panel #worlds button{min-height:44px}}
+</style><link rel="stylesheet" href="lib/app.css">
+</head>
+<body data-w="3">
+<button id="title" hidden><span>Tap to start</span></button>
+<div id="load">Setting up the board…</div>
+<canvas id="c" tabindex="0" aria-label="Chess board. Arrow keys move the marker, Enter picks a piece or a square."></canvas>
+<header><div class="top"><button id="menu">Menu</button><p id="where" hidden></p><button id="radiob" hidden aria-expanded="false" aria-controls="radio" aria-label="Radio"><svg viewBox="0 0 40 32" width="38" height="30" aria-hidden="true"><path d="M9 11 27 2" stroke="#170826" stroke-width="2.6" stroke-linecap="round"/><path d="M4 11.5 35 10l2 17.5L5.5 30z" fill="#ff8a2a" stroke="#170826" stroke-width="2.6" stroke-linejoin="round"/><circle cx="13" cy="20.5" r="5.6" fill="#221033"/><circle cx="13" cy="20.5" r="2.2" fill="#ffe03a"/><path d="M22 15.5l11-.6M22.5 20l10.5-.6" stroke="#170826" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="25" r="1.8" fill="#170826"/><circle cx="31" cy="24.6" r="1.8" fill="#170826"/></svg></button><h1 class="logo">Quirky chess</h1></div>
+ <div id="radio" class="card" role="group" aria-label="Radio" hidden><div class="dial" aria-hidden="true"><span id="stops"></span><b id="needle"></b></div><p aria-live="polite"><b id="rname"></b><span id="rline"></span></p><div class="row"><button id="rprev">Previous</button><button id="rnext">Next station</button></div><div class="row"><button id="ronoff">Turn off</button><button id="rclose">Close</button></div></div></header>
+<div id="pow" aria-hidden="true"></div><div id="shoutb" aria-hidden="true"><b id="shout"></b></div>
+<div role="status" id="toastbox"><p id="toast" hidden><span>★ Achievement</span><b id="toastt"></b></p></div>
+<footer><div class="card"><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
+ <div class="acts" id="acts"><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="stop" hidden>Stop watching</button></div></footer>
+
+<section class="panel" id="s-home" aria-label="Main menu" hidden>
+ <button id="goon" hidden>Continue<span id="goonp"></span></button>
+ <button id="goai">Play the computer</button>
+ <button id="gopass">Pass and play<span>Two people, one phone</span></button>
+ <div class="nav"><button id="gowatch">Watch</button><button id="goshop">Shop</button><button id="goach">Achievements</button><button data-open="how">Rules</button><button data-open="set">Settings</button></div>
+</section>
+<section class="panel" id="s-setup" aria-labelledby="seth" hidden>
+ <div class="head"><button id="setback">Back</button><h2 id="seth" tabindex="-1"></h2></div>
+ <p id="setp">Take turns on the same phone. In fog, the board is hidden while you pass it over.</p>
+ <button id="modeb"><div><i>Game</i><b id="moden"></b><span id="moded"></span></div><em>Change</em></button>
+ <div><p class="lab" id="worldl">World</p><div class="four" id="worlds" role="group" aria-labelledby="worldl"></div></div>
+ <div id="lookr"><p class="lab" id="l6">Board</p><button id="lookb" aria-labelledby="l6 lookn"><b id="lookn"></b><em>Change</em></button></div>
+ <div id="sizeb"><p class="lab" id="l4">Size</p><div class="row" id="sizes" role="group" aria-labelledby="l4"><button>Small, 6 by 7</button><button>Full, 8 by 8</button></div></div>
+ <div id="mixb"><p class="lab" id="l5">Start</p><div class="row" id="mixs" role="group" aria-labelledby="l5"><button>Proper places</button><button>Shuffled</button></div></div>
+ <div id="sideb"><p class="lab" id="l1">You play as</p><div class="row" id="sides" role="group" aria-labelledby="l1"><button></button><button></button></div></div>
+ <div id="levelb"><p class="lab" id="l2">Computer</p><div class="row" id="levels" role="group" aria-labelledby="l2"><button>Easy</button><button>Medium</button><button>Hard</button></div></div>
+ <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
+ <button class="main" id="begin">Start the battle</button>
+</section>
+<section class="panel" id="s-modes" aria-labelledby="modeh" hidden>
+ <div class="head"><button id="modeback">Back</button><h2 id="modeh" tabindex="-1">Pick a game</h2></div><div id="model"></div>
+</section>
+<section class="panel" id="s-look" aria-labelledby="lookh" hidden>
+ <h2 id="lookh" tabindex="-1">Pick a board</h2><div class="four" id="lookl"></div><button class="main" id="lookdone">Use this board</button>
+</section>
+<section class="panel" id="s-pause" role="dialog" aria-modal="true" aria-labelledby="ph" hidden>
+ <h2 id="ph" tabindex="-1">Paused</h2>
+ <button class="main" id="resume">Back to the game</button><button data-open="how">How to play</button><button id="lookp">Change the board</button><button data-open="set">Settings</button><button id="restart">Start again</button><button id="quit">Main menu<span>Your game is kept</span></button>
+</section>
+<section class="panel" id="s-set" role="dialog" aria-modal="true" aria-labelledby="sh" hidden>
+ <h2 id="sh" tabindex="-1">Settings</h2>
+ <div><p class="lab" id="l3">Animations</p><div class="row" id="anims" role="group" aria-labelledby="l3"><button>Full</button><button>Quick</button><button>Off</button></div></div>
+ <button class="sw" id="mus" role="switch"><div>Music</div></button>
+ <button class="sw" id="snd" role="switch"><div>Sound effects</div></button>
+ <div><button id="sndtest" aria-describedby="sndsay">Test the sound</button><p id="sndsay" role="status"></p></div>
+ <button class="sw" id="sym" role="switch"><div>Chess symbols<span>A small badge shows which piece each figure is</span></div></button>
+ <button class="sw" id="edge" role="switch"><div>Creepy edges<span>Hands and critters round the edge of the board</span></div></button>
+ <button class="sw" id="spin" role="switch"><div>Turn the board<span>In pass and play, the board turns to face each player</span></div></button>
+ <button class="main" data-back>Done</button>
+</section>
+<section class="panel" id="s-how" role="dialog" aria-modal="true" aria-labelledby="hh" hidden>
+ <h2 id="hh" tabindex="-1">How to play</h2>
+ <p>It’s chess with a twist. Pick a small board for a quick game, or a full one for a longer battle. Trap the enemy king to win.</p>
+ <p>Tap one of your figures. Dark dots show where it can go, and red rings show who it can smash. The badge tells you which chess piece it is.</p>
+ <p>Pawns move one square at a time. On the full board, they can move two on their first go. Get one to the far side and it becomes a queen.</p>
+ <p>Pick a different game when you set up a match: normal chess, plague, zombies and more. Each one tells you its rules as you play.</p>
+ <h3>Wormholes</h3><p>Stop on one and you pop out of the other. If an enemy is there, you hit them.</p>
+ <h3>Roadblocks</h3><p>Twice a game you can shut an empty square until your next turn.</p>
+ <h3>Fog</h3><p>You only see enemies next to your own pieces. Everything else is just eyes in the dark. The computer can’t see through the fog either.</p>
+ <button class="main" data-back>Got it</button>
+</section>
+<section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
+ <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Shop</h2></div>
+ <p class="note"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
+ <p id="shopnote" role="status" tabindex="-1"></p>
+ <div class="full"><div><h3>Full game</h3><p>Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
+ <h3>Armies</h3><p>Add-ons, bought one at a time. Each has its own figures and its own silly ways to win a fight.</p>
+ <ul id="armies"></ul>
+ <button id="shopclear">Start the shop again</button>
+</section>
+<section class="panel" id="s-ach" aria-labelledby="achh" hidden>
+ <div class="head"><button id="achback">Back</button><h2 id="achh" tabindex="-1">Achievements</h2></div>
+ <p id="achn"></p><ul id="achl"></ul>
+</section>
+<section class="panel" id="s-over" aria-labelledby="overh" hidden>
+ <h2 id="overh" tabindex="-1"></h2><p id="overp"></p>
+ <button class="main" id="again">Play again</button><div class="row"><button id="change">Change set-up</button><button id="tomenu">Main menu</button></div>
+</section>
+<section class="panel" id="s-hand" role="dialog" aria-modal="true" aria-labelledby="handh" hidden>
+ <h2 id="handh" tabindex="-1"></h2><p id="handp"></p><button class="main" id="handgo"></button>
+</section>
+
+<script src="rules.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="game.js"></script>
+</body></html>
