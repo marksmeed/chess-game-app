@@ -30,7 +30,7 @@ button:disabled{opacity:.55;cursor:default}
 #shoutb{position:fixed;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;padding-bottom:14vh}#shout{font:400 90px/1 "Permanent Marker","Marker Felt",cursive;color:#ff2b3a;-webkit-text-stroke:16px #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #170826);opacity:0;white-space:nowrap}
 .danger .card:not(#radio){background:#ffe3df;border-color:#d3121f;border-width:5px;color:#221033}.danger #msg{color:#b00d18}.danger #tip{color:#221033}
 #markb{flex:3 1 auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
-.crew{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.crew button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 2px 5px;overflow:hidden;font-size:16px;line-height:1.1;min-height:44px}.crew img{display:block;width:calc(100% + 4px);margin:0 -2px 4px;aspect-ratio:1.5;object-fit:cover}.crew b{font-weight:400}.crew .shut img{filter:grayscale(1) brightness(.8)}.crew span{display:block;font-size:16px}#s-army{max-height:78%}#s-army .main{position:sticky;bottom:0}#lookr,#armyr,#sizeb,#mixb,#sideb,#levelb{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px}#s-setup :is(#lookr,#armyr,#sizeb,#mixb,#sideb,#levelb) .lab{margin:0;line-height:1.1}#s-setup .row button{padding-inline:4px}
+#dayn{font:400 24px/1.2 "Permanent Marker","Marker Felt",cursive;margin:0}#s-daily .lab{margin:0}#dayw{list-style:none;margin:2px 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}#dayw li{display:grid;justify-items:center;gap:2px;font-size:16px}#dayw i{font-style:normal}#dayw b{display:grid;place-items:center;width:34px;height:34px;border:2.5px solid #170826;border-radius:50% 46% 52% 48%;background:#fff;color:#221033}#dayw .got b{background:#221033;color:#ffe03a}#dayw .now b{outline:3px solid var(--hot);outline-offset:2px}#s-share{top:0;height:100%;border:0;border-radius:0}#shpic{display:block;margin:0 auto;max-width:100%;max-height:68vh;border:2.5px solid #170826;border-radius:16px 9px 18px 10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}#shsay:empty{display:none}#achl [data-share]{width:auto;flex:none;min-height:44px;padding:0 14px}.crew{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.crew button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 2px 5px;overflow:hidden;font-size:16px;line-height:1.1;min-height:44px}.crew img{display:block;width:calc(100% + 4px);margin:0 -2px 4px;aspect-ratio:1.5;object-fit:cover}.crew b{font-weight:400}.crew .shut img{filter:grayscale(1) brightness(.8)}.crew span{display:block;font-size:16px}#s-army{max-height:78%}#s-army .main{position:sticky;bottom:0}#lookr,#armyr,#sizeb,#mixb,#sideb,#levelb{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px}#s-setup :is(#lookr,#armyr,#sizeb,#mixb,#sideb,#levelb) .lab{margin:0;line-height:1.1}#s-setup .row button{padding-inline:4px}#levels.five{grid-auto-flow:row;grid-template-columns:repeat(6,1fr);gap:6px}#levels.five button{grid-column:span 2;min-width:0;padding-inline:2px;font-size:15px;text-align:center;justify-content:center}#levels.five button:nth-child(n+4){grid-column:span 3}
 .panel #lookb,.panel #armyb{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:4px 12px;min-height:44px}:is(#lookb,#armyb) em{font-style:normal;text-decoration:underline;font-size:17px}#s-set .main{position:sticky;bottom:0;flex:none}
 #pow{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font:400 58px/1 "Permanent Marker","Marker Felt",cursive;color:#ffe03a;-webkit-text-stroke:9px #170826;paint-order:stroke fill;opacity:0;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:400 24px "Permanent Marker","Marker Felt",cursive;z-index:1;text-align:center;padding:24px}
@@ -42,7 +42,7 @@ button:disabled{opacity:.55;cursor:default}
 #radio{margin-top:10px;background:#ff8a2a;color:#1a0b2a;display:grid;gap:10px;max-width:420px;margin-left:auto}#radio p{margin:0;background:#221033;color:#ffe9b8;border-radius:8px;padding:8px 12px}#radio p b{display:block;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive}#radio p span{font-size:17px}
 .dial{position:relative;height:34px;background:#ffe9b8;border:2.5px solid #170826;border-radius:7px;overflow:hidden;background-image:repeating-linear-gradient(90deg,#1708268c 0 2px,transparent 2px 5%);background-size:100% 10px;background-repeat:no-repeat}.dial i{position:absolute;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#170826}#needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#d3121f;transition:left .45s cubic-bezier(.3,1.6,.6,1)}#radio.off .dial{filter:brightness(.55)}@media(prefers-reduced-motion:reduce){#needle{transition:none}}
 .logo{display:none}body[data-screen="home"] .logo{display:block;text-align:center;font-size:46px;padding-top:10px;-webkit-text-stroke-width:9px;flex:1}
-body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="setup"],[data-screen="over"],[data-screen="done"],[data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) footer{display:none}body:is([data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) header{display:none}
+body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#menu,#where),body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"],[data-screen="setup"],[data-screen="over"],[data-screen="done"],[data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) footer{display:none}body:is([data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) header{display:none}
 #menu{min-width:76px}
 .panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;max-height:100%;overflow:auto;z-index:4;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);border:2.5px solid #170826;border-bottom:0;border-radius:28px 14px 0 0/18px 26px 0 0;display:flex;flex-direction:column;gap:10px}
 .panel h2{font:400 26px/1.1 "Permanent Marker","Marker Felt",cursive;margin:0;outline:0}.panel p{margin:0;font-size:18px;line-height:1.45}
@@ -58,7 +58,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 #s-hand{top:0;max-width:none;border:0;border-radius:0;justify-content:center;align-items:center;text-align:center;background:var(--bg);color:#fff;gap:18px}#s-hand h2{font-size:36px;max-width:12ch}#s-hand p{max-width:30ch;font-size:20px}#s-hand button{max-width:360px}
 #s-how h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:8px 0 0}
 @media(max-height:700px){.panel{gap:7px;padding-top:11px}.panel button{min-height:44px}.panel button.main{min-height:50px}body[data-screen="home"] .logo{font-size:38px;padding-top:2px}}
-.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}.panel .nav button:nth-child(n+4){grid-column:span 3}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}#godaily i{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:9px;background:#221033;color:#ffe03a}
 #s-pause h2,#s-shop h3,.full h3{outline:0}#s-shop h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:6px 0 0}
 #s-shop,#s-ach,#s-modes{top:0;border:0;border-radius:0;height:100%}#shopnote:empty{display:none}#shopnote{font-size:18px;padding:8px 12px;border-radius:12px;background:#221033;color:#fff;outline:0}
 .note{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px}body[data-w="2"] .note{border-color:#effff5}
@@ -89,14 +89,14 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 <div id="pow" aria-hidden="true"></div><div id="shoutb" aria-hidden="true"><b id="shout"></b></div>
 <div role="status" id="toastbox"><p id="toast" hidden><span>★ <i id="toastk" style="font-style:normal">Achievement</i></span><b id="toastt"></b></p></div>
 <footer><div class="card"><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
- <div class="acts" id="acts"><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="stop" hidden>Stop watching</button></div></footer>
+ <div class="acts" id="acts"><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div></footer>
 
 <section class="panel" id="s-home" aria-label="Main menu" hidden>
  <button id="goon" hidden>Continue<span id="goonp"></span></button>
  <button id="gostory">Story<span id="gostoryp"></span></button>
  <button id="goai">Play the computer<span>Classic or quirky chess</span></button>
  <button id="gopass">Pass and play<span>Two people, one phone</span></button>
- <div class="nav"><button id="gowatch">Watch</button><button id="goshop">Shop</button><button id="goach">Achievements</button><button data-open="how">Rules</button><button data-open="set">Settings</button></div>
+ <div class="nav"><button id="godaily">Daily</button><button id="gowatch">Watch</button><button id="goshop">Shop</button><button id="goach">Achievements</button><button data-open="how">Rules</button><button data-open="set">Settings</button></div>
 </section>
 <section class="panel" id="s-setup" aria-labelledby="seth" hidden>
  <div class="head"><button id="setback">Back</button><h2 id="seth" tabindex="-1"></h2></div>
@@ -109,12 +109,21 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <div id="mixb"><p class="lab" id="l5">Start</p><div class="row" id="mixs" role="group" aria-labelledby="l5"><button>Proper places</button><button>Shuffled</button></div></div>
  <div id="armyr"><p class="lab" id="l7">Mix them</p><button id="armyb" aria-labelledby="l7 armyn"><b id="armyn"></b><em>Change</em></button></div>
  <div id="sideb"><p class="lab" id="l1">You play as</p><div class="row" id="sides" role="group" aria-labelledby="l1"><button></button><button></button></div></div>
- <div id="levelb"><p class="lab" id="l2">Computer</p><div class="row" id="levels" role="group" aria-labelledby="l2"><button>Easy</button><button>Medium</button><button>Hard</button></div></div>
+ <div id="levelb"><p class="lab" id="l2">Computer</p><div class="row" id="levels" role="group" aria-labelledby="l2"><button>Easy</button><button>Medium</button><button>Hard</button><button>Tough</button><button>Expert</button></div></div>
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
  <button class="main" id="begin">Start the battle</button>
 </section>
 <section class="panel" id="s-modes" aria-labelledby="modeh" hidden>
  <div class="head"><button id="modeback">Back</button><h2 id="modeh" tabindex="-1">Pick a game</h2></div><div id="model"></div>
+</section>
+<section class="panel" id="s-daily" aria-labelledby="dayh" hidden>
+ <div class="head"><button id="dayback">Back</button><h2 id="dayh" tabindex="-1">Daily challenge</h2></div>
+ <p class="lab" id="dayd"></p><h3 id="dayn"></h3><p id="dayt"></p><ul id="dayw"></ul><p id="dayr"></p>
+ <button id="dayshare" class="main" hidden>Share it</button><button class="main" id="daygo">Play</button>
+</section>
+<section class="panel" id="s-share" aria-labelledby="shh" hidden>
+ <div class="head"><button id="shback">Back</button><h2 id="shh" tabindex="-1">Share it</h2></div>
+ <img id="shpic" alt=""><p id="shsay" aria-live="polite"></p><button class="main" id="shgo">Share</button>
 </section>
 <section class="panel" id="s-army" aria-labelledby="armyh" hidden>
  <h2 id="armyh" tabindex="-1">Pick the armies</h2><div id="armyl"></div><button class="main" id="armydone">Use these armies</button>
@@ -147,6 +156,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <h3>Wormholes</h3><p>Stop on one and you pop out of the other. If an enemy is there, you hit them.</p>
  <h3>Roadblocks</h3><p>Twice a game you can shut an empty square until your next turn.</p>
  <h3>Fog</h3><p>You only see enemies next to your own pieces. Everything else is just eyes in the dark. The computer can’t see through the fog either.</p>
+ <h3>Escape the maze</h3><p>Get your king to the door to win. It opens after eight turns. The walls slide about, and the beast eats whoever is on its claw mark. You can still win by trapping the enemy king.</p>
  <button class="main" data-back>Got it</button>
 </section>
 <section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
@@ -164,7 +174,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 </section>
 <section class="panel" id="s-over" aria-labelledby="overh" hidden>
  <h2 id="overh" tabindex="-1"></h2><p id="overp"></p>
- <button class="main" id="again">Play again</button><div class="row"><button id="change">Change set-up</button><button id="tomenu">Main menu</button></div>
+ <button class="main" id="again">Play again</button><div class="row"><button id="change">Change set-up</button><button id="tomenu">Main menu</button></div><button id="ovshare" hidden>Share it</button>
 </section>
 <section class="panel" id="s-map" aria-labelledby="maph" hidden>
  <div class="head"><button id="mapback">Back</button><h2 id="maph" tabindex="-1">1. The Bunker</h2><b id="scrap"></b></div>
@@ -182,7 +192,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <div class="head"><button id="denback">Back</button><h2 id="denh" tabindex="-1">Your bunker</h2><b id="denn"></b></div><p id="densay" role="status"></p><ul id="denl"></ul>
 </section>
 <section class="panel" id="s-done" aria-labelledby="dnh" hidden>
- <h2 id="dnh" tabindex="-1"></h2><p id="dnp"></p><p id="dns"></p><p id="dnc"></p><button class="main" id="dngo"></button><button id="dnre"></button>
+ <h2 id="dnh" tabindex="-1"></h2><p id="dnp"></p><p id="dns"></p><p id="dnc"></p><button class="main" id="dngo"></button><button id="dnre"></button><button id="dnshare" hidden>Share it</button>
 </section>
 <section class="panel" id="s-hand" role="dialog" aria-modal="true" aria-labelledby="handh" hidden>
  <h2 id="handh" tabindex="-1"></h2><p id="handp"></p><button class="main" id="handgo"></button>

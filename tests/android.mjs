@@ -43,6 +43,11 @@ ok('a move can be played', moved); await wait(15000); await shot('5-game'); awai
 const fps = await pg.evaluate(() => new Promise(r => { let n = 0; const t = performance.now(); const f = () => { n++; performance.now() - t > 5000 ? r(n / 5) : requestAnimationFrame(f); }; f(); })); console.log('frames a second on this simulated phone (no real graphics chip):', fps);
 await back(); ok('Back pauses a match', await screen() === 'pause', await screen()); await shot('6-paused'); await back();
 ok('Back again returns to the match', !(await screen()), await screen());
+// Share: opens the phone's own menu with a real picture, then Back counts as "cancelled"
+await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; c.getContext('2d').fillRect(0, 0, 200, 200); window.__shared = 'waiting'; window.quirkyShare(c.toDataURL('image/jpeg'), 'I beat the orcs').then(() => window.__shared = 'shared', e => window.__shared = e.name + ': ' + e.message); });
+let menu = false; for (let i = 0; i < 20 && !menu; i++) { await wait(1500); menu = /mCurrentFocus=.*(Chooser|Resolver)/i.test(await sh('dumpsys window')); }
+await wait(4000); await shot('6b-share'); ok("Share opens the phone's share menu", menu, menu ? '' : await pg.evaluate(() => window.__shared));
+await sh('input keyevent 4'); ok('closing the share menu counts as cancelled', await until(() => window.__shared.startsWith('AbortError')), await pg.evaluate(() => window.__shared));
 await sh('input keyevent 3'); await wait(3000);
 await sh(`am force-stop ${appId}`); await wait(2000); await sh(`am start -W -n ${appId}/.MainActivity`); await wait(3000); pg = await open(); pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load'), null, { timeout: 120000 });
