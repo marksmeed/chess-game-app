@@ -67,7 +67,10 @@ ok('press and hold on a piece opens its card', !!held, held); await wait(3000); 
 await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; c.getContext('2d').fillRect(0, 0, 200, 200); window.__shared = 'waiting'; window.quirkyShare(c.toDataURL('image/jpeg'), 'I beat the orcs').then(() => window.__shared = 'shared', e => window.__shared = e.name + ': ' + e.message); });
 let menu = false; for (let i = 0; i < 20 && !menu; i++) { await wait(1500); menu = /mCurrentFocus=.*(Chooser|Resolver)/i.test(await sh('dumpsys window')); }
 await wait(4000); await shot('6b-share'); ok("Share opens the phone's share menu", menu, menu ? '' : await pg.evaluate(() => window.__shared));
-await sh('input keyevent 4'); ok('closing the share menu counts as cancelled', await until(() => window.__shared.startsWith('AbortError')), await pg.evaluate(() => window.__shared));
+// Back can be lost while this slow phone is still filling the menu, so press it again only if the menu is still showing
+const open6 = async () => /mCurrentFocus=.*(Chooser|Resolver)/i.test(await sh('dumpsys window')); let backs = 0, closed = false;
+while (!closed && backs < 3 && (!backs || await open6())) { backs++; await sh('input keyevent 4'); closed = await until(() => window.__shared.startsWith('AbortError'), null, 20000); }
+ok('closing the share menu counts as cancelled', closed, `${await pg.evaluate(() => window.__shared)} after ${backs} Back`);
 await sh('input keyevent 3'); await wait(3000);
 await sh(`am force-stop ${appId}`); await wait(2000); await sh(`am start -W -n ${appId}/.MainActivity`); await wait(3000); pg = await open(); pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load'), null, { timeout: 120000 });
