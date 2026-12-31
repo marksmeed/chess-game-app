@@ -13,7 +13,7 @@ body[data-w="2"]{--bg:#0b2438;--ink:#effff5;--card:#184257;--dim:#b9dccb;--hot:#
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 canvas:focus-visible{outline:4px solid var(--hot);outline-offset:-4px}
 header,footer{position:fixed;left:0;right:0;margin:auto;max-width:600px;padding:10px 12px;pointer-events:none;z-index:2}
-header{top:0}footer{bottom:0;padding-bottom:12px}
+html body[data-screen="home"]:not(.titled)::before{height:calc(96px + var(--st,0px));background:linear-gradient(#170826e6 30%,transparent)}@media(max-height:700px){html body[data-screen="home"]:not(.titled)::before{height:calc(78px + var(--st,0px))}}header{top:0}footer{bottom:0;padding-bottom:12px}
 header>*,footer>*{pointer-events:auto}
 .top{display:flex;align-items:center;gap:8px}
 h1{font:400 26px/1 "Permanent Marker","Marker Felt",cursive;margin:0;flex:1;color:#fff;-webkit-text-stroke:6px #170826;paint-order:stroke fill}
