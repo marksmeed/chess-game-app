@@ -7,20 +7,21 @@ const fails = [], ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x
 const [d] = await _android.devices(); d.setDefaultTimeout(60000);
 const sh = async c => (await d.shell(c)).toString(), wait = ms => new Promise(r => setTimeout(r, ms));
 const shot = n => d.screenshot({ path: `${out}/${n}.png` });
-const back = async () => { await sh('input keyevent 4'); await wait(2500); };
+// The simulated phone has no graphics chip and can take many seconds to react, so wait for each result, not a fixed time.
+let pg; const until = async (f, arg, ms = 45000) => pg.waitForFunction(f, arg, { timeout: ms, polling: 500 }).then(() => true, () => false);
+const screen = () => pg.evaluate(() => document.body.dataset.screen || '');
+const back = async () => { const was = await screen(); await sh('input keyevent 4'); await until(x => (document.body.dataset.screen || '') !== x, was); await wait(500); };
 await sh(`pm uninstall ${appId}`).catch(() => {});
 await d.installApk('build/android/app-debug.apk');
 await sh(`am start -W -n ${appId}/.MainActivity`);
 const open = async () => (await d.webView({ pkg: appId })).page();
-let pg = await open(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+pg = await open(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load') && !document.getElementById('title').hidden, null, { timeout: 120000 });
 await wait(4000); await shot('1-title');
 const env = await pg.evaluate(() => { const c = document.createElement('div'); c.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.append(c); const s = getComputedStyle(c), o = { top: s.paddingTop, bottom: s.paddingBottom, size: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent }; c.remove(); return o; });
 console.log('screen', JSON.stringify(env));
 const w = (await sh('wm size')).match(/(\d+)x(\d+)/g).pop().split('x').map(Number);
-await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); await wait(3000); await shot('2-menu');
-const screen = () => pg.evaluate(() => document.body.dataset.screen);
-ok('a finger tap starts the game', await pg.evaluate(() => document.getElementById('title').hidden));
+await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); ok('a finger tap starts the game', await until(() => document.getElementById('title').hidden)); await wait(3000); await shot('2-menu');
 ok('the pretend shop is not shown', await pg.evaluate(() => !document.getElementById('goshop').offsetParent));
 const press = async s => { await pg.evaluate(q => document.querySelector(q).click(), s); await wait(2500); };
 await press('#gostory'); await shot('3-story'); const inStory = await screen();
