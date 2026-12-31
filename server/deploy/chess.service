@@ -1,0 +1,19 @@
+[Unit]
+Description=Quirky Chess friends server
+After=network.target
+[Service]
+User=chess
+WorkingDirectory=/opt/chess
+Environment=DATA=/var/lib/chess/rooms.db NODE_ENV=production NODE_NO_WARNINGS=1
+ExecStart=/usr/bin/node --max-old-space-size=700 src/server.js
+Restart=always
+RestartSec=2
+LimitNOFILE=20000
+MemoryMax=1G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/chess
+[Install]
+WantedBy=multi-user.target

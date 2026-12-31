@@ -1,0 +1,7 @@
+[Unit]
+Description=Nightly copy of the chess games
+[Service]
+Type=oneshot
+User=chess
+UMask=0077
+ExecStart=/usr/bin/node /opt/chess/deploy/backup.js
