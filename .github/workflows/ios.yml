@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write # simulator results are saved to the build-results branch
+  contents: write # simulator results are saved to the build-results-old branch
 jobs:
   build:
     runs-on: xcode-27
@@ -52,10 +52,10 @@ jobs:
           mkdir -p build/results; tail -60 build/xcodebuild.log > build/results/xcodebuild-tail.txt || true
           cat build/results/steps.txt || true
           cd build/results
-          git init -q -b build-results
+          git init -q -b build-results-old
           git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Simulator results, run $GITHUB_RUN_NUMBER"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" build-results
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" build-results-old
       - name: Build, sign and send to TestFlight
         if: ${{ inputs.send_to_testflight }}
         env:
