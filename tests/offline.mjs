@@ -26,6 +26,9 @@ try {
   ok('music starts on the first screen, before any tap', await pg.evaluate(() => window.__started > 0 && window.__ac.some(a => a.state === 'running')));
   await pg.screenshot({ path: join(shots, '1-title.png') });
   await pg.click('#title', { force: true }); await pg.waitForTimeout(600);
+  ok('a new player is asked if they know chess', await pg.evaluate(() => document.body.dataset.screen === 'ask')); await pg.screenshot({ path: join(shots, '1b-question.png') });
+  await pg.click('#askskip'); await pg.waitForTimeout(600);
+  await pg.click('#goles'); await pg.waitForTimeout(400); ok('lessons page is below the camera cut-out', await pg.evaluate(() => document.querySelector('#s-les h2').getBoundingClientRect().top >= 59)); await pg.click('#gohome'); await pg.waitForTimeout(400);
   await pg.screenshot({ path: join(shots, '2-menu.png') });
   ok('hand-drawn fonts loaded from the app', await pg.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').length >= 2; }));
   await pg.evaluate(() => [...document.querySelectorAll('#s-home button')].find(x => /computer/i.test(x.textContent)).click());

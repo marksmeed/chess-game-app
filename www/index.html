@@ -42,7 +42,7 @@ button:disabled{opacity:.55;cursor:default}
 #radio{margin-top:10px;background:#ff8a2a;color:#1a0b2a;display:grid;gap:10px;max-width:420px;margin-left:auto}#radio p{margin:0;background:#221033;color:#ffe9b8;border-radius:8px;padding:8px 12px}#radio p b{display:block;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive}#radio p span{font-size:17px}
 .dial{position:relative;height:34px;background:#ffe9b8;border:2.5px solid #170826;border-radius:7px;overflow:hidden;background-image:repeating-linear-gradient(90deg,#1708268c 0 2px,transparent 2px 5%);background-size:100% 10px;background-repeat:no-repeat}.dial i{position:absolute;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#170826}#needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#d3121f;transition:left .45s cubic-bezier(.3,1.6,.6,1)}#radio.off .dial{filter:brightness(.55)}@media(prefers-reduced-motion:reduce){#needle{transition:none}}
 .logo{display:none}body[data-screen="home"] .logo{display:block;text-align:center;font-size:46px;padding-top:10px;-webkit-text-stroke-width:9px;flex:1}
-body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#menu,#where),body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"],[data-screen="setup"],[data-screen="over"],[data-screen="done"],[data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) footer{display:none}body:is([data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) header{display:none}
+body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-screen="army"]) :is(#menu,#where),body[data-screen="ask"] footer,body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"],[data-screen="setup"],[data-screen="over"],[data-screen="done"],[data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) footer{display:none}body:is([data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) header{display:none}
 #menu{min-width:76px}
 .panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;max-height:100%;overflow:auto;z-index:4;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);border:2.5px solid #170826;border-bottom:0;border-radius:28px 14px 0 0/18px 26px 0 0;display:flex;flex-direction:column;gap:10px}
 .panel h2{font:400 26px/1.1 "Permanent Marker","Marker Felt",cursive;margin:0;outline:0}.panel p{margin:0;font-size:18px;line-height:1.45}
@@ -77,29 +77,37 @@ body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#me
 .panel #denl button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:4px 14px;min-height:46px}.panel #denl span{margin:0}
 #s-scene{gap:8px;min-height:212px}#scwho{align-self:flex-start;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;padding:3px 12px;border-radius:10px 6px 12px 7px;background:#ffc21f;color:#221033}#scwho:empty{visibility:hidden}#scwho[data-who=mate]{background:#e0342c;color:#fff}#scwho[data-who=clive]{background:#2a3550;color:#fff}#scsay{font-size:21px;line-height:1.35;min-height:3.9em;flex:1}#s-scene .row{grid-template-columns:2fr 1fr;grid-auto-columns:auto}#s-scene .row button{min-height:52px}
 .brief{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.brief dt{color:var(--dim);font-size:17px}.brief dd{margin:0}.brief .wide{grid-column:1/-1}#dns,.brief.sec{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px;display:block}.brief.sec dd{font-size:18px}
+#s-les{top:0;border:0;border-radius:0;height:100%}#lesl{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #lesl button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:5px 12px}#lesl i,#lesl em{font-style:normal}#lesl i{font-size:20px;text-align:center}#lesl em{font-size:16px}#lesl .main{font-size:18px}
+.panel .nav{display:flex;flex-wrap:wrap;gap:8px 6px}.panel .nav button{flex:1 1 30%;width:auto;padding-inline:3px}.panel .nav button:is(#goles,#gowatch,#goshop){flex-basis:20%}.panel .nav #godaily{flex:1.6 1 27%}#godaily i{margin-left:4px;padding-inline:5px}.lesson #tip{min-height:5.2em}
+#bar,#cog{display:none}.tabbed{--bar:calc(66px + env(safe-area-inset-bottom,0px))}
+.tabbed:not(.titled) #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;height:var(--bar);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));background:#221033}
+#bar button{flex:1;max-width:150px;min-height:0;padding:3px 2px;background:none;border:0;box-shadow:none;border-radius:14px;color:#eadcff;font-size:16px;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:2px}#bar button[aria-current]{background:var(--card);color:#221033}
+#bar svg,#cog svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tabbed .panel{bottom:var(--bar);padding-bottom:14px}.tabbed :is(#s-shop,#s-ach,#s-les){height:calc(100% - var(--bar))}.tabbed :is(#shopback,#achback,#lesback){display:none}
+body[data-screen="home"]:not(.titled) #cog{display:grid;place-items:center;position:fixed;z-index:3;right:max(12px,calc(50% - 288px));top:calc(10px + var(--st,env(safe-area-inset-top,0px)));width:48px;height:48px;padding:0;min-height:0}
+body[data-screen="home"]:not(.titled) .logo{text-align:left;font-size:min(10.4vw,44px);padding-right:56px}
+#tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tiles.one{grid-template-columns:1fr}.panel #tiles button{padding:6px 5px;min-height:58px}.panel #tiles button:only-child{grid-column:1/-1}#tiles b,#goon b{display:block;font-weight:400;font-size:19px;line-height:1.15}#goon b{font-size:23px}#s-setup .head h2{flex:1}
+@media(max-height:700px){#tiles{gap:7px}.panel #tiles button{min-height:52px;padding-block:3px}.tabbed{--bar:calc(58px + env(safe-area-inset-bottom,0px))}#bar svg{width:23px;height:23px}}
 </style><link rel="stylesheet" href="title.css">
 <link rel="stylesheet" href="lib/app.css">
 </head>
 <body data-w="3">
 <button id="title" hidden><span>Tap to start</span></button>
-<div id="load">Setting up the board…</div>
+<button id="cog" data-open="set" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M5.600 18.400l2.200-2.200M16.200 7.800l2.200-2.200"/></svg></button><div id="load">Setting up the board…</div>
 <canvas id="c" tabindex="0" aria-label="Chess board. Arrow keys move the marker, Enter picks a piece or a square."></canvas>
 <header><div class="top"><button id="menu">Menu</button><p id="where" hidden></p><button id="radiob" hidden aria-expanded="false" aria-controls="radio" aria-label="Radio"><svg viewBox="0 0 40 32" width="38" height="30" aria-hidden="true"><path d="M9 11 27 2" stroke="#170826" stroke-width="2.6" stroke-linecap="round"/><path d="M4 11.5 35 10l2 17.5L5.5 30z" fill="#ff8a2a" stroke="#170826" stroke-width="2.6" stroke-linejoin="round"/><circle cx="13" cy="20.5" r="5.6" fill="#221033"/><circle cx="13" cy="20.5" r="2.2" fill="#ffe03a"/><path d="M22 15.5l11-.6M22.5 20l10.5-.6" stroke="#170826" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="25" r="1.8" fill="#170826"/><circle cx="31" cy="24.6" r="1.8" fill="#170826"/></svg></button><h1 class="logo">Quirky chess</h1></div>
  <div id="radio" class="card" role="group" aria-label="Radio" hidden><div class="dial" aria-hidden="true"><span id="stops"></span><b id="needle"></b></div><p aria-live="polite"><b id="rname"></b><span id="rline"></span></p><div class="row"><button id="rprev">Previous</button><button id="rnext">Next station</button></div><div class="row"><button id="ronoff">Turn off</button><button id="rclose">Close</button></div></div></header>
 <div id="pow" aria-hidden="true"></div><div id="shoutb" aria-hidden="true"><b id="shout"></b></div>
 <div role="status" id="toastbox"><p id="toast" hidden><span>★ <i id="toastk" style="font-style:normal">Achievement</i></span><b id="toastt"></b></p></div>
 <footer><div class="card"><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
- <div class="acts" id="acts"><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div></footer>
+ <div class="acts" id="acts"><button id="les1" hidden>Next</button><button id="les2" hidden>Skip</button><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div></footer>
 
 <section class="panel" id="s-home" aria-label="Main menu" hidden>
- <button id="goon" hidden>Continue<span id="goonp"></span></button>
- <button id="gostory">Story<span id="gostoryp"></span></button>
- <button id="goai">Play the computer<span>Classic or quirky chess</span></button>
- <button id="gopass">Pass and play<span>Two people, one phone</span></button>
- <div class="nav"><button id="godaily">Daily</button><button id="gowatch">Watch</button><button id="goshop">Shop</button><button id="goach">Achievements</button><button data-open="how">Rules</button><button data-open="set">Settings</button></div>
+ <button class="main" id="goon"></button><div id="tiles"><button id="gostory"></button><button id="godaily"></button><button id="goai"></button><button id="gopass"></button></div>
 </section>
+<nav id="bar" aria-label="Main"><button id="gohome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</button><button id="goshop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20h10M8 20l1-8h6l1 8M7 5v5h10V5l-3 2-2-3-2 3z"/></svg>Armies</button><button id="goach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 15v5M8 20h8"/></svg>Trophies</button><button id="goles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/></svg>Learn</button></nav>
 <section class="panel" id="s-setup" aria-labelledby="seth" hidden>
- <div class="head"><button id="setback">Back</button><h2 id="seth" tabindex="-1"></h2></div>
+ <div class="head"><button id="setback">Back</button><h2 id="seth" tabindex="-1"></h2><button id="gowatch">Watch</button></div>
  <p id="setp">Take turns on the same phone. In fog, the board is hidden while you pass it over.</p>
  <div class="row" id="kinds" role="group" aria-label="Kind of chess"><button><b>Classic chess</b><span>Full board, usual rules</span></button><button><b>Quirky chess</b><span>Silly twists, odd rules</span></button></div>
  <button id="modeb"><div><i id="modei">Game</i><b id="moden"></b><span id="moded"></span></div><em>Change</em></button>
@@ -150,7 +158,7 @@ body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#me
 <section class="panel" id="s-how" role="dialog" aria-modal="true" aria-labelledby="hh" hidden>
  <h2 id="hh" tabindex="-1">How to play</h2>
  <p>Classic chess is the real thing on the full board. Quirky chess adds silly twists, and small boards for a quick game. Either way, trap the enemy king to win.</p>
- <p>Tap one of your figures. Dark dots show where it can go, and red rings show who it can smash. The badge tells you which chess piece it is.</p>
+ <p>Tap one of your figures. It glows. Bright green dots show where it can go, and red rings show who it can smash. The badge tells you which chess piece it is.</p>
  <p>Pawns move one square at a time. On the full board, they can move two on their first go. Get one to the far side and it becomes a queen.</p>
  <p>For something odder, pick Quirky chess when you set up a match: wormholes, plague, zombies and more. Each one tells you its rules as you play.</p>
  <h3>Wormholes</h3><p>Stop on one and you pop out of the other. If an enemy is there, you hit them.</p>
@@ -160,7 +168,7 @@ body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#me
  <button class="main" data-back>Got it</button>
 </section>
 <section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
- <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Shop</h2></div>
+ <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Armies and shop</h2></div>
  <p class="note"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
  <p id="shopnote" role="status" tabindex="-1"></p>
  <div class="full"><div><h3>Full game</h3><p>Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
@@ -168,8 +176,12 @@ body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#me
  <ul id="armies"></ul>
  <button id="shopclear">Start the shop again</button>
 </section>
+<section class="panel" id="s-les" aria-labelledby="lesh" hidden>
+ <div class="head"><button id="lesback">Back</button><h2 id="lesh" tabindex="-1">Learn chess with Trevor</h2></div>
+ <p id="lesn"></p><button class="main" id="lesc" hidden></button><ol id="lesl"></ol><button data-open="how">Rules of the game</button>
+</section>
 <section class="panel" id="s-ach" aria-labelledby="achh" hidden>
- <div class="head"><button id="achback">Back</button><h2 id="achh" tabindex="-1">Achievements</h2></div>
+ <div class="head"><button id="achback">Back</button><h2 id="achh" tabindex="-1">Trophies</h2></div>
  <p id="achn"></p><ul id="achl"></ul>
 </section>
 <section class="panel" id="s-over" aria-labelledby="overh" hidden>
@@ -180,10 +192,14 @@ body:is([data-screen="home"],[data-screen="daily"],[data-screen="army"]) :is(#me
  <div class="head"><button id="mapback">Back</button><h2 id="maph" tabindex="-1">1. The Bunker</h2><b id="scrap"></b></div>
  <ol id="mapl"></ol><p id="mapn"></p><button id="goden">Do up the bunker</button>
 </section>
+<section class="panel" id="s-ask" aria-labelledby="askh" hidden>
+ <h2 id="askh" tabindex="-1">Do you know how to play chess?</h2><p>If you don’t, Trevor will show you. It’s one idea at a time, and nobody can lose.</p>
+ <button class="big" id="askyes">Yes, start the story</button><button class="big" id="askno">No, teach me</button><button id="askskip">Just show me the menu</button>
+</section>
 <section class="panel" id="s-level" aria-labelledby="lvh" hidden>
  <div class="head"><button id="lvback">Back</button><h2 id="lvh" tabindex="-1"></h2></div><p id="lvd"></p>
  <dl class="brief"><dt>To win</dt><dd id="lvg"></dd></dl><dl class="brief sec"><dt id="lvsn"></dt><dd id="lvs"></dd></dl>
- <button class="main" id="lvgo">Play</button><button id="lvscene" hidden>Watch the scene again</button>
+ <button class="main" id="lvgo">Play</button><button id="lvles" hidden></button><button id="lvscene" hidden>Watch the scene again</button>
 </section>
 <section class="panel" id="s-scene" aria-label="Story scene" hidden>
  <b id="scwho"></b><p id="scsay" aria-live="polite"></p><div class="row"><button class="main" id="scnext">Next</button><button id="scskip">Skip</button></div>

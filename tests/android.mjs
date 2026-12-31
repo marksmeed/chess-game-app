@@ -27,7 +27,10 @@ const w = (await sh('wm size')).match(/(\d+)x(\d+)/g).pop().split('x').map(Numbe
 // This slow phone sometimes loses a tap, so tap again as a person would, and say how many taps it took
 let taps = 0, begun = false; while (!begun && taps < 3) { taps++; await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); begun = await until(() => document.getElementById('title').hidden, null, 20000); }
 ok('a finger tap starts the game', begun, `after ${taps} tap${taps > 1 ? 's' : ''}`);
-if (!begun) { console.log('stopping here: nothing else can be checked behind the title screen'); process.exit(1); } await wait(3000); await shot('2-menu');
+if (!begun) { console.log('stopping here: nothing else can be checked behind the title screen'); process.exit(1); } await wait(3000);
+ok('a new player is asked if they know chess', await screen() === 'ask', await screen()); await shot('1b-question');
+await back(); ok('Back from the question goes to the menu', await screen() === 'home', await screen()); await wait(3000); await shot('2-menu');
+ok('the menu bar is clear of the navigation bar', await pg.evaluate(() => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;padding-bottom:env(safe-area-inset-bottom)'; document.body.append(p); const b = parseFloat(getComputedStyle(p).paddingBottom); p.remove(); const t = [...document.querySelectorAll('#bar button')].filter(x => x.offsetParent); return t.length >= 3 && t.every(x => x.getBoundingClientRect().bottom <= innerHeight - b + 1); }));
 ok('the pretend shop is not shown', await pg.evaluate(() => !document.getElementById('goshop').offsetParent));
 const press = async s => { await pg.evaluate(q => document.querySelector(q).click(), s); await wait(2500); };
 await press('#gostory'); await shot('3-story'); await memory('in the story'); const inStory = await screen();
@@ -54,6 +57,6 @@ await sh('input keyevent 4'); ok('closing the share menu counts as cancelled', a
 await sh('input keyevent 3'); await wait(3000);
 await sh(`am force-stop ${appId}`); await wait(2000); await sh(`am start -W -n ${appId}/.MainActivity`); await wait(3000); pg = await open(); pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load'), null, { timeout: 120000 });
-ok('an unfinished match is kept after closing the app', await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('quirky-chess') || 'null'); return !!(s && s.saved) && !document.getElementById('goon').hidden; })); await wait(3000); await shot('7-reopened');
+ok('an unfinished match is kept after closing the app', await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('quirky-chess') || 'null'); return !!(s && s.saved) && /carry on/i.test(document.getElementById('goon').textContent); })); await wait(3000); await shot('7-reopened');
 ok('no errors', !errs.length, errs.join(' | '));
 await d.close(); if (fails.length) { console.log(`${fails.length} failed`); process.exit(1); } process.exit(0);
