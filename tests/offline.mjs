@@ -42,6 +42,7 @@ try {
   ok('a move can be played', moved);
   ok('game is saved on the phone', await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('quirky-chess') || 'null'); return !!(s && s.saved); }));
   await pg.screenshot({ path: join(shots, '4-game.png') });
+  ok('every army can be picked, as the shop is hidden', await pg.evaluate(() => SHOP.every(a => hasArmy(a.id))));
   ok('sound effects loaded', [...served].filter(x => x.startsWith('/sfx/')).length > 10, [...served].filter(x => x.startsWith('/sfx/')).length + ' files');
   ok('nothing asked for the internet', !outside.length, outside.join(' '));
   ok('no missing files', !missing.length, missing.join(' '));

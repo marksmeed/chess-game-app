@@ -13,18 +13,22 @@ const screen = () => pg.evaluate(() => document.body.dataset.screen || '');
 const back = async () => { const was = await screen(); await sh('input keyevent 4'); await until(x => (document.body.dataset.screen || '') !== x, was); await wait(500); };
 await sh(`pm uninstall ${appId}`).catch(() => {});
 await d.installApk('build/android/app-debug.apk');
-await sh(`am start -W -n ${appId}/.MainActivity`);
+const began = Date.now(); await sh(`am start -W -n ${appId}/.MainActivity`);
 const open = async () => (await d.webView({ pkg: appId })).page();
 pg = await open(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load') && !document.getElementById('title').hidden, null, { timeout: 120000 });
+console.log('seconds from launch to the title screen:', ((Date.now() - began) / 1000).toFixed(1));
+// memory in MB: the app itself, and the web page it runs in a helper process
+const memory = async when => { const m = await sh('dumpsys meminfo'), mb = re => { const x = m.match(re); return x ? Math.round(x[1].replace(/,/g, '') / 1024) : '?'; }; console.log(`memory ${when}: app ${mb(new RegExp('([\\d,]+)K: ' + appId.replace(/\./g, '\\.') + ' '))} MB, web page ${mb(/([\d,]+)K: \S*webview\S*sandboxed\S*/i)} MB`); };
 await wait(4000); await shot('1-title');
 const env = await pg.evaluate(() => { const c = document.createElement('div'); c.style.cssText = 'position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.append(c); const s = getComputedStyle(c), o = { top: s.paddingTop, bottom: s.paddingBottom, size: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent }; c.remove(); return o; });
 console.log('screen', JSON.stringify(env));
 const w = (await sh('wm size')).match(/(\d+)x(\d+)/g).pop().split('x').map(Number);
 await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); ok('a finger tap starts the game', await until(() => document.getElementById('title').hidden)); await wait(3000); await shot('2-menu');
 ok('the pretend shop is not shown', await pg.evaluate(() => !document.getElementById('goshop').offsetParent));
+ok('every army can be picked', await pg.evaluate(() => SHOP.every(a => hasArmy(a.id))));
 const press = async s => { await pg.evaluate(q => document.querySelector(q).click(), s); await wait(2500); };
-await press('#gostory'); await shot('3-story'); const inStory = await screen();
+await press('#gostory'); await shot('3-story'); await memory('in the story'); const inStory = await screen();
 ok('the story opens', !['home', ''].includes(inStory), inStory);
 for (let i = 0; i < 4 && await screen() !== 'home'; i++) await back();
 ok('Back leaves the story for the menu', await screen() === 'home', await screen());
@@ -34,7 +38,7 @@ ok('controls are clear of the status and navigation bars', await pg.evaluate(() 
 const before = await pg.evaluate(() => localStorage.getItem('quirky-chess')); let moved = false;
 const key = async k => { await sh(`input keyevent ${k}`); await wait(250); }; await pg.evaluate(() => document.getElementById('c').focus());
 outer: for (let up = 0; up < 3; up++) { await key(19); for (let i = 0; i < 6; i++) { await key(66); for (let u = 0; u < 2; u++) { await key(19); await key(66); await wait(700); if (await pg.evaluate(x => localStorage.getItem('quirky-chess') !== x, before)) { moved = true; break outer; } } await key(20); await key(20); await key(22); } }
-ok('a move can be played', moved); await wait(15000); await shot('5-game');
+ok('a move can be played', moved); await wait(15000); await shot('5-game'); await memory('in a match');
 const fps = await pg.evaluate(() => new Promise(r => { let n = 0; const t = performance.now(); const f = () => { n++; performance.now() - t > 5000 ? r(n / 5) : requestAnimationFrame(f); }; f(); })); console.log('frames a second on this simulated phone (no real graphics chip):', fps);
 await back(); ok('Back pauses a match', await screen() === 'pause', await screen()); await shot('6-paused'); await back();
 ok('Back again returns to the match', !(await screen()), await screen());

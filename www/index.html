@@ -30,8 +30,8 @@ button:disabled{opacity:.55;cursor:default}
 #shoutb{position:fixed;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;padding-bottom:14vh}#shout{font:400 90px/1 "Permanent Marker","Marker Felt",cursive;color:#ff2b3a;-webkit-text-stroke:16px #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #170826);opacity:0;white-space:nowrap}
 .danger .card:not(#radio){background:#ffe3df;border-color:#d3121f;border-width:5px;color:#221033}.danger #msg{color:#b00d18}.danger #tip{color:#221033}
 #markb{flex:3 1 auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
-#lookr,#sizeb,#mixb,#sideb,#levelb{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px}#s-setup :is(#lookr,#sizeb,#mixb,#sideb,#levelb) .lab{margin:0;line-height:1.1}#s-setup .row button{padding-inline:4px}
-.panel #lookb{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:4px 12px;min-height:44px}#lookb em{font-style:normal;text-decoration:underline;font-size:17px}#s-set .main{position:sticky;bottom:0;flex:none}
+.crew{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.crew button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 2px 5px;overflow:hidden;font-size:16px;line-height:1.1;min-height:44px}.crew img{display:block;width:calc(100% + 4px);margin:0 -2px 4px;aspect-ratio:1.5;object-fit:cover}.crew b{font-weight:400}.crew .shut img{filter:grayscale(1) brightness(.8)}.crew span{display:block;font-size:16px}#s-army{max-height:78%}#s-army .main{position:sticky;bottom:0}#lookr,#armyr,#sizeb,#mixb,#sideb,#levelb{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:8px}#s-setup :is(#lookr,#armyr,#sizeb,#mixb,#sideb,#levelb) .lab{margin:0;line-height:1.1}#s-setup .row button{padding-inline:4px}
+.panel #lookb,.panel #armyb{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:4px 12px;min-height:44px}:is(#lookb,#armyb) em{font-style:normal;text-decoration:underline;font-size:17px}#s-set .main{position:sticky;bottom:0;flex:none}
 #pow{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font:400 58px/1 "Permanent Marker","Marker Felt",cursive;color:#ffe03a;-webkit-text-stroke:9px #170826;paint-order:stroke fill;opacity:0;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:400 24px "Permanent Marker","Marker Felt",cursive;z-index:1;text-align:center;padding:24px}
 #where{flex:1;color:#fff;font:400 22px/1 "Permanent Marker","Marker Felt",cursive;-webkit-text-stroke:5px #170826;paint-order:stroke fill;margin:0}
@@ -107,6 +107,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <div id="lookr"><p class="lab" id="l6">Board</p><button id="lookb" aria-labelledby="l6 lookn"><b id="lookn"></b><em>Change</em></button></div>
  <div id="sizeb"><p class="lab" id="l4">Size</p><div class="row" id="sizes" role="group" aria-labelledby="l4"><button>Small, 6 by 7</button><button>Full, 8 by 8</button></div></div>
  <div id="mixb"><p class="lab" id="l5">Start</p><div class="row" id="mixs" role="group" aria-labelledby="l5"><button>Proper places</button><button>Shuffled</button></div></div>
+ <div id="armyr"><p class="lab" id="l7">Mix them</p><button id="armyb" aria-labelledby="l7 armyn"><b id="armyn"></b><em>Change</em></button></div>
  <div id="sideb"><p class="lab" id="l1">You play as</p><div class="row" id="sides" role="group" aria-labelledby="l1"><button></button><button></button></div></div>
  <div id="levelb"><p class="lab" id="l2">Computer</p><div class="row" id="levels" role="group" aria-labelledby="l2"><button>Easy</button><button>Medium</button><button>Hard</button></div></div>
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
@@ -114,6 +115,9 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 </section>
 <section class="panel" id="s-modes" aria-labelledby="modeh" hidden>
  <div class="head"><button id="modeback">Back</button><h2 id="modeh" tabindex="-1">Pick a game</h2></div><div id="model"></div>
+</section>
+<section class="panel" id="s-army" aria-labelledby="armyh" hidden>
+ <h2 id="armyh" tabindex="-1">Pick the armies</h2><div id="armyl"></div><button class="main" id="armydone">Use these armies</button>
 </section>
 <section class="panel" id="s-look" aria-labelledby="lookh" hidden>
  <h2 id="lookh" tabindex="-1">Pick a board</h2><div class="four" id="lookl"></div><button class="main" id="lookdone">Use this board</button>
@@ -130,7 +134,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <div><button id="sndtest" aria-describedby="sndsay">Test the sound</button><p id="sndsay" role="status"></p></div>
  <button class="sw" id="voi" role="switch"><div>Voices<span>Characters speak their lines in the story</span></div></button>
  <button class="sw" id="sym" role="switch"><div>Chess symbols<span>A small badge shows which piece each figure is</span></div></button>
- <button class="sw" id="edge" role="switch"><div>Creepy edges<span>Hands and critters round the edge of the board</span></div></button>
+ <button class="sw" id="edge" role="switch"><div>Creepy edges<span>Critters round the edge of the board, and hands in the graveyard</span></div></button>
  <button class="sw" id="spin" role="switch"><div>Turn the board<span>In pass and play, the board turns to face each player</span></div></button>
  <button class="main" data-back>Done</button>
 </section>
