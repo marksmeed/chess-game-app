@@ -52,6 +52,16 @@ ok('a move can be played', moved); await wait(15000); await shot('5-game'); awai
 const fps = await pg.evaluate(() => new Promise(r => { let n = 0; const t = performance.now(); const f = () => { n++; performance.now() - t > 5000 ? r(n / 5) : requestAnimationFrame(f); }; f(); })); console.log('frames a second on this simulated phone (no real graphics chip):', fps);
 await back(); ok('Back pauses a match', await screen() === 'pause', await screen()); await shot('6-paused'); await back();
 ok('Back again returns to the match', !(await screen()), await screen());
+// Touch: the phone must leave pinch, double tap and press and hold to the game
+const cdp = await pg.context().newCDPSession(pg), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
+const [mx, my] = await pg.evaluate(() => [innerWidth / 2, innerHeight / 2]), zoomed = () => !document.getElementById('wide').hidden, whole = () => document.getElementById('wide').hidden;
+const pinch = async () => { await touch('touchStart', [mx - 30, my]); await touch('touchStart', [mx - 30, my], [mx + 30, my]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [mx - 30 - i * 10, my], [mx + 30 + i * 10, my]); await wait(120); } await touch('touchEnd'); };
+await pinch(); const inn = await until(zoomed, null, 20000), scale = await pg.evaluate(() => visualViewport.scale); await wait(2500); await shot('6a-pinch');
+ok('pinch zooms the board, not the page', inn && scale === 1, `page scale ${scale}`);
+let doubled = false; for (let n = 0; n < 3 && !doubled; n++) { await wait(1000); for (let i = 0; i < 2; i++) { await touch('touchStart', [mx, my]); await touch('touchEnd'); await wait(40); } doubled = await until(whole, null, 8000); }
+ok('double tap goes back to the whole board', doubled); await wait(3000);
+let held = ''; for (const y of [0.6, 0.57, 0.63, 0.54, 0.66]) { const py = Math.round(w[1] - (await pg.evaluate(() => innerHeight)) * (1 - y)), px = Math.round(w[0] / 2 + 14); await sh(`input swipe ${px} ${py} ${px} ${py} 1500`); if (await until(() => document.body.dataset.screen === 'piece', null, 6000)) { held = `at ${y}`; break; } }
+ok('press and hold on a piece opens its card', !!held, held); await wait(3000); await shot('6a-card'); if (held) { await back(); ok('Back closes the card', !(await screen()), await screen()); }
 // Share: opens the phone's own menu with a real picture, then Back counts as "cancelled"
 await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; c.getContext('2d').fillRect(0, 0, 200, 200); window.__shared = 'waiting'; window.quirkyShare(c.toDataURL('image/jpeg'), 'I beat the orcs').then(() => window.__shared = 'shared', e => window.__shared = e.name + ': ' + e.message); });
 let menu = false; for (let i = 0; i < 20 && !menu; i++) { await wait(1500); menu = /mCurrentFocus=.*(Chooser|Resolver)/i.test(await sh('dumpsys window')); }

@@ -54,10 +54,10 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 #strn{display:block;font-size:17px}#strw,#skilln{margin:0;font-size:16px}#skilln{margin-top:6px}#strm{min-height:44px;width:100%}
 #strr{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:pan-y;cursor:pointer}#strr::-webkit-slider-runnable-track{height:14px;border:2.5px solid #170826;border-radius:8px;background:linear-gradient(90deg,var(--hot) var(--at,0%),#fff var(--at,0%))}#strr::-moz-range-track{height:10px;border:2.5px solid #170826;border-radius:8px;background:linear-gradient(90deg,var(--hot) var(--at,0%),#fff var(--at,0%))}#strr::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border:3px solid #170826;border-radius:50% 46% 52% 48%;background:#ffe03a}#strr::-moz-range-thumb{width:30px;height:30px;border:3px solid #170826;border-radius:50%;background:#ffe03a}#strr:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:12px}
 #ideat{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;color:#221033;background:#fff;border:2.5px solid #170826;border-radius:12px;padding:10px;resize:vertical;min-height:110px;user-select:text;-webkit-user-select:text}#ideat:focus-visible{outline:3px solid var(--hot);outline-offset:2px}#ideasay:empty{display:none}#ideasay{overflow-wrap:anywhere}
-.panel>*{flex:none}
+.panel>*{flex:none}body[data-screen="idea"] :is(#menu,#where){visibility:hidden}
 .lab{font-size:17px;margin:4px 0 5px;color:var(--dim)}
 .panel .sw{display:flex;align-items:center;gap:12px;text-align:left;padding:7px 12px}.sw>div{flex:1}.sw::after{content:"Off";flex:none;width:58px;padding:5px 0;text-align:center;border-radius:14px;border:2px solid #221033;background:#fff;color:#221033}.sw[aria-checked=true]::after{content:"On \2713";background:#221033;color:#fff}
-.head h2{min-width:min-content}.bigtext .crew{grid-template-columns:repeat(3,1fr)}#probe{position:absolute;visibility:hidden;font-size:20px;line-height:1}.head{flex-wrap:wrap;display:flex;align-items:center;gap:12px}.panel .head button{width:auto;min-width:72px;min-height:44px}
+.head h2{min-width:min-content}.bigtext .crew{grid-template-columns:repeat(3,1fr)}#wide{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(68px + var(--st,env(safe-area-inset-top,0px)));padding:6px 16px}#wide:active{transform:translate(-50%,3px)}body[data-screen="piece"] :is(header,footer){display:none}#pck{color:var(--dim)}#pcm:empty{display:none}canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#probe{position:absolute;visibility:hidden;font-size:20px;line-height:1}.head{flex-wrap:wrap;display:flex;align-items:center;gap:12px}.panel .head button{width:auto;min-width:72px;min-height:44px}
 #s-pause,#s-set,#s-how{top:0;bottom:0;height:max-content;max-width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border-bottom:2.5px solid #170826;border-radius:26px 12px 24px 14px;box-shadow:0 0 0 100vmax rgba(18,6,34,.62)}
 #s-hand{top:0;max-width:none;border:0;border-radius:0;justify-content:center;align-items:center;text-align:center;background:var(--bg);color:#fff;gap:18px}#s-hand h2{font-size:36px;max-width:12ch}#s-hand p{max-width:30ch;font-size:20px}#s-hand button{max-width:360px}
 #s-how h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:8px 0 0}
@@ -157,11 +157,13 @@ body[data-screen="home"]:not(.titled) .logo{text-align:left;font-size:min(10.4vw
  <div><button id="sndtest" aria-describedby="sndsay">Test the sound</button><p id="sndsay" role="status"></p></div>
  <button class="sw" id="voi" role="switch"><div>Voices<span>Characters speak their lines in the story</span></div></button>
  <button class="sw" id="sym" role="switch"><div>Chess symbols<span>A small badge shows which piece each figure is</span></div></button>
- <button class="sw" id="edge" role="switch"><div>Creepy edges<span>Critters round the edge of the board, and hands in the graveyard</span></div></button>
+ <button class="sw" id="edge" role="switch"><div>Lively edges<span>Critters and moving scenery round the board, and hands in the graveyard</span></div></button>
  <button class="sw" id="spin" role="switch"><div>Turn the board<span>In pass and play, the board turns to face each player</span></div></button>
  <button id="ideab" hidden>Got an idea? Tell Trevor</button>
  <button class="main" data-back>Done</button>
 </section>
+<button id="wide" hidden>Whole board</button>
+<section class="panel" id="s-piece" role="dialog" aria-modal="true" aria-labelledby="pch" hidden><h2 id="pch" tabindex="-1"></h2><p id="pck"></p><p id="pcm"></p><button class="main" id="pcx">Back to the board</button></section>
 <section class="panel" id="s-idea" role="dialog" aria-modal="true" aria-labelledby="ideah" hidden>
  <div class="head"><button id="ideaback">Back</button><h2 id="ideah" tabindex="-1">Got an idea?</h2></div>
  <p>Trevor has a suggestion box. It’s an old bean tin, but he does read them.</p>
@@ -173,6 +175,7 @@ body[data-screen="home"]:not(.titled) .logo{text-align:left;font-size:min(10.4vw
  <h2 id="hh" tabindex="-1">How to play</h2>
  <p>Classic chess is the real thing on the full board. Quirky chess adds silly twists, and small boards for a quick game. Either way, trap the enemy king to win.</p>
  <p>Tap one of your figures. It glows. Bright green dots show where it can go, and red rings show who it can smash. The badge tells you which chess piece it is.</p>
+ <p>Hold a finger on any figure to see it up close and find out how it moves. Use two fingers to zoom in, and tap twice to see the whole board again.</p>
  <p>Pawns move one square at a time. On the full board, they can move two on their first go. Get one to the far side and it becomes a queen.</p>
  <p>For something odder, pick Quirky chess when you set up a match: wormholes, plague, zombies and more. Each one tells you its rules as you play.</p>
  <h3>Wormholes</h3><p>Stop on one and you pop out of the other. If an enemy is there, you hit them.</p>
