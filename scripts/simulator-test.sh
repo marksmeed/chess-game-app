@@ -18,13 +18,15 @@ for(const C of [window.WebGLRenderingContext,window.WebGL2RenderingContext])if(C
 window.addEventListener('error',e=>console.error('PAGE ERROR '+e.message));
 window.addEventListener('unhandledrejection',e=>console.error('PAGE REJECTION '+e.reason));
 setInterval(()=>{const l=document.getElementById('load'),t=document.getElementById('title');console.log('PAGE STATE loading='+!!l+' title='+!!(t&&!t.hidden)+' size='+innerWidth+'x'+innerHeight+' cutout='+getComputedStyle(document.querySelector('header')).paddingTop)},5000);
-</script>'''
+</script><style>/* simulator test only */*,*::before,*::after{animation:none!important;transition:none!important}</style>'''
 assert '<head>' in s; open(p,'w').write(s.replace('<head>','<head>'+shim,1))
 P
   ;;
 run)
   ID=$(node -p "require('./capacitor.config.json').appId"); ok=1
   shot() { lim 60 xcrun simctl io "$UDID" screenshot "$OUT/$1.png" && note "picture $1" || note "picture $1 FAILED ($?)"; }
+  # if the Mac gets stuck, stop the simulated phone after 5 minutes, so the log and pictures still get out
+  ( sleep 300; echo "$(date +%T) STUCK, load $(sysctl -n vm.loadavg)" >> "$OUT/steps.txt"; ps -Ao %cpu,comm -r | head -15 >> "$OUT/steps.txt"; pkill -9 launchd_sim ) & DOG=$!
   shot 0-home
   lim 120 xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/App.app && note installed || { note "install FAILED ($?)"; ok=0; }
   # stdout from the app includes the page's console messages
@@ -33,6 +35,7 @@ run)
   sleep 25; shot 2-after-45s
   lim 60 xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep "$ID" >> "$OUT/steps.txt" && note "still running" || { note "app not running"; ok=0; }
   lim 60 xcrun simctl terminate "$UDID" "$ID"; lim 60 xcrun simctl shutdown "$UDID"
+  kill $DOG 2>/dev/null; ps -Ao %cpu,comm -r | head -8 | tee -a "$OUT/steps.txt"
   uptime | tee -a "$OUT/steps.txt"
   [ $ok = 1 ] ;;
 esac
