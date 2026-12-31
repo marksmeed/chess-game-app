@@ -3,5 +3,19 @@
   "appName": "Quirky Chess",
   "webDir": "www",
   "loggingBehavior": "debug",
-  "ios": { "backgroundColor": "#6b2a96", "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+  "ios": {
+    "backgroundColor": "#6b2a96",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "android": {
+    "backgroundColor": "#6b2a96"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }

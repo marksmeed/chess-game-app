@@ -42,7 +42,7 @@ button:disabled{opacity:.55;cursor:default}
 #radio{margin-top:10px;background:#ff8a2a;color:#1a0b2a;display:grid;gap:10px;max-width:420px;margin-left:auto}#radio p{margin:0;background:#221033;color:#ffe9b8;border-radius:8px;padding:8px 12px}#radio p b{display:block;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive}#radio p span{font-size:17px}
 .dial{position:relative;height:34px;background:#ffe9b8;border:2.5px solid #170826;border-radius:7px;overflow:hidden;background-image:repeating-linear-gradient(90deg,#1708268c 0 2px,transparent 2px 5%);background-size:100% 10px;background-repeat:no-repeat}.dial i{position:absolute;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#170826}#needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#d3121f;transition:left .45s cubic-bezier(.3,1.6,.6,1)}#radio.off .dial{filter:brightness(.55)}@media(prefers-reduced-motion:reduce){#needle{transition:none}}
 .logo{display:none}body[data-screen="home"] .logo{display:block;text-align:center;font-size:46px;padding-top:10px;-webkit-text-stroke-width:9px;flex:1}
-body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="setup"],[data-screen="over"]) footer{display:none}
+body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#where),body:is([data-screen="home"],[data-screen="setup"],[data-screen="over"],[data-screen="done"],[data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) footer{display:none}body:is([data-screen="map"],[data-screen="level"],[data-screen="scene"],[data-screen="den"]) header{display:none}
 #menu{min-width:76px}
 .panel{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:600px;max-height:100%;overflow:auto;z-index:4;padding:16px 16px max(16px,env(safe-area-inset-bottom));background:var(--card);border:2.5px solid #170826;border-bottom:0;border-radius:28px 14px 0 0/18px 26px 0 0;display:flex;flex-direction:column;gap:10px}
 .panel h2{font:400 26px/1.1 "Permanent Marker","Marker Felt",cursive;margin:0;outline:0}.panel p{margin:0;font-size:18px;line-height:1.45}
@@ -72,6 +72,11 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 .slim #worlds span{display:none}.slim #worlds button{min-height:44px}#s-setup .lab{margin:2px 0 4px}
 #begin{position:sticky;bottom:0;flex:none}#model{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.panel #model button{text-align:left;padding:8px 14px}#model b{font-size:20px}#snz{background:#8dff5a;color:#221033}
 @media(max-height:700px){#modeb span,#worlds span{display:none!important}.panel #modeb{min-height:48px;padding-block:3px}.panel #worlds button{min-height:44px}}
+#s-map,#s-level,#s-den,#s-scene{max-height:72%}#scrap,#denn{margin-left:auto;white-space:nowrap;background:#221033;color:#ffe03a;border-radius:10px;padding:5px 10px}.head h2{flex:0 1 auto}
+#mapl,#denl{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #mapl button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;text-align:left;padding:4px 12px;min-height:46px}#mapl i{font-style:normal;font-size:20px;text-align:center}.panel #mapl span{margin:0;font-size:16px}.panel #mapl .main{min-height:54px;font-size:18px}.panel #mapl button:disabled,.panel #denl button:disabled{opacity:1;background:#e4dcd2;color:#4b3f57;box-shadow:none}
+.panel #denl button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:4px 14px;min-height:46px}.panel #denl span{margin:0}
+#s-scene{gap:8px;min-height:212px}#scwho{align-self:flex-start;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;padding:3px 12px;border-radius:10px 6px 12px 7px;background:#ffc21f;color:#221033}#scwho:empty{visibility:hidden}#scwho[data-who=mate]{background:#e0342c;color:#fff}#scwho[data-who=clive]{background:#2a3550;color:#fff}#scsay{font-size:21px;line-height:1.35;min-height:3.9em;flex:1}#s-scene .row{grid-template-columns:2fr 1fr;grid-auto-columns:auto}#s-scene .row button{min-height:52px}
+.brief{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.brief dt{color:var(--dim);font-size:17px}.brief dd{margin:0}.brief .wide{grid-column:1/-1}#dns,.brief.sec{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px;display:block}.brief.sec dd{font-size:18px}
 </style><link rel="stylesheet" href="lib/app.css">
 </head>
 <body data-w="3">
@@ -81,12 +86,13 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 <header><div class="top"><button id="menu">Menu</button><p id="where" hidden></p><button id="radiob" hidden aria-expanded="false" aria-controls="radio" aria-label="Radio"><svg viewBox="0 0 40 32" width="38" height="30" aria-hidden="true"><path d="M9 11 27 2" stroke="#170826" stroke-width="2.6" stroke-linecap="round"/><path d="M4 11.5 35 10l2 17.5L5.5 30z" fill="#ff8a2a" stroke="#170826" stroke-width="2.6" stroke-linejoin="round"/><circle cx="13" cy="20.5" r="5.6" fill="#221033"/><circle cx="13" cy="20.5" r="2.2" fill="#ffe03a"/><path d="M22 15.5l11-.6M22.5 20l10.5-.6" stroke="#170826" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="25" r="1.8" fill="#170826"/><circle cx="31" cy="24.6" r="1.8" fill="#170826"/></svg></button><h1 class="logo">Quirky chess</h1></div>
  <div id="radio" class="card" role="group" aria-label="Radio" hidden><div class="dial" aria-hidden="true"><span id="stops"></span><b id="needle"></b></div><p aria-live="polite"><b id="rname"></b><span id="rline"></span></p><div class="row"><button id="rprev">Previous</button><button id="rnext">Next station</button></div><div class="row"><button id="ronoff">Turn off</button><button id="rclose">Close</button></div></div></header>
 <div id="pow" aria-hidden="true"></div><div id="shoutb" aria-hidden="true"><b id="shout"></b></div>
-<div role="status" id="toastbox"><p id="toast" hidden><span>★ Achievement</span><b id="toastt"></b></p></div>
+<div role="status" id="toastbox"><p id="toast" hidden><span>★ <i id="toastk" style="font-style:normal">Achievement</i></span><b id="toastt"></b></p></div>
 <footer><div class="card"><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
  <div class="acts" id="acts"><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="markb" hidden>Show my marked piece</button><button id="undo">Undo</button><button id="stop" hidden>Stop watching</button></div></footer>
 
 <section class="panel" id="s-home" aria-label="Main menu" hidden>
  <button id="goon" hidden>Continue<span id="goonp"></span></button>
+ <button id="gostory">Story<span id="gostoryp"></span></button>
  <button id="goai">Play the computer</button>
  <button id="gopass">Pass and play<span>Two people, one phone</span></button>
  <div class="nav"><button id="gowatch">Watch</button><button id="goshop">Shop</button><button id="goach">Achievements</button><button data-open="how">Rules</button><button data-open="set">Settings</button></div>
@@ -112,7 +118,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 </section>
 <section class="panel" id="s-pause" role="dialog" aria-modal="true" aria-labelledby="ph" hidden>
  <h2 id="ph" tabindex="-1">Paused</h2>
- <button class="main" id="resume">Back to the game</button><button data-open="how">How to play</button><button id="lookp">Change the board</button><button data-open="set">Settings</button><button id="restart">Start again</button><button id="quit">Main menu<span>Your game is kept</span></button>
+ <button class="main" id="resume">Back to the game</button><button data-open="how">How to play</button><button id="lookp">Change the board</button><button data-open="set">Settings</button><button id="restart">Start again</button><button id="gomap" hidden>Back to the map</button><button id="quit">Main menu<span>Your game is kept</span></button>
 </section>
 <section class="panel" id="s-set" role="dialog" aria-modal="true" aria-labelledby="sh" hidden>
  <h2 id="sh" tabindex="-1">Settings</h2>
@@ -120,6 +126,7 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <button class="sw" id="mus" role="switch"><div>Music</div></button>
  <button class="sw" id="snd" role="switch"><div>Sound effects</div></button>
  <div><button id="sndtest" aria-describedby="sndsay">Test the sound</button><p id="sndsay" role="status"></p></div>
+ <button class="sw" id="voi" role="switch"><div>Voices<span>Characters speak their lines in the story</span></div></button>
  <button class="sw" id="sym" role="switch"><div>Chess symbols<span>A small badge shows which piece each figure is</span></div></button>
  <button class="sw" id="edge" role="switch"><div>Creepy edges<span>Hands and critters round the edge of the board</span></div></button>
  <button class="sw" id="spin" role="switch"><div>Turn the board<span>In pass and play, the board turns to face each player</span></div></button>
@@ -153,6 +160,24 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
  <h2 id="overh" tabindex="-1"></h2><p id="overp"></p>
  <button class="main" id="again">Play again</button><div class="row"><button id="change">Change set-up</button><button id="tomenu">Main menu</button></div>
 </section>
+<section class="panel" id="s-map" aria-labelledby="maph" hidden>
+ <div class="head"><button id="mapback">Back</button><h2 id="maph" tabindex="-1">1. The Bunker</h2><b id="scrap"></b></div>
+ <ol id="mapl"></ol><p id="mapn"></p><button id="goden">Do up the bunker</button>
+</section>
+<section class="panel" id="s-level" aria-labelledby="lvh" hidden>
+ <div class="head"><button id="lvback">Back</button><h2 id="lvh" tabindex="-1"></h2></div><p id="lvd"></p>
+ <dl class="brief"><dt>To win</dt><dd id="lvg"></dd></dl><dl class="brief sec"><dt id="lvsn"></dt><dd id="lvs"></dd></dl>
+ <button class="main" id="lvgo">Play</button><button id="lvscene" hidden>Watch the scene again</button>
+</section>
+<section class="panel" id="s-scene" aria-label="Story scene" hidden>
+ <b id="scwho"></b><p id="scsay" aria-live="polite"></p><div class="row"><button class="main" id="scnext">Next</button><button id="scskip">Skip</button></div>
+</section>
+<section class="panel" id="s-den" aria-labelledby="denh" hidden>
+ <div class="head"><button id="denback">Back</button><h2 id="denh" tabindex="-1">Your bunker</h2><b id="denn"></b></div><p id="densay" role="status"></p><ul id="denl"></ul>
+</section>
+<section class="panel" id="s-done" aria-labelledby="dnh" hidden>
+ <h2 id="dnh" tabindex="-1"></h2><p id="dnp"></p><p id="dns"></p><p id="dnc"></p><button class="main" id="dngo"></button><button id="dnre"></button>
+</section>
 <section class="panel" id="s-hand" role="dialog" aria-modal="true" aria-labelledby="handh" hidden>
  <h2 id="handh" tabindex="-1"></h2><p id="handp"></p><button class="main" id="handgo"></button>
 </section>
@@ -160,4 +185,5 @@ body[data-screen="home"] :is(#menu,#where),body[data-screen="setup"] :is(#menu,#
 <script src="rules.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="game.js"></script>
+<script src="lib/app.js"></script>
 </body></html>

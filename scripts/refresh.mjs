@@ -13,6 +13,7 @@ swap('the title', /<title>[^<]*<\/title>/, `<title>${appName}</title>`);
 swap('the viewport tag', /<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
 swap('the web fonts', /<link[^>]*fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="lib/fonts.css">');
 swap('three.js', /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/, 'lib/three.min.js');
+swap('the end of <body>', /<script src="game\.js"><\/script>/, '<script src="game.js"></script>\n<script src="lib/app.js"></script>');
 swap('the end of <head>', /<\/head>/, '<link rel="stylesheet" href="lib/app.css">\n</head>');
 html = html.replace(/<meta name="claude:[^>]*>\n?/g, '');
 const js = await readFile(join(src, 'game.js'), 'utf8'), rules = await readFile(join(src, 'rules.js'), 'utf8');
@@ -24,8 +25,10 @@ await writeFile(join(www, 'index.html'), html);
 await writeFile(join(www, 'game.js'), js);
 await writeFile(join(www, 'rules.js'), rules);
 for (const d of ['art', 'music', 'sfx']) await cp(join(src, d), join(www, d), { recursive: true });
+await cp(join(src, 'voice'), join(www, 'voice'), { recursive: true, filter: f => !f.endsWith('.json') }).catch(e => { if (e.code !== 'ENOENT') throw e; }); // spoken lines, once recorded
 await cp(join(mod, 'three/build/three.min.js'), join(www, 'lib/three.min.js'));
 await cp(join(root, 'scripts/app.css'), join(www, 'lib/app.css'));
+await cp(join(root, 'scripts/app.js'), join(www, 'lib/app.js'));
 let css = '';
 for (const [family, pkg] of [['Patrick Hand', 'patrick-hand'], ['Permanent Marker', 'permanent-marker']]) {
   for (const set of ['latin-ext', 'latin']) {
