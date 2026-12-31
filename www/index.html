@@ -92,6 +92,14 @@ body[data-screen="home"]:not(.titled) #cog{display:grid;place-items:center;posit
 body[data-screen="home"]:not(.titled) .logo{text-align:left;font-size:min(10.4vw,44px);padding-right:56px}
 #tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}#tiles.one{grid-template-columns:1fr}.panel #tiles button{padding:6px 5px;min-height:58px}.panel #tiles button:only-child{grid-column:1/-1}#tiles b,#goon b{display:block;font-weight:400;font-size:19px;line-height:1.15}#goon b{font-size:23px}#s-setup .head h2{flex:1}
 @media(max-height:700px){#tiles{gap:7px}.panel #tiles button{min-height:52px;padding-block:3px}body{--bar0:calc(58px + env(safe-area-inset-bottom,0px))}#bar svg{width:23px;height:23px}}
+body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-screen="move"],[data-screen="mine"]) :is(#menu,#where,footer){display:none}
+.pals{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pals:empty,#frn:empty,#codesay:empty,#palsay:empty,#minesay:empty,#movesay:empty,#setsay:empty{display:none}.pals li:not(.none){display:flex;align-items:center;gap:10px;padding:6px 8px;border:2.5px solid #170826;border-radius:16px 9px 18px 10px;background:#fff;color:#221033}#frl li:not(.sent){display:block;padding:0;border:0;background:none;color:inherit}.pals li.sent{border-style:dashed}#fra li{background:#ffe03a}
+.pals img,.me img{display:block;width:52px;height:52px;flex:none;border:2.5px solid #170826;border-radius:12px 8px 13px 9px}.pals div,.me div{flex:1;min-width:0}.pals b,.me b{display:block;font-weight:400;font-size:19px;line-height:1.15;overflow-wrap:anywhere}.panel .pals span,.panel .me span{display:block;font-size:16px;line-height:1.25;margin-top:2px}.panel .pals button:not([data-id]){width:auto;min-width:56px;min-height:48px;padding:4px 10px}
+.panel .pals [data-id],.panel button.me{display:flex;align-items:center;gap:10px;text-align:left;padding:5px 8px}.me{display:flex;align-items:center;gap:10px}.panel .me[hidden]{display:none}.panel button.me{background:none;border-style:dashed;box-shadow:none;color:inherit}.pals .none{font-size:18px}
+#s-friend{max-height:78%}.bigcode{font:400 min(13vw,52px)/1.1 "Permanent Marker","Marker Felt",cursive;text-align:center;background:#221033;color:#ffe03a;border-radius:18px 9px 20px 10px;padding:9px 4px;user-select:text;-webkit-user-select:text}#minerc{font-size:min(8.4vw,34px)}
+.typed{display:block;width:100%;box-sizing:border-box;font:400 30px/1.2 "Permanent Marker","Marker Felt",cursive;text-align:center;color:#221033;background:#fff;border:2.5px solid #170826;border-radius:14px;padding:8px;user-select:text;-webkit-user-select:text}.typed.caps{text-transform:uppercase;letter-spacing:.06em}#movet{font-size:24px}#palnick{font:inherit;font-size:20px;text-align:left;padding:10px 12px}.typed:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#s-mine{top:0;border:0;border-radius:0;height:100%}#minep{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.panel #minep button{padding:0;min-height:0;overflow:hidden;aspect-ratio:1}.panel #minep button::before{display:none}.panel #minep button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:1px}#minep img{display:block;width:100%;height:100%}#s-mine h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:8px 0 0}#mineres{display:grid;gap:8px}#mineres[hidden]{display:none}
+#palnick{margin-top:7px}
 </style><link rel="stylesheet" href="title.css">
 <link rel="stylesheet" href="lib/app.css">
 </head>
@@ -124,7 +132,40 @@ body[data-screen="home"]:not(.titled) .logo{text-align:left;font-size:min(10.4vw
  <div id="sideb"><p class="lab" id="l1">You play as</p><div class="row" id="sides" role="group" aria-labelledby="l1"><button></button><button></button></div></div>
  <div id="levelb"><p class="lab"><label for="strr">Computer</label></p><div><b id="strn"></b><input type="range" id="strr" min="1" max="10" step="1"><p id="strw">Matched to how you play</p><button id="strm" hidden>Match me instead</button></div></div>
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
- <button class="main" id="begin">Start the battle</button>
+ <p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
+</section>
+<section class="panel" id="s-friend" aria-labelledby="frt" hidden>
+ <div class="head"><button id="frback">Back</button><h2 id="frt" tabindex="-1">Play a friend</h2></div><p id="frn" role="status"></p>
+ <ul class="pals" id="fra" aria-label="Friend requests"></ul><ul class="pals" id="frl" aria-label="Your friends"></ul>
+ <p id="frintro">On two phones, each of you gets a funny made-up name. You add friends with a code, and both of you have to say yes.</p>
+ <button class="main" id="frstart">Play on two phones</button><button class="main" id="fradd">Add a friend</button>
+ <button class="me" id="frme"></button>
+ <button id="frsame">Share this phone</button><button id="frmoved">I have a rescue code</button>
+</section>
+<section class="panel" id="s-pal" aria-labelledby="palh" hidden>
+ <div class="head"><button id="palback">Back</button><h2 id="palh" tabindex="-1"></h2></div><div class="me" id="palc"></div>
+ <div><label class="lab" for="palnick">Your name for them. Only you see it</label><input class="typed" id="palnick" maxlength="20" autocomplete="off" enterkeyhint="done"></div>
+ <p id="palsay" role="status"></p><button class="main" id="palgo"></button><button id="palsee">Look at the last game</button><div class="row"><button id="palout">Remove</button><button id="palblock">Block</button></div>
+</section>
+<section class="panel" id="s-code" aria-labelledby="codeh" hidden>
+ <div class="head"><button id="codeback">Back</button><h2 id="codeh" tabindex="-1">Add a friend</h2></div>
+ <div><p class="lab">Your friend code. Only give it to people you know</p><div class="bigcode" id="codem"></div></div><button id="codesend">Send my code</button>
+ <div><label class="lab" for="codet">Or type your friend’s code</label><input class="typed caps" id="codet" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
+ <p id="codesay" role="status"></p><button class="main" id="codego">Ask to be friends</button>
+</section>
+<section class="panel" id="s-mine" aria-labelledby="mineh" hidden>
+ <div class="head"><button id="mineback">Back</button><h2 id="mineh" tabindex="-1"></h2></div><p id="minesay" role="status"></p>
+ <button id="minename">Give me another name</button><div id="minep" role="group" aria-label="Your picture"></div>
+ <h3>Friend code</h3><p id="minec"></p><button id="minenew">Get a new friend code</button>
+ <h3>Getting a new phone?</h3><p>A rescue code brings your friends and games with you, even if this phone is lost. Write it down and keep it to yourself.</p><button id="minesafe">Make a rescue code</button>
+ <div id="mineres" hidden><div class="bigcode" id="minerc"></div><p>Write this down now. It is only shown once, and any older one has stopped working.</p></div>
+ <div id="mineblh"><h3>Blocked</h3><ul class="pals" id="minebl"></ul></div>
+ <h3>Leave</h3><button id="minebye">Delete me from the server</button>
+</section>
+<section class="panel" id="s-move" aria-labelledby="moveh" hidden>
+ <div class="head"><button id="moveback">Back</button><h2 id="moveh" tabindex="-1">New phone</h2></div>
+ <div><label class="lab" for="movet">Type your rescue code</label><input class="typed caps" id="movet" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
+ <p id="movesay" role="status"></p><button class="main" id="movego">Bring my friends back</button>
 </section>
 <section class="panel" id="s-modes" aria-labelledby="modeh" hidden>
  <div class="head"><button id="modeback">Back</button><h2 id="modeh" tabindex="-1">Pick a game</h2></div><div id="model"></div>
@@ -146,7 +187,7 @@ body[data-screen="home"]:not(.titled) .logo{text-align:left;font-size:min(10.4vw
 </section>
 <section class="panel" id="s-pause" role="dialog" aria-modal="true" aria-labelledby="ph" hidden>
  <h2 id="ph" tabindex="-1">Paused</h2>
- <button class="main" id="resume">Back to the game</button><button data-open="how">How to play</button><button id="lookp">Change the board</button><button data-open="set">Settings</button><button id="restart">Start again</button><button id="gomap" hidden>Back to the map</button><button id="quit">Main menu<span>Your game is kept</span></button>
+ <button class="main" id="resume">Back to the game</button><button data-open="how">How to play</button><button id="lookp">Change the board</button><button data-open="set">Settings</button><button id="restart">Start again</button><button id="giveup" hidden>Give up</button><button id="gomap" hidden>Back to the map</button><button id="quit">Main menu<span>Your game is kept</span></button>
 </section>
 <section class="panel" id="s-set" role="dialog" aria-modal="true" aria-labelledby="sh" hidden>
  <h2 id="sh" tabindex="-1">Settings</h2>

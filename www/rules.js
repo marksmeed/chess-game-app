@@ -100,13 +100,39 @@ function verdict(s,seen=[]){const x=s.turn,md=s.md||'';if(s.out)return{win:2-s.o
  if(s.quiet>=(s.big?md==='normal'?100:60:36))return{win:-1,how:'quiet'};if(md==='pawn'&&!s.b.some(p=>p&&p.t==='p'))return{win:-1,how:'nopawns'};
  const r=s.b.filter(p=>p&&p.t!=='k');if(md!=='mob'&&md!=='maze'&&(!r.length||s.big&&r.length===1&&'nb'.includes(r[0].t)))return{win:-1,how:'bare'};
  if(s.big&&seen.length){const k=print(s);if(seen.filter(y=>y===k).length>2)return{win:-1,how:'again'}}return null}
-function score(s){if(s.md==='lose'){let v=0;for(const p of s.b)if(p)v+=(p.s===s.turn?-1:1)*(100+(p.t==='k'?150:VAL[p.t])*.25);return v}
- let v=0;const R=(BH-1)/2,C=(BW-1)/2;for(let i=0;i<s.b.length;i++){const p=s.b[i];if(!p)continue;const r=i/BW|0,c=i%BW,up=p.s?r:BH-1-r;
- let x=VAL[p.t]+(p.t==='p'?s.md==='pawn'?up*up*14:up*9:p.t==='k'?s.md==='maze'?pull(s,i):s.big&&s.ply<40?-Math.abs(up)*12:0:10-3*(Math.abs(r-R)+Math.abs(c-C)));if(p.sick>0&&p.t!=='k')x*=.35+.1*p.sick;if(p.sick>0&&p.t==='k')x-=60;v+=p.s===s.turn?x:-x}return v}
+/* What a position is worth to the side to move, in every mode: material, then what a person would look at.
+   Pieces out and active, pawns that can run, a tucked-in king while there are big pieces about and a busy one after, and the board's own dangers. */
+const FP=[new Int8Array(10),new Int8Array(10)],FN=[new Int8Array(10),new Int8Array(10)],BIG=[0,0],MAT=[0,0],KSQ=[0,0],FALLS=new WeakMap; // furthest-back pawn and pawns by file, big pieces, all pieces, kings
+const fallAt=s=>{let a=FALLS.get(s.order);if(!a){a=new Int16Array(BW*BH).fill(999);s.order.forEach((q,i)=>{if(i<s.order.length-3)a[q]=i});FALLS.set(s.order,a)}return a};
+const kind=(s,p)=>s.md==='swap'?SWAP[p.t]:p.t; // on mixed-up day a piece is worth what it moves like
+function score(s){const b=s.b,md=s.md;if(md==='lose'){let v=0;for(const p of b)if(p)v+=(p.s===s.turn?-1:1)*(100+(p.t==='k'?150:VAL[p.t])*.25);return v}
+ for(let x=0;x<2;x++){FP[x].fill(99);FN[x].fill(0);BIG[x]=MAT[x]=0;KSQ[x]=-1}
+ for(let i=0;i<b.length;i++){const p=b[i];if(!p)continue;const x=p.s;if(p.t==='k')KSQ[x]=i;else{const w=VAL[kind(s,p)];MAT[x]+=w;if(p.t==='p'){const c=i%BW+1,r=i/BW|0,up=x?r:BH-1-r;FN[x][c]++;if(up<FP[x][c])FP[x][c]=up}else BIG[x]+=w}}
+ if(md!=='mob'&&md!=='maze'&&!MAT[0]&&!MAT[1])return 0;
+ const full=s.big?3900:2470,R=(BH-1)/2,C=(BW-1)/2,falls=md==='crumble'?fallAt(s):null;let v=0;
+ for(let i=0;i<b.length;i++){const p=b[i];if(!p)continue;const x=p.s,r=i/BW|0,c=i%BW,up=x?r:BH-1-r,mid=Math.abs(r-R)+Math.abs(c-C),late=1-Math.min(1,BIG[1-x]/full);let t=kind(s,p),w=md==='mob'&&t==='k'?0:VAL[t];
+  if(p.t==='p'){const o=FP[1-x],f=c+1,opp=BH-1-up;// an enemy pawn at height h stands h rows from its own side, so it is in the way if that is beyond this one
+   const free=!(o[f]<opp)&&!(o[f-1]<opp)&&!(o[f+1]<opp);if(md==='pawn')w+=up*up*14+(free?up*up*12:0);else{w+=up*(4+5*late)+(Math.abs(c-C)<1&&up>1?10:0);if(free)w+=up*up*(2+4*late)}
+   if(FN[x][f]>1)w-=9;if(!FN[x][f-1]&&!FN[x][f+1])w-=9}
+  else if(t==='n')w+=16-7*mid-(up?0:8);else if(t==='b')w+=10-3*mid-(up?0:10);
+  else if(t==='r'){w+=!FN[x][c+1]?FN[1-x][c+1]?9:18:0;if(up===BH-2)w+=14}
+  else if(t==='q')w+=8-2*mid;else if(t==='z')w+=10-3*mid+up*3;
+  else if(md==='maze')w+=pull(s,i);
+  else{// the king: at home behind its pawns, then out to help
+   let hide=-14*up+(Math.abs(c-C)>1?12:0);if(up<2)for(let e=-1;e<2;e++){const q=i+(x?BW:-BW)+e,k=b[q];if(c+e>=0&&c+e<BW)hide+=k&&k.s===x&&k.t==='p'?9:FN[x][c+e+1]?0:-9}
+   w+=hide*(1-late)-7*mid*late;const lead=MAT[1-x]-MAT[x];if(lead>250&&BIG[x]<700&&KSQ[1-x]>=0){const k=KSQ[1-x],d=Math.max(Math.abs((k/BW|0)-r),Math.abs(k%BW-c));w-=mid*14+(BW-d)*9}}
+  if(p.t!=='k'){if(p.sick>0){w*=.35+.1*p.sick;let d=9;for(const q of meds(s))d=Math.min(d,Math.max(Math.abs((q/BW|0)-r),Math.abs(q%BW-c)));w-=d*4}
+   if(md==='spikes'&&spk(s).includes(i))w-=12}
+  else if(p.sick>0)w-=60;
+  if(falls){const k=falls[i];if(k<999){const n=Math.max(0,((k-s.gi)/s.step|0)*4-s.ply%4+Math.max(0,s.wait-s.ply));if(n<16)w-=p.t==='k'?(16-n)*5:VAL[t]*.02*(16-n)*(n<5?1.5:.5)}}
+  v+=x===s.turn?w:-w}
+ // a lead is worth less the longer nothing happens, so the side that is winning gets on with it
+ return v*(1-.5*s.quiet/restAt(s))}
+const restAt=s=>s.big?s.md==='normal'?100:60:s.md==='lose'?60:36;
 /* ---------- The computer player ----------
    1 easy: looks one move ahead and often drifts. 2 medium: sees simple traps. 3 hard: searches as deep as it can in its time. */
 let nodes=0,stopAt=0,quiets=[];
-const worth=(s,m)=>m.c>=0?VAL[s.b[m.c].t]*10-VAL[s.b[m.f].t]:m.sn?80:0;
+const worth=(s,m)=>m.c>=0?VAL[kind(s,s.b[m.c])]*10-VAL[kind(s,s.b[m.f])]:m.sn?80:0;
 // What a move wins on the spot, if anything
 function prize(s,m){const md=s.md,v=m.c>=0?s.b[m.c]:null;if(md==='lose')return 0;if(v&&v.t==='k')return md==='pawn'&&s.b[m.f].t!=='p'?2500:90000;if(!md)return 0;
  if(md==='pawn'&&s.b[m.f].t==='p'&&(m.l<BW||m.l>=BW*(BH-1)))return 89000;if(!v)return 0;if(md==='assassin'&&s.vip[v.s]===v.id)return 88000;if(md==='mob'&&!s.turn&&count(s,1)===1)return 88000;return 0}
@@ -114,7 +140,7 @@ const tick=()=>{if((++nodes&255)===0&&Date.now()>stopAt)throw tick};
 const mauled=s=>(s.maul-1===s.turn?-1:1)*90000;
 function calmDown(s,a,z,n){tick();if(s.maul)return mauled(s);if(s.free)return moves(s,s.turn).some(m=>m.c>=0&&s.b[m.c].t==='k')?90000:-88000;const v=score(s);if(s.md==='lose')return v;if(v>=z||n>5)return v;if(v>a)a=v;const ms=moves(s,s.turn).filter(m=>m.c>=0);for(const m of ms){const g=prize(s,m);if(g)return g}
  ms.sort((x,y)=>worth(s,y)-worth(s,x));for(const m of ms){const w=-calmDown(apply(s,m),-z,-a,n+1);if(w>a)a=w;if(a>=z)break}return a}
-function search(s,d,a,z,ply=0){if(d<=0)return calmDown(s,a,z,0);tick();if(s.maul)return mauled(s);const ms=moves(s,s.turn);for(const m of ms){const g=prize(s,m);if(g)return g+d}if(s.free)return -88000-d;if(!ms.length)return s.md==='lose'?90000+d:s.md==='mob'?-87000-d:0;
+function search(s,d,a,z,ply=0){if(d<=0)return calmDown(s,a,z,0);tick();if(s.maul)return mauled(s);if(s.quiet>=restAt(s))return 0;const ms=moves(s,s.turn);for(const m of ms){const g=prize(s,m);if(g)return g+d}if(s.free)return -88000-d;if(!ms.length)return s.md==='lose'?90000+d:s.md==='mob'?-87000-d:0;
  const k=quiets[ply];if(k||ms.length)ms.sort((x,y)=>(worth(s,y)+(k&&same(y,k)?50:0))-(worth(s,x)+(k&&same(x,k)?50:0)));let best=-1e9;
  for(const m of ms){const v=-search(apply(s,m),d-1,-z,-Math.max(a,best),ply+1);if(v>best)best=v;if(best>=z){if(m.c<0)quiets[ply]=m;break}}
  if((best<-80000||s.md==='pawn'&&best<=-2400&&best>-2600)&&s.md!=='lose'&&s.md!=='mob'&&!inCheck(s,s.turn)&&!s.vip&&(s.md!=='maze'||!ms.some(m=>safe(s,m))))return 0;return best}
@@ -125,12 +151,14 @@ function dimmed(s){const x=s.turn,v=lights(s,x),mem=s.mem?s.mem[x]:{},b=s.b.map(
 /* Mate in three: a run of checks that cannot be escaped */
 function forced(s,n){for(const m of legal(s)){const a=apply(s,m);if(!inCheck(a,a.turn))continue;const l=legal(a);if(!l.length)return m;if(n>1&&l.length<9&&l.every(r=>forced(apply(a,r),n-1)))return m}return null}
 function hold3(s){const left=3-Math.ceil(s.ply/2),l=shuffle(legal(s));let best=l[0],bv=-1;for(const m of l){const n=apply(s,m);let v=9;for(let k=1;k<=left;k++)if(forced(n,k)){v=k;break}if(v>bv){bv=v;best=m}}return best}
+// Going straight back to where you just came from looks lost, so it needs a good reason
+function dither(s,seen){const other=1-s.turn,w=seen[seen.length-3],mine=t=>t.slice(1).split('/')[0].replace(new RegExp('[a-z]'+other+'\\d?','g'),'.').replace(/\d+(,\d+)+$/,'');if(!w)return()=>0;const old=mine(w);return n=>mine(print(n))===old?-30:0}
 function think(s,level=2,o={}){resize(s);const real=legal(s);if(!real.length)return null;
  if(s.md==='mate3'){if(s.turn)return level===1&&Math.random()<.4?real[Math.random()*real.length|0]:hold3(s);const m=forced(s,3-s.ply/2);if(m)return m}
  if(s.vip)s={...s,vip:s.vip.map((v,x)=>x===s.turn?v:-1)}; // it may not peek at your marked piece
  if(s.md==='maze'){const m=real.find(m=>s.b[m.f].t==='k'&&exits(s).includes(m.l));if(m)return m} // the door is right there
  const v0=o.fog?dimmed(s):s,ms=real.map(m=>({m,q:o.fog?{...m,c:v0.b[m.l]&&v0.b[m.l].s!==s.turn?m.l:-1}:m,v:0}));shuffle(ms);
- const seen=o.seen||[],stale=n=>seen.includes(print(n))?-45:0,noise=()=>level===1?(Math.random()-.5)*260:level===2?(Math.random()-.5)*50:o.showy?Math.random()*30:s.big&&s.ply<8?Math.random()*24:0,hunt=m=>s.vip&&m.c>=0&&'nbr'.includes(s.b[m.c].t)?170:0,taste=m=>(o.showy&&m.c>=0?70:0)+hunt(m);
+ const seen=o.seen||[],back=dither(s,seen),stale=n=>back(n)+(seen.includes(print(n))?-45:0),noise=()=>level===1?(Math.random()-.5)*260:level===2?(Math.random()-.5)*50:o.showy?Math.random()*30:s.big&&s.ply<8?Math.random()*24:0,hunt=m=>s.vip&&m.c>=0&&'nbr'.includes(s.b[m.c].t)?170:0,taste=m=>(o.showy&&m.c>=0?70:0)+hunt(m);
  if(level===1&&Math.random()<.2)return ms[0].m;
  nodes=0;stopAt=Date.now()+(o.ms||900);quiets=[];let best=ms[0];
  const top=level===1?1:level===2?2:o.deep||14;for(let d=1;d<=top;d++){let a=-1e9,b=null;try{for(const x of ms){const g=prize(v0,x.q);if(g>80000)return x.m;const n=apply(v0,x.q),add=stale(n)+taste(x.m)+noise();const w=-search(n,d-1,-1e9,-(a-add),1)+add;x.v=w;if(w>a){a=w;b=x}}}catch(e){if(e!==tick)throw e;if(b&&b!==best&&a>best.v)best=b;break}
@@ -161,17 +189,17 @@ const STRENGTHS=[
  {ms:3000,deep:14}];
 const plainChess=(s,o)=>s.md==='normal'&&s.big&&!o.fog;
 function strong(s,o){const N=STRENGTHS.length,x=Math.max(1,Math.min(N,+o.str||1)),i=Math.min(N,Math.floor(x)+(Math.random()<x%1?1:0)),P=STRENGTHS[i-1],classic=plainChess(s,o),ms=Math.min(P.ms,classic?3000:s.big?1700:900);let m;
- o={...o,ms};if(s.md==='mate3')m=think(s,i<3?1:3,o);else if(P.look&&!(classic&&P.cap))m=classic&&s.ply<P.book&&expert().known(s)||person(s,P,o);else if(classic)m=expert().think(s,{...o,cap:P.cap});else m=think(s,3,{...o,deep:P.deep});
+ o={...o,ms};if(s.md==='mate3')m=think(s,i<3?1:3,o);else if(P.look&&!(classic&&P.cap))m=classic&&s.ply<P.book&&expert().known(s)||person(s,s.md==='lose'&&i>2?{...P,look:P.look+2}:P,o);else if(classic)m=expert().think(s,{...o,cap:P.cap});else m=think(s,3,{...o,deep:P.deep+(s.md==='lose'?4:s.big?0:1)});
  return{m,q:m&&i>2&&!o.noBlock?thinkBlock(s,m):-1,step:i}}
 const bell=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
 function person(s,P,o){const real=legal(s);if(real.length<2)return real[0]||null;const me=s.turn;if(s.vip)s={...s,vip:s.vip.map((v,x)=>x===me?v:-1)};
  if(s.md==='maze'){const m=real.find(m=>s.b[m.f].t==='k'&&exits(s).includes(m.l));if(m)return m}
- const v0=o.fog?dimmed(s):s,seen=o.seen||[],lose=s.md==='lose',rough=P.rough*(lose?.5:1),last=s.b.reduce((n,p)=>n+(p?1:0),0)<9?.6:1;
+ const v0=o.fog?dimmed(s):s,seen=o.seen||[],back=dither(s,seen),lose=s.md==='lose',rough=P.rough*(lose?.5:1),last=s.b.reduce((n,p)=>n+(p?1:0),0)<9?.6:1;
  // which enemy pieces they have not noticed this turn: pawns are the easiest to see coming, knights and long shots the hardest
  const blind=new Set;for(const p of v0.b)if(p&&p.s!==me&&Math.random()<P.miss*last*({p:.75,k:.6,n:1.15}[p.t]||1))blind.add(p.id);
  nodes=0;stopAt=Date.now()+o.ms;quiets=[];let best=null,top=-1e9;const list=shuffle(real.map(m=>({m,q:o.fog?{...m,c:v0.b[m.l]&&v0.b[m.l].s!==me?m.l:-1}:m})));
  for(const{m,q}of list){const far=Math.max(Math.abs((m.f/BW|0)-(m.t/BW|0)),Math.abs(m.f%BW-m.t%BW));if(best&&Math.random()<P.skip*(q.c>=0?far<2?.35:.8:1))continue;
-  const g=prize(v0,q);let w;if(g>80000)w=g;else{const n=apply(v0,q),add=(seen.includes(print(n))?-45:0)+(s.vip&&m.c>=0&&'nbr'.includes(s.b[m.c].t)?170:0)+bell()*rough;
+  const g=prize(v0,q);let w;if(g>80000)w=g;else{const n=apply(v0,q),add=back(n)+(seen.includes(print(n))?-45:0)+(s.vip&&m.c>=0&&'nbr'.includes(s.b[m.c].t)?170:0)+bell()*rough;
    try{w=answer(n,q,P.look,top-add)+add}catch(e){if(e!==tick)throw e;if(best)break;w=0}}
   if(!best||w>top){top=w;best=m}}
  return best;
