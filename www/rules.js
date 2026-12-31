@@ -133,7 +133,7 @@ function think(s,level=2,o={}){resize(s);const real=legal(s);if(!real.length)ret
  const seen=o.seen||[],stale=n=>seen.includes(print(n))?-45:0,noise=()=>level===1?(Math.random()-.5)*260:level===2?(Math.random()-.5)*50:o.showy?Math.random()*30:s.big&&s.ply<8?Math.random()*24:0,hunt=m=>s.vip&&m.c>=0&&'nbr'.includes(s.b[m.c].t)?170:0,taste=m=>(o.showy&&m.c>=0?70:0)+hunt(m);
  if(level===1&&Math.random()<.2)return ms[0].m;
  nodes=0;stopAt=Date.now()+(o.ms||900);quiets=[];let best=ms[0];
- const top=level===1?1:level===2?2:14;for(let d=1;d<=top;d++){let a=-1e9,b=null;try{for(const x of ms){const g=prize(v0,x.q);if(g>80000)return x.m;const n=apply(v0,x.q),add=stale(n)+taste(x.m)+noise();const w=-search(n,d-1,-1e9,-(a-add),1)+add;x.v=w;if(w>a){a=w;b=x}}}catch(e){if(e!==tick)throw e;if(b&&b!==best&&a>best.v)best=b;break}
+ const top=level===1?1:level===2?2:o.deep||14;for(let d=1;d<=top;d++){let a=-1e9,b=null;try{for(const x of ms){const g=prize(v0,x.q);if(g>80000)return x.m;const n=apply(v0,x.q),add=stale(n)+taste(x.m)+noise();const w=-search(n,d-1,-1e9,-(a-add),1)+add;x.v=w;if(w>a){a=w;b=x}}}catch(e){if(e!==tick)throw e;if(b&&b!==best&&a>best.v)best=b;break}
   if(b)best=b;if(a>80000||ms.length===1)break;if(level===3){ms.sort((x,y)=>y.v-x.v);const i=ms.indexOf(best);ms.splice(i,1);ms.unshift(best)}}
  return best.m}
 const same=(a,b)=>a.f===b.f&&a.t===b.t&&a.l===b.l;
@@ -142,7 +142,43 @@ function withBlock(s,q){const n={...s,blk:s.blk.slice(),left:s.left.slice()};n.b
 function thinkBlock(s,m){stopAt=Date.now()+4000;if(!s.left[s.turn]||s.ply<2||inCheck(s,s.turn))return -1;const base=search(apply(s,m),1,-1e9,1e9);let bq=-1,bv=base-200;
  for(let q=0;q<s.b.length;q++){if(!canBlock(s,q))continue;const n=withBlock(s,q);if(!legal(n).some(x=>same(x,m)))continue;const v=search(apply(n,m),1,-1e9,1e9);if(v<bv){bv=v;bq=q}}return bq}
 function lights(s,side=0){const v=new Set;s.b.forEach((p,i)=>{if(p&&p.s===side){v.add(i);for(const q of near(i))v.add(q)}});return v}
-function brain(s,level,o={}){resize(s);if(level>3&&s.md==='normal'&&s.big&&!o.fog){const x=expert(),m=x.think(s,level===4?{...o,cap:1600}:o);return{m,q:-1,v:x.info.v,d:x.info.d}}level=Math.min(level,3);const m=think(s,level,o);return{m,q:m&&level>1&&!o.noBlock?thinkBlock(s,m):-1}}
+function brain(s,level,o={}){resize(s);if(o.str)return strong(s,o);if(level>3&&s.md==='normal'&&s.big&&!o.fog){const x=expert(),m=x.think(s,level===4?{...o,cap:1600}:o);return{m,q:-1,v:x.info.v,d:x.info.d}}level=Math.min(level,3);const m=think(s,level,o);return{m,q:m&&level>1&&!o.noBlock?thinkBlock(s,m):-1}}
+/* ---------- Ten strengths ----------
+   brain(s,level,{str:1..10}) in every mode; a fraction such as 6.3 mixes steps 6 and 7. Steps 1 to 6 play like a person: each turn some enemy
+   pieces go unnoticed (miss), some of their own good moves never cross their mind (skip) and they judge positions loosely (rough).
+   look: moves ahead. book: opening moves known. cap: positions the classic engine may look at. deep: moves ahead in the quirky games.
+   ms: the longest to think, on classic chess; the quirky games use less. */
+const STRENGTHS=[
+ {ms:900,miss:.7,skip:.5,rough:190,look:2,book:1},
+ {ms:900,miss:.34,skip:.27,rough:78,look:2,book:3},
+ {ms:900,miss:.17,skip:.14,rough:43,look:2,book:5},
+ {ms:900,miss:.17,skip:.13,rough:40,look:3,book:6},
+ {ms:1200,miss:.035,skip:.035,rough:17,look:3,book:8},
+ {ms:1500,miss:.015,skip:.015,rough:12,look:3,cap:280},
+ {ms:1500,cap:1100,deep:3},
+ {ms:1500,cap:1700,deep:4},
+ {ms:2500,cap:6000,deep:5},
+ {ms:3000,deep:14}];
+const plainChess=(s,o)=>s.md==='normal'&&s.big&&!o.fog;
+function strong(s,o){const N=STRENGTHS.length,x=Math.max(1,Math.min(N,+o.str||1)),i=Math.min(N,Math.floor(x)+(Math.random()<x%1?1:0)),P=STRENGTHS[i-1],classic=plainChess(s,o),ms=Math.min(P.ms,classic?3000:s.big?1700:900);let m;
+ o={...o,ms};if(s.md==='mate3')m=think(s,i<3?1:3,o);else if(P.look&&!(classic&&P.cap))m=classic&&s.ply<P.book&&expert().known(s)||person(s,P,o);else if(classic)m=expert().think(s,{...o,cap:P.cap});else m=think(s,3,{...o,deep:P.deep});
+ return{m,q:m&&i>2&&!o.noBlock?thinkBlock(s,m):-1,step:i}}
+const bell=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+function person(s,P,o){const real=legal(s);if(real.length<2)return real[0]||null;const me=s.turn;if(s.vip)s={...s,vip:s.vip.map((v,x)=>x===me?v:-1)};
+ if(s.md==='maze'){const m=real.find(m=>s.b[m.f].t==='k'&&exits(s).includes(m.l));if(m)return m}
+ const v0=o.fog?dimmed(s):s,seen=o.seen||[],lose=s.md==='lose',rough=P.rough*(lose?.5:1),last=s.b.reduce((n,p)=>n+(p?1:0),0)<9?.6:1;
+ // which enemy pieces they have not noticed this turn: pawns are the easiest to see coming, knights and long shots the hardest
+ const blind=new Set;for(const p of v0.b)if(p&&p.s!==me&&Math.random()<P.miss*last*({p:.75,k:.6,n:1.15}[p.t]||1))blind.add(p.id);
+ nodes=0;stopAt=Date.now()+o.ms;quiets=[];let best=null,top=-1e9;const list=shuffle(real.map(m=>({m,q:o.fog?{...m,c:v0.b[m.l]&&v0.b[m.l].s!==me?m.l:-1}:m})));
+ for(const{m,q}of list){const far=Math.max(Math.abs((m.f/BW|0)-(m.t/BW|0)),Math.abs(m.f%BW-m.t%BW));if(best&&Math.random()<P.skip*(q.c>=0?far<2?.35:.8:1))continue;
+  const g=prize(v0,q);let w;if(g>80000)w=g;else{const n=apply(v0,q),add=(seen.includes(print(n))?-45:0)+(s.vip&&m.c>=0&&'nbr'.includes(s.b[m.c].t)?170:0)+bell()*rough;
+   try{w=answer(n,q,P.look,top-add)+add}catch(e){if(e!==tick)throw e;if(best)break;w=0}}
+  if(!best||w>top){top=w;best=m}}
+ return best;
+ // the worst the other side can do, as far as this player can see
+ function answer(n,q,d,floor){if(n.maul||n.free)return-search(n,1,-1e9,1e9);const rs=moves(n,n.turn);if(!rs.length)return-search(n,1,-1e9,1e9);let a=-1e9,any=false;
+  for(const r of rs){if(r.c>=0&&n.b[r.f]&&blind.has(n.b[r.f].id)&&!(q.c>=0&&r.c===q.l&&Math.random()>P.miss*.4))continue;any=true;const g=prize(n,r);if(g>80000)return-g;const w=g||-search(apply(n,r),d-2,-1e9,-a,2);if(w>a)a=w;if(-a<=floor)return-a}
+  if(!any)return-score(n);if(a<-80000&&!lose&&s.md!=='mob'&&s.md!=='maze'&&!s.vip&&!inCheck(n,n.turn))return 0;return-a}}
 if(typeof document==='undefined'&&typeof postMessage==='function')onmessage=e=>{const{id,s,level,o}=e.data;postMessage({id,...brain(s,level,o)})};
 
 /* ---------- Expert: the strong computer player for classic full-board chess ----------
@@ -390,5 +426,7 @@ let book=null;
 function open(){if(!book){book=new Map;const keep=[B,PL,AT,G].map(a=>a.slice());const st=fresh(0,'normal',0,true);for(const line of BOOK){load(st);for(const w of line.split(' ')){const k=key0()+':'+key1();const e=gen(0,false);let m=0;for(let i=0;i<e;i++)if(name(MV[i])===w){m=MV[i];break}if(!m){if(typeof process!=='undefined')console.log('BAD BOOK LINE',line,w);break}if(!book.has(k))book.set(k,[]);book.get(k).push(m);make(m);G[PLY]=0}}[B,PL,AT,G].forEach((a,i)=>a.set(keep[i]))}
  const l=book.get(key0()+':'+key1());return l?l[Math.random()*l.length|0]:0}
 function think(s,o={}){const l=legal(s);if(l.length<2)return l[0]||null;load(s,o.seen);let m=o.noBook?0:open();if(!m)m=run(o.ms||3000,60,o.cap);else info={book:1,d:0,v:0};const g=toGame(m);return l.find(x=>x.f===g.f&&x.l===g.l)||null}
-return{think,load,run,evaluate,bake,M,E,F,G,B,PL,gen,make,unmake,hit,see,name,MV,open,BOOK,get info(){return info},fresh(){TK.fill(0);TK1.fill(0);TD.fill(0);TM.fill(0);HIS.fill(0);CHH.fill(0);CNT.fill(0)}}};
+/* The next move of an opening it knows, or null */
+function known(s){load(s);const m=open();if(!m)return null;const g=toGame(m);return legal(s).find(x=>x.f===g.f&&x.l===g.l)||null}
+return{think,known,load,run,evaluate,bake,M,E,F,G,B,PL,gen,make,unmake,hit,see,name,MV,open,BOOK,get info(){return info},fresh(){TK.fill(0);TK1.fill(0);TD.fill(0);TM.fill(0);HIS.fill(0);CHH.fill(0);CNT.fill(0)}}};
 let expertOne=null;const expert=()=>expertOne||(expertOne=makeExpert()); // built the first time it is needed

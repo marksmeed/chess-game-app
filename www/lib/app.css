@@ -5,7 +5,7 @@ header{padding-top:calc(10px + var(--st))}
 footer{padding-bottom:calc(12px + var(--sb))}
 #toast{top:calc(64px + var(--st))}
 #s-shop,#s-ach,#s-les,#s-modes,#s-hand{padding-top:calc(16px + var(--st))}
-#s-setup,#s-daily,#s-share,#s-army,#s-look,#s-over,#s-done{max-height:calc(100% - var(--st))}
+#s-setup,#s-daily,#s-share,#s-army,#s-look,#s-over,#s-done,#s-idea{max-height:calc(100% - var(--st))}
 #s-pause,#s-set,#s-how{top:var(--st);bottom:var(--sb);max-height:calc(100% - 24px - var(--st) - var(--sb));padding-bottom:16px}
 /* The pretend shop stays out of the app until it can really sell things */
 #goshop{display:none!important}

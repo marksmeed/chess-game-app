@@ -33,6 +33,9 @@ await back(); ok('Back from the question goes to the menu', await screen() === '
 ok('the menu bar is clear of the navigation bar', await pg.evaluate(() => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;padding-bottom:env(safe-area-inset-bottom)'; document.body.append(p); const b = parseFloat(getComputedStyle(p).paddingBottom); p.remove(); const t = [...document.querySelectorAll('#bar button')].filter(x => x.offsetParent); return t.length >= 3 && t.every(x => x.getBoundingClientRect().bottom <= innerHeight - b + 1); }));
 ok('the pretend shop is not shown', await pg.evaluate(() => !document.getElementById('goshop').offsetParent));
 const press = async s => { await pg.evaluate(q => document.querySelector(q).click(), s); await wait(2500); };
+// "Got an idea?" is hidden until it has an address, but its panel must still close with Back
+await press('#cog'); const inSet = await screen(); await press('#ideab'); const inIdea = await screen(); await shot('2b-idea'); await back(); const after = await screen(); await back();
+ok('Back closes the idea box, then Settings', inSet === 'set' && inIdea === 'idea' && after === 'set' && await screen() === 'home', [inSet, inIdea, after, await screen()].join(' > '));
 await press('#gostory'); await shot('3-story'); await memory('in the story'); const inStory = await screen();
 ok('the story opens', !['home', ''].includes(inStory), inStory);
 for (let i = 0; i < 4 && await screen() !== 'home'; i++) await back();
@@ -58,5 +61,8 @@ await sh('input keyevent 3'); await wait(3000);
 await sh(`am force-stop ${appId}`); await wait(2000); await sh(`am start -W -n ${appId}/.MainActivity`); await wait(3000); pg = await open(); pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load'), null, { timeout: 120000 });
 ok('an unfinished match is kept after closing the app', await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('quirky-chess') || 'null'); return !!(s && s.saved) && /carry on/i.test(document.getElementById('goon').textContent); })); await wait(3000); await shot('7-reopened');
+// an email link must go to the phone, not be opened inside the app
+await sh('logcat -c'); await pg.evaluate(() => { const a = document.createElement('a'); a.href = 'mailto:someone@example.com?subject=Test'; a.click(); }); await wait(8000);
+const mail = (await sh('logcat -d')).split('\n').filter(l => /ActivityTaskManager.*START.*mailto/i.test(l)); ok('an email link is handed to the phone', mail.length > 0 && await pg.evaluate(() => !!document.getElementById('title')).catch(() => false), (mail[0] || '').slice(0, 220)); await shot('8-email');
 ok('no errors', !errs.length, errs.join(' | '));
 await d.close(); if (fails.length) { console.log(`${fails.length} failed`); process.exit(1); } process.exit(0);
