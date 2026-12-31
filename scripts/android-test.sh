@@ -9,9 +9,9 @@ IMG='system-images;android-36;google_apis;x86_64'
 yes 2>/dev/null | sdkmanager --install emulator platform-tools "$IMG" > "$OUT/sdk.txt" 2>&1 # "yes" always ends with an error here, so check the result instead
 [ -d "$SDK/system-images/android-36/google_apis/x86_64" ] && [ -x "$SDK/emulator/emulator" ] || { tail -c 600 "$OUT/sdk.txt"; exit 1; }
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
-emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -skin 720x1600 > "$OUT/emulator.txt" 2>&1 &
+emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -skin 360x800 > "$OUT/emulator.txt" 2>&1 &
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { echo "phone did not start"; tail "$OUT/emulator.txt"; exit 1; }
-adb shell wm density 320; adb shell svc power stayon true; adb shell input keyevent 82
+adb shell wm density 160 # few pixels, because everything is drawn without a graphics chip; adb shell svc power stayon true; adb shell input keyevent 82
 adb shell dumpsys webviewupdate | grep -i "current webview" | tee "$OUT/webview.txt"
 adb logcat -c; adb logcat > "$OUT/logcat.txt" &
 fail=0
@@ -20,7 +20,7 @@ timeout 720 node tests/android.mjs || fail=1
 ID=$(node -p "require('./capacitor.config.json').appId")
 adb uninstall "$ID" >/dev/null; adb install -r build/android/app-release.apk || fail=1
 adb shell am start -W -n "$ID/.MainActivity"; sleep 30; adb exec-out screencap -p > "$OUT/release-1.png"
-adb shell input tap 360 800; sleep 10; adb exec-out screencap -p > "$OUT/release-2.png"
+adb shell input tap 180 400; sleep 10; adb exec-out screencap -p > "$OUT/release-2.png"
 adb shell pidof "$ID" && echo "PASS store version still running" || { echo "FAIL store version stopped"; fail=1; }
 grep -E "FATAL EXCEPTION|E AndroidRuntime" -A8 "$OUT/logcat.txt" | grep -A8 "$ID" && fail=1
 # A small contact sheet goes in the log, for anyone who can read logs but not download files
