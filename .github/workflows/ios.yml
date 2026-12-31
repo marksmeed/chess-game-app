@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write # simulator results are saved to the build-results branch
 jobs:
   build:
     runs-on: xcode-27
@@ -17,6 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - name: Make a light copy for the simulator
+        if: ${{ !inputs.send_to_testflight }}
+        run: bash scripts/simulator-test.sh lighten
       - run: npx cap sync ios
       - name: Build for the simulator
         if: ${{ !inputs.send_to_testflight }}
@@ -37,21 +40,22 @@ jobs:
           xcrun simctl bootstatus "$UDID"
       - name: Open the game and take pictures
         if: ${{ !inputs.send_to_testflight }}
-        timeout-minutes: 6
+        timeout-minutes: 9
+        run: bash scripts/simulator-test.sh run
+      - name: Save the results
+        if: ${{ always() && !inputs.send_to_testflight }}
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eo pipefail
-          xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$UDID" "$(node -p "require('./capacitor.config.json').appId")"
-          for i in 1 2 3; do sleep 20; xcrun simctl io "$UDID" screenshot "build/simulator-$i.png"; done
-          xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "App"' | tail -400 > build/app.log || true
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && !inputs.send_to_testflight }}
-        with:
-          name: simulator-results
-          path: |
-            build/*.png
-            build/*.log
-          retention-days: 7
+          mkdir -p build/results; tail -60 build/xcodebuild.log > build/results/xcodebuild-tail.txt || true
+          cat build/results/steps.txt || true
+          cd build/results
+          git init -q -b build-results
+          git add -A
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Simulator results, run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" build-results
       - name: Build, sign and send to TestFlight
         if: ${{ inputs.send_to_testflight }}
         env:

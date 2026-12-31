@@ -13,7 +13,7 @@ The browser game, wrapped with Capacitor 9 so it runs as an iPhone app with no i
 - `scripts/refresh.mjs` stops with a message if the game starts loading something from the internet.
 - `scripts/app.css` keeps controls clear of the camera cut-out and home bar.
 - Changed by hand in `ios/`: sound ignores the silent switch (`AppDelegate.swift`), portrait only, iPhone only, icon and launch picture.
-- Builds: `.github/workflows/ios.yml`, started by hand, on GitHub's `xcode-27` Macs. It has NOT been run yet. Unticked, it builds for the simulator and saves a picture; no Apple account needed. Ticked, it sends to TestFlight.
+- Builds: `.github/workflows/ios.yml`, started by hand, on GitHub's `xcode-27` Macs. Unticked, it builds for the simulator and saves pictures and logs to the `build-results` branch (replaced each run); no Apple account needed. Ticked, it sends to TestFlight.
 
 ## Before the first TestFlight build
 1. Settle the app ID (`com.marksmeed.chessgame`, in `capacitor.config.json` and `ios/App/App.xcodeproj/project.pbxproj`). It can't change after the first upload. The name can change until release: `appName`, and `CFBundleDisplayName` in `Info.plist`. "Quirky Chess" is only a working name.
