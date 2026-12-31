@@ -13,6 +13,8 @@ p='www/index.html'; s=open(p).read()
 shim='''<script>/* simulator test only */
 Object.defineProperty(window,'devicePixelRatio',{get:()=>1});
 window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),500);
+// the 3D board is not drawn at all: it is hidden behind the title picture, and even a few drawings can hang the Mac
+for(const C of [window.WebGLRenderingContext,window.WebGL2RenderingContext])if(C)for(const k of ['clear','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])if(C.prototype[k])C.prototype[k]=()=>{};
 window.addEventListener('error',e=>console.error('PAGE ERROR '+e.message));
 window.addEventListener('unhandledrejection',e=>console.error('PAGE REJECTION '+e.reason));
 setInterval(()=>{const l=document.getElementById('load'),t=document.getElementById('title');console.log('PAGE STATE loading='+!!l+' title='+!!(t&&!t.hidden)+' size='+innerWidth+'x'+innerHeight+' cutout='+getComputedStyle(document.querySelector('header')).paddingTop)},5000);
