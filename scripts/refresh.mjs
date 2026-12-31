@@ -4,7 +4,7 @@ import { cp, mkdir, readFile, rm, writeFile, readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const src = resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || '/mnt/project-files/game-mocks');
+const src = resolve(process.argv[2] || '/mnt/project-files/game-mocks');
 const www = join(root, 'www'), mod = join(root, 'node_modules');
 const { appName } = JSON.parse(await readFile(join(root, 'capacitor.config.json'), 'utf8'));
 let html = await readFile(join(src, 'index.html'), 'utf8');
@@ -25,10 +25,12 @@ await writeFile(join(www, 'index.html'), html);
 await writeFile(join(www, 'game.js'), js);
 await writeFile(join(www, 'rules.js'), rules);
 for (const d of ['art', 'music', 'sfx']) await cp(join(src, d), join(www, d), { recursive: true });
-// Spoken lines stay out unless asked for with --with-voices: it is not settled whether recordings made with
-// Google's Gemini voices may go in a game that children play. Without them the story shows captions only.
-if (process.argv.includes('--with-voices')) await cp(join(src, 'voice'), join(www, 'voice'), { recursive: true, filter: f => !f.endsWith('.json') });
-else await writeFile(join(www, 'game.js'), js.replace(/VOICES=new Set\(\[[^\]]*\]\)/, () => 'VOICES=new Set([])'));
+// Spoken lines: Mark chose on 2026-12-31 to include them in the apps.
+await cp(join(src, 'voice'), join(www, 'voice'), { recursive: true, filter: f => !f.endsWith('.json') });
+const said = (js.match(/VOICES=new Set\(\[([^\]]*)\]\)/)?.[1].match(/\w+/g) || []), have = await readdir(join(www, 'voice'));
+const lost = said.filter(id => !have.includes(id + '.mp3'));
+if (lost.length) throw new Error('The game lists spoken lines with no recording: ' + lost.join(', '));
+console.log(`${said.length} spoken lines switched on in the game, ${have.length} recordings copied`);
 await cp(join(mod, 'three/build/three.min.js'), join(www, 'lib/three.min.js'));
 await cp(join(root, 'scripts/app.css'), join(www, 'lib/app.css'));
 await cp(join(root, 'scripts/app.js'), join(www, 'lib/app.js'));
