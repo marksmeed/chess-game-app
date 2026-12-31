@@ -9,3 +9,4 @@ footer{padding-bottom:calc(12px + var(--sb))}
 #s-pause,#s-set,#s-how{top:var(--st);bottom:var(--sb);max-height:calc(100% - 24px - var(--st) - var(--sb));padding-bottom:16px}
 /* The pretend shop stays out of the app until it can really sell things */
 #goshop{display:none!important}
+#s-home .nav button{grid-column:span 3}
