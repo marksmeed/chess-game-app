@@ -12,6 +12,7 @@
 (() => {
   const App = window.Capacitor?.Plugins?.App;
   if (!App) return;
+  App.getInfo().then(i => { if (/\.test$/.test(i.id)) document.documentElement.classList.add('testapp'); }).catch(() => {}); // app.css then shows the pretend shop
   // Android's Back button does what Escape does in the browser game. On the first screens it leaves the app.
   App.addListener('backButton', () => {
     const title = document.getElementById('title'), screen = document.body.dataset.screen;
