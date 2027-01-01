@@ -3,19 +3,19 @@
 const $=i=>document.getElementById(i),T=window.THREE;
 if(!T){$('load').textContent='The 3D part did not load. Check your connection and reload.';throw Error('three missing')}
 const WORLDS=[
- {tab:'Road gang',tip:'Stop on a wormhole and you pop out of the other one. If an enemy is parked there, you hit them.',
+ {tab:'Road gang',tip:'Stop on a swirly hole and POP, out you come from the other one! Enemy parked there? You land on its head.',
   tiles:[0xd0b2ff,0x5a2fa8],rim:0x2a1160,ground:0x6b2a96,neon:0xff35b5,sky:0xffe2f4,sun:0xffffff,hemi:.62,dir:.62,
   names:[{p:'Bubble car',n:'Wild pony',b:'Racer',r:'Fortress truck',q:'Hot rod',k:'Royal limo'},{p:'Bubble car',n:'Wild pony',b:'Racer',r:'Fortress truck',q:'Hot rod',k:'Royal limo'}],sides:['Orange','Blue'],
   hit:{p:['bump','BONK!'],n:['stomp','BOING!'],b:['spin','SKREEE!'],r:['stomp','CRUNCH!'],q:['launch','VROOM!'],k:['scare','HONK!']}},
- {tab:'Scrap orcs',tip:'Tap Block, then an empty square. Nobody can cross it next turn. You get two.',
+ {tab:'Scrap orcs',tip:'Someone charging at you? Tap Block, then an empty square. Road closed! You only get two.',
   tiles:[0xc9c4ff,0x3d3aa6],rim:0x1c1660,ground:0x2d2f8a,neon:0xff35b5,sky:0xffeefa,sun:0xfff0cf,hemi:.6,dir:.65,
   names:[{p:'Goblin',n:'Boar rider',b:'Shaman',r:'Stone troll',q:'Axe chief',k:'Orc king'},{p:'Squire',n:'Horse knight',b:'Wizard',r:'Tower guard',q:'Blade queen',k:'Old king'}],sides:['Orcs','Knights'],
   hit:{p:['bump','THWACK!'],n:['bump','CHARGE!'],b:['zap','RIBBIT!'],r:['stomp','SPLAT!'],q:['spin','WHIRL!'],k:['launch','BELLY BUMP!']}},
- {tab:'Grave cult',tip:'Your lanterns light the squares next to your figures. In the dark you only see eyes, so you can\u2019t tell what is waiting.',
+ {tab:'Grave cult',tip:'Your lanterns only light the squares right next to you. See eyes in the dark? Could be anyone...',
   tiles:[0xc6f0d8,0x3f93a0],rim:0x12303f,ground:0x0b2438,neon:0x59ff9a,sky:0x9fd6ff,sun:0xcfeaff,hemi:.62,dir:.5,
   names:[{p:'Little ghost',n:'Bone horse',b:'Ghost witch',r:'Grumpy grave',q:'Vampire ghost',k:'Skull king'},{p:'Pumpkin kid',n:'Pumpkin horse',b:'Scarecrow',r:'Haunted crypt',q:'Pumpkin countess',k:'Pumpkin king'}],sides:['Ghosts','Pumpkins'],
   hit:{p:['scare','BOO!'],n:['stomp','CLATTER!'],b:['zap','CROAK!'],r:['gulp','GULP!'],q:['launch','WOOOO!'],k:['gulp','CHOMP!']}}];
-WORLDS.push({tab:'Cars v orcs',tip:'Stop on a wormhole and you pop out of the other one. If an enemy is parked there, you hit them.',
+WORLDS.push({tab:'Cars v orcs',tip:'Stop on a swirly hole and POP, out you come from the other one! Enemy parked there? You land on its head.',
   tiles:[0xc3b8ff,0x47309c],rim:0x1c1050,ground:0x33207f,neon:0xff35b5,sky:0xffe9f7,sun:0xffffff,hemi:.62,dir:.6,
   names:[{p:'Wind-up car',n:'Wild pony',b:'Lantern racer',r:'Fortress truck',q:'Spanner queen',k:'Moustache king'},{p:'Pan-head goblin',n:'Orc rider',b:'Orc bishop',r:'Barrel brute',q:'Orc queen',k:'Orc king'}],sides:['Cars','Orcs']});
 const holes=()=>S?hole(S):W===0||W===3,ORDER=[3,0,1,2];
@@ -1061,7 +1061,7 @@ function status(){const v=G.quit||verdict(S,seenL);if(!v){prompt();return}
  const head=!mate?'It\u2019s a draw':you?(won===G.side?'You win!':sidesName(won)+' win!'):sidesName(won)+' win!',why=v.how==='mate'&&you&&won!==G.side?'Your king is trapped.':HOW[v.how](v);if(crowd){crowd.T=1e9;crowd.d.forEach((d,i)=>d.set(!mate?'shrug':i===won?'cheer':'sad'))}
  say(head,why);if(mate){hit('win')||snd('win');finale(won,topple);const lk=S.b.findIndex(p=>p&&p.t==='k'&&p.s!==won);if(lk>=0&&close()&&!cine)push(at(lk),1,650)}
  endAwards(mate,won,v.how);learn(won);if(G.mode!=='home'){if(G.mode!=='net')saved=null;store.put()}const brew=!mate&&kings&&G.mode!=='home';if(brew)tea();
- const E=epoch;hold(G.mode==='home'?5000:mate||!brew?1900:calm.matches?900:3800).then(async()=>{while(E===epoch&&(screen==='pause'||screen==='set'||screen==='how'||screen==='look'||screen==='idea'||screen==='piece'))await hold(200);if(E!==epoch)return;if(G.mode==='home')start({...G});else if(G.story)storyOver(v,head,why);else if(G.daily)dailyOver(v,why);else{offerShare($('ovshare'),G.mode!=='watch'&&won>=0&&(G.mode==='pass'||won===me())&&{top:G.mode==='pass'?'Battle won':G.mode==='net'?'Beat a friend':'Beat the computer'+(G.str>=4.5?` on ${stepOf(G.str)} of ${STEPS.length}`:''),title:head,line:why,who:AR[won]},'over');$('overh').textContent=head;$('overp').textContent=why+(brew?' The kings are having a cup of tea.':'');G.next=S.md==='mate3'?won===0?G.n+1:G.n:undefined;$('again').textContent=S.md==='mate3'?won===0?'Next puzzle':'Try that one again':G.mode==='net'?'Another game, other side':'Play again';$('change').hidden=G.mode==='net';show('over')}})}
+ const E=epoch;hold(G.mode==='home'?5000:mate||!brew?1900:calm.matches?900:3800).then(async()=>{while(E===epoch&&(screen==='pause'||screen==='set'||screen==='how'||screen==='look'||screen==='idea'||screen==='piece'||screen==='slides'))await hold(200);if(E!==epoch)return;if(G.mode==='home')start({...G});else if(G.story)storyOver(v,head,why);else if(G.daily)dailyOver(v,why);else{offerShare($('ovshare'),G.mode!=='watch'&&won>=0&&(G.mode==='pass'||won===me())&&{top:G.mode==='pass'?'Battle won':G.mode==='net'?'Beat a friend':'Beat the computer'+(G.str>=4.5?` on ${stepOf(G.str)} of ${STEPS.length}`:''),title:head,line:why,who:AR[won]},'over');$('overh').textContent=head;$('overp').textContent=why+(brew?' The kings are having a cup of tea.':'');G.next=S.md==='mate3'?won===0?G.n+1:G.n:undefined;$('again').textContent=S.md==='mate3'?won===0?'Next puzzle':'Try that one again':G.mode==='net'?'Another game, other side':'Play again';$('change').hidden=G.mode==='net';show('over')}})}
 /* The computer thinks in the background where the browser allows it, so the animation never freezes */
 let mind=null,asks={},askId=0;
 (async()=>{try{const t=await(await fetch('rules.js')).text(),w=new Worker(URL.createObjectURL(new Blob([t],{type:'text/javascript'})));w.onmessage=e=>{mind=w;const f=asks[e.data.id];delete asks[e.data.id];f&&f(e.data)};w.onerror=()=>{mind=null};w.postMessage({id:0,s:remember(fresh(0)),level:1,o:{ms:30}})}catch(e){mind=null}})();
@@ -1071,7 +1071,7 @@ async function next(){if(G.cs)return caseNext();if(G.les)return lesNext();const 
  if(G.mode==='pass'&&!over){if(!verdict(S,seenL)){if(secret()){await hold(news?900:0);if(E!==epoch)return;await handover();if(E!==epoch)return}else if(set.spin&&view!==S.turn){await hold(250);if(E!==epoch)return;await swing(S.turn);if(E!==epoch)return}else if(S.vip&&!set.spin&&view){setView(0);sync()}}}
  busy=false;status();mark();buttons();keep();music();if(S.vip&&S.ply<2&&!over&&S.turn===me())setPeek(true,5500);if(over||S.turn===me())return;if(G.mode==='net')return netNext();
  busy=true;buttons();if(!watching())say(sidesName(S.turn)+' are thinking',tipNow());
- const w=watching(),[x]=await Promise.all([ask(S,w?2:G.level,{fog:fog(),seen:seenL,showy:w,...(!w&&G.str?{str:G.str}:{}),ms:!w&&G.str?G.md==='normal'&&S.big&&!fog()?3000:S.big||G.str>7?1700:900:!w&&G.level===5?3000:S.big&&G.level===3?1700:900}),hold(w?(set.anim?450:900):0)]);if(E!==epoch)return;if(G.silly&&!inCheck(S,S.turn)&&Math.random()<G.silly){const L=legal(S);x.m=L[Math.random()*L.length|0]}while(screen==='pause'||screen==='set'||screen==='how'||screen==='look'||screen==='idea'||screen==='piece'){await hold(200);if(E!==epoch)return}
+ const w=watching(),[x]=await Promise.all([ask(S,w?2:G.level,{fog:fog(),seen:seenL,showy:w,...(!w&&G.str?{str:G.str}:{}),ms:!w&&G.str?G.md==='normal'&&S.big&&!fog()?3000:S.big||G.str>7?1700:900:!w&&G.level===5?3000:S.big&&G.level===3?1700:900}),hold(w?(set.anim?450:900):0)]);if(E!==epoch)return;if(G.silly&&!inCheck(S,S.turn)&&Math.random()<G.silly){const L=legal(S);x.m=L[Math.random()*L.length|0]}while(screen==='pause'||screen==='set'||screen==='how'||screen==='look'||screen==='idea'||screen==='piece'||screen==='slides'){await hold(200);if(E!==epoch)return}
  if(x.q>=0){await placeBlock(x.q);await hold(300);if(E!==epoch)return}await play(x.m);if(E!==epoch)return;next()}
 async function placeBlock(q){const i=S.turn;S=withBlock(S,q);const m=blkMesh[i]=barrier(q);say(i!==me()?sidesName(i)+' dropped a roadblock':'Roadblock down. Now make your move',WORLDS[1].tip);await tween(330,t=>m.position.y=3.5*(1-t),'in');snd('stomp');shake=calm.matches?0:.1;puffs(at(q),7,1.5)}
 async function tapSq(q){audio();if(G.cs)return caseTap(q);if(G.les&&LT.phase!=='go'){if(LT.phase==='talk')lesPress();return}const x=me();if(busy||over||screen||x!==S.turn)return;if(peek)setPeek(false);const E=epoch;
@@ -1126,30 +1126,30 @@ cv.addEventListener('keydown',e=>{if(screen)return;if(cine){if(cine.fight&&(e.ke
 
 /* ---------- Game modes: names, rules in a line, and what each one adds to the board ---------- */
 const MODES=[
- {id:'',n:'World\u2019s own twist',d:'Wormholes, roadblocks or lanterns'},
- {id:'normal',n:'Classic chess',d:'The real thing, on the full 8 by 8 board',tip:'Proper chess with all the usual rules.'},
- {id:'mate3',n:'Win in three',d:'A puzzle: trap the king within three turns',tip:'Keep checking the king until there is nowhere left to run.'},
- {id:'pawn',n:'Pawns only',d:'Only a pawn can win it for you',tip:'Get a pawn to the far side, or trap the king with a pawn. Nobody else is allowed to finish it.'},
- {id:'assassin',n:'Secret assassin',d:'Take the marked piece to win',tip:'Keep your marked piece safe, and take theirs. It\u2019s a knight, bishop or rook. Forgotten yours? Use the button below.'},
- {id:'mob',n:'Mob against the king',d:'One side has no king, just lots of friends',tip:'The mob must trap the king. The king\u2019s side must take the whole mob. If you can\u2019t move, you lose.'},
- {id:'spikes',n:'Spikes',d:'Holes in the floor that bite every third turn',tip:''},
- {id:'crumble',n:'Crumbling board',d:'The floor falls away, and so does anyone on it',tip:'Cracked squares count down, then fall. Don\u2019t be on one.'},
- {id:'plague',n:'Plague',d:'Germs, sneezing and one precious medicine',tip:'Stop next to a sick piece and you catch it. The green number is how many turns it has left.'},
- {id:'zombie',n:'Zombies',d:'Whoever you take rises again, on your side',tip:'Taken pieces get up as your zombies. They shuffle one square, any way they like, and stay down if taken again.'},
- {id:'maze',n:'Escape the maze',d:'Get your king out. The walls move, and the beast bites',tip:''},
- {id:'lose',n:'Opposite Day: lose to win',d:'First to get rid of everyone wins',tip:'Lose all your pieces to win. If you can take something, you must. Kings are nothing special today.'},
- {id:'swap',n:'Opposite Day: mixed-up moves',d:'Everyone has forgotten how they move',tip:'Rooks and bishops have swapped moves. So have knights and queens. The badges show how each one moves now.'}];
+ {id:'',n:'World\u2019s own twist',d:'Swirly holes, road closures or creeping about in the dark'},
+ {id:'normal',n:'Classic chess',d:'The real thing. Full board, no funny business',tip:'Proper chess, all the usual rules. Trap that king!'},
+ {id:'mate3',n:'Win in three',d:'Three turns to trap the king. Tick tock!',tip:'Keep shouting check until he\u2019s got nowhere left to run!'},
+ {id:'pawn',n:'Pawns only',d:'The little ones are the heroes. Only a pawn can win it!',tip:'Get a pawn to the far side, or trap the king with one. Nobody else is allowed to finish it!'},
+ {id:'assassin',n:'Secret assassin',d:'Somebody\u2019s got a secret. Bash the marked piece to win!',tip:'Look after your marked piece and hunt down theirs. It\u2019s a knight, bishop or rook. Forgotten yours? Button\u2019s below.'},
+ {id:'mob',n:'Mob against the king',d:'One king against an angry mob. Hardly fair!',tip:'The mob has to trap the king. The king\u2019s lot have to flatten the whole mob! Can\u2019t move? You lose.'},
+ {id:'spikes',n:'Spikes',d:'Holes in the floor. Very pointy holes. OUCH!',tip:''},
+ {id:'crumble',n:'Crumbling board',d:'The floor\u2019s falling to bits. Don\u2019t look down!',tip:'Cracked squares count down, then WHOOPS! Don\u2019t be standing on one.'},
+ {id:'plague',n:'Plague',d:'Achoo! Everyone\u2019s catching it. Find the medicine!',tip:'Stop next to a poorly piece and you\u2019ve caught it! The green number is how many turns it\u2019s got left. Yikes.'},
+ {id:'zombie',n:'Zombies',d:'Bash them and up they get. On YOUR side! Braaains...',tip:'Bash a piece and up it gets as YOUR zombie! Zombies shuffle one square, any way. Bash one again and it stays down.'},
+ {id:'maze',n:'Escape the maze',d:'Get your king out! The walls move and the beast is hungry',tip:''},
+ {id:'lose',n:'Opposite Day: lose to win',d:'Everything\u2019s backwards. Get rid of the lot to win!',tip:'Lose ALL your pieces to win! If you can take something you have to, sorry. Kings are nothing special today.'},
+ {id:'swap',n:'Opposite Day: mixed-up moves',d:'Everyone\u2019s forgotten how they move. What a muddle!',tip:'Rooks and bishops have swapped moves. Knights and queens have too! Check the badges, they show how each one moves today.'}];
 const bigTip=()=>S.big&&S.md!=='normal'&&S.ply<2?' On the full board, pawns can move two squares on their first go.':'';
 const modeOf=id=>MODES.find(m=>m.id===(id||'')),NOFOG=['mate3','assassin','plague'],foggy=(w,md,on)=>on&&!NOFOG.includes(md||'')||w===2&&!md;
 const nameOf=p=>p.t==='z'?'Zombie '+WORLDS[W].names[p.ls][p.lt].toLowerCase():WORLDS[W].names[p.s][p.t],secret=()=>fog()||G.md==='assassin'&&(!S||S.ply<2); // assassin only needs a private look on each player's first turn
 const movesLike=p=>p.t==='z'?'Shuffles one square any way. ':`Moves like a ${KIND[S.md==='swap'?SWAP[p.t]:p.t]}. `;
 let floorFx={};
-function modeTip(){const m=modeOf(S.md);if(!S.md)return fog()&&W!==2?'You only see eyes in the dark until one of your pieces gets next to them.':WORLDS[W].tip;
- if(S.md==='spikes'){const f=S.ply%6;return f<2?'The spikes are asleep. The holes are safe for now.':f<4?'The holes are rumbling! Anyone on one at the end of this round gets spiked.':'Spikes are up. Nobody can cross those squares this round.'}
+function modeTip(){const m=modeOf(S.md);if(!S.md)return fog()&&W!==2?'You only see eyes in the dark until you creep right up to them. Could be anyone...':WORLDS[W].tip;
+ if(S.md==='spikes'){const f=S.ply%6;return f<2?'Shhh, the spikes are asleep. You\u2019re safe... for now.':f<4?'They\u2019re RUMBLING! Get off those holes before this round ends, or ouch!':'Spikes are up! Nobody\u2019s getting past those this round.'}
  if(S.md==='maze')return mazeTip();
- if(S.md==='crumble'){const C=cracked(S),n=C.length?fallIn():0,x=me(),p=C.map(q=>S.b[q]).find(p=>p&&p.t!=='k'&&(x<0||p.s===x));if(!C.length)return S.ply<S.wait?`The floor starts to fall apart in ${Math.ceil((S.wait-S.ply)/2)} ${S.wait-S.ply>2?'turns':'turn'}. Cracks and a number show which squares go next.`:'The floor has stopped falling. What is left will hold.';
-  return(n>1?'Cracked squares fall in 2 turns.':'Cracked squares fall after this turn!')+(p?` Get the ${nameOf(p).toLowerCase()} off!`:' Keep off them.')}
- if(S.md==='mate3')return`Turn ${Math.min(3,(S.ply>>1)+1)} of 3. `+m.tip;if(S.md==='normal'&&G.fog)return'You only see enemies next to your pieces. Yellow eyes give the rest away.';if(S.md==='mob')return(solo()?G.side?'You are the mob. ':'You have the king. ':'')+m.tip;return m.tip}
+ if(S.md==='crumble'){const C=cracked(S),n=C.length?fallIn():0,x=me(),p=C.map(q=>S.b[q]).find(p=>p&&p.t!=='k'&&(x<0||p.s===x));if(!C.length)return S.ply<S.wait?`${Math.ceil((S.wait-S.ply)/2)} ${S.wait-S.ply>2?'turns':'turn'} till the floor starts falling to bits! Cracks and a number show who\u2019s next.`:'Phew, that\u2019s all that\u2019s falling. The rest will hold!';
+  return(n>1?'Uh-oh! The cracked squares fall in 2 turns.':'The cracked squares go after THIS turn!')+(p?` Get the ${nameOf(p).toLowerCase()} off!`:' Keep off them!')}
+ if(S.md==='mate3')return`Turn ${Math.min(3,(S.ply>>1)+1)} of 3. `+m.tip;if(S.md==='normal'&&G.fog)return'You only see enemies right next to you. But those yellow eyes give them away!';if(S.md==='mob')return(solo()?G.side?'You are the mob. ':'You have the king. ':'')+m.tip;return m.tip}
 /* Things that live on the floor, built once a game and then nudged into place each move */
 /* A square that is about to fall: black cracks edged in white (so they show on every board and without colour), a striped edge, and the turns left.
    n = 2: cracked. n = 1: in pieces, falls at the end of this round. */
@@ -1233,8 +1233,8 @@ async function mazeMove(a,b,gonners){const M=floorFx.maze,E=epoch;
  if(!doorOpen(a)&&doorOpen(b)){M.gate=1;const p=at(exits(b)[0]);pow('DOOR\u2019S OPEN!',new T.Vector3(p.x+1.2,0,p.z));fx('creak');fx('cowbell');if(!calm.matches)for(const q of exits(b))burst(at(q),[0x59ff9a,0xffffff],10,1.8,3);await wait(500);if(E!==epoch)return}
  dress()}
 function mazeTip(){const n=Math.ceil((DOOR-S.ply)/2),x=me(),e=S.prey>=0?S.b[S.prey]:null;if(e&&e.t!=='k'&&mazeSoon()&&(x<0||e.s===x))return`The beast is about to eat the ${nameOf(e).toLowerCase()}!`+(x<0?'':' Move it, or let it go.');
- if(S.ply<2)return'Get your king to the EXIT to win. These walls move! Arrows show where, and the numbers count down the turns.';
- const w=!S.plan.length||slideIn()>2?'':slideIn()>1?' The walls slide in 2 turns.':' The walls with arrows slide after this turn, unless something is in the way!';return(n>0?`The door opens in ${n} ${n>1?'turns':'turn'}.`:'The door is open! First king there escapes.')+(w||(n>0?' Watch out for the claw mark: the beast goes there next.':' You can\u2019t go in if an enemy is aiming at it.'))}
+ if(S.ply<2)return'Get your king to the EXIT! And watch out, these walls MOVE. Arrows say where, numbers say when.';
+ const w=!S.plan.length||slideIn()>2?'':slideIn()>1?' The walls slide in 2 turns.':' Walls with arrows slide after this turn, unless something\u2019s in the way!';return(n>0?`${n} ${n>1?'turns':'turn'} till the door opens.`:'The door\u2019s OPEN! Leg it! First king there escapes.')+(w||(n>0?' Keep off the claw mark, the beast\u2019s going there next!':' You can\u2019t go in if an enemy is aiming at it.'))}
 function mazeTap(q){if(S.md!=='maze')return false;if(q===S.beast)say('The beast','Nobody can take it. It steps onto the claw mark next, and eats whoever is there. '+'It is after the '+sidesName(S.hunt)+' right now.');else if(S.walls.includes(q))say('Junk wall','Nobody can go through it, but knights can jump over. '+(S.plan.some(p=>p[0]===q)?`This one slides the way its arrow points in ${slideIn()} ${slideIn()>1?'turns':'turn'}.`:'Walls slide every four turns, and this one is staying put for now.'));else if(exits(S).includes(q))say('The way out',doorOpen(S)?'Only a king can use it. Get yours here to win.':'Locked for now. Only a king can use it.');else return false;snd('tap');return true}
 async function sneeze(o,q){const n=near(q);if(calm.matches){hit('sneeze')||snd('bump');return}await tween(520,t=>{o.inn.rotation.x=-.45*t;o.inn.scale.set(1+.12*t,1+.16*t,1+.12*t)});pow('ACHOO!',o.g.position);hit('sneeze')||snd('scare');shake=.12;for(const k of n)burst(at(k).setY(.1),[0x8dff5a,0xc9ff9a],3,.9,2,1);puffs(o.g.position,8,2.6);await tween(120,t=>{o.inn.rotation.x=-.45+1.05*t;o.inn.scale.set(1.12-.12*t,1.16-.16*t,1.12-.12*t)},'in');await tween(320,t=>o.inn.rotation.x=.6*(1-t))}
 const HOW={quit:v=>sidesName(1-v.win)+' gave up.',mate:v=>`${foe&&!v.win?WORLDS[W].names[1].k:'The '+WORLDS[W].names[1-v.win].k.toLowerCase()} is trapped.`,escape:v=>(foe&&v.win?WORLDS[W].names[1].k:'The '+WORLDS[W].names[v.win].k.toLowerCase())+' got out of the maze.',pit:v=>S.md==='maze'?`The ${WORLDS[W].names[1-v.win].k.toLowerCase()} had nowhere to hide from the beast.`:S.md==='spikes'?`The ${WORLDS[W].names[1-v.win].k.toLowerCase()} had nowhere to stand but the spikes.`:`The ${WORLDS[W].names[1-v.win].k.toLowerCase()} ran out of floor.`,vip:()=>'The marked piece has been found and flattened.',cleared:()=>'The whole mob is gone.',cornered:v=>sidesName(1-v.win)+' had no way to move.',crown:()=>'A pawn made it to the far side.',held:()=>'The king survived all three turns.',empty:v=>sidesName(v.win)+' got rid of everybody.',stuckwin:v=>sidesName(v.win)+' can\u2019t move, which wins it today.',
@@ -1253,7 +1253,7 @@ async function commit(m){if(G.les)return lesMove(m);if(peek)setPeek(false);const
 
 /* ---------- Starting, saving, turning the board ---------- */
 const bigOf=g=>!!sizes(g.md||'').includes(1)&&(g.md==='normal'&&!g.small||!!g.big);
-function start(g,s){if(g.mode!=='net')hangUp();peek=false;clearTimeout(peekT);G={...g};closeStage();if(G.foe==='hens')loadHens();recruit(G.foe,G.w,G.army);if(G.md==='mate3'&&G.n===undefined)G.n=Math.random()*MATES.length|0;S=s||G.cs&&caseState(G.cs)||G.les&&lesState(G.les)||without(dealt(G.daily,()=>fresh(G.w,G.md,G.n,bigOf(G),G.mode==='home'&&!G.setup?2:canMix(G.md||'')&&G.mix?1:0)),G.gone);if(G.thin&&!s)S.b=S.b.map((p,q)=>p&&'pk'.includes(p.t)&&!G.thin.includes(q)?p:null);resize(S);setup(G.w);seatCrowd();if(foe==='hens')loadHens();if(!S.mem)S=remember(S);hist=[];seenL=[...(G.seen||[])];news='';sel=-1;opts=[];mLastSq=[];lastPlay=null;replaying=false;over=blocking=false;cursor=-1;curM.visible=false;cs.x=cs.z=cs.k=cs.t=0;camRun++;uvRun++;uv.k=1;uv.x=uv.z=0;$('wide').hidden=true;if(!s)Promise.resolve().then(()=>{if(S&&!S.ply)lineUp()});setView(solo()?G.side:G.mode==='pass'&&(set.spin||secret())?S.turn:0);sync();$('where').textContent=G.cs?CASES[G.cs-1].t:G.les?LES[G.les-1].t:G.daily?dailyOf(G.daily).n:G.story?LV().t:S.md?gameName(G).split(': ').pop().replace(/^./,c=>c.toUpperCase()):WORLDS[W].tab;$('where').hidden=false;fit();next()}
+function start(g,s){if(g.mode!=='net')hangUp();peek=false;clearTimeout(peekT);G={...g};closeStage();if(G.foe==='hens')loadHens();recruit(G.foe,G.w,G.army);if(G.md==='mate3'&&G.n===undefined)G.n=Math.random()*MATES.length|0;S=s||G.cs&&caseState(G.cs)||G.les&&lesState(G.les)||without(dealt(G.daily,()=>fresh(G.w,G.md,G.n,bigOf(G),G.mode==='home'&&!G.setup?2:canMix(G.md||'')&&G.mix?1:0)),G.gone);if(G.thin&&!s)S.b=S.b.map((p,q)=>p&&'pk'.includes(p.t)&&!G.thin.includes(q)?p:null);resize(S);setup(G.w);seatCrowd();if(foe==='hens')loadHens();if(!S.mem)S=remember(S);hist=[];seenL=[...(G.seen||[])];news='';sel=-1;opts=[];mLastSq=[];lastPlay=null;replaying=false;over=blocking=false;cursor=-1;curM.visible=false;cs.x=cs.z=cs.k=cs.t=0;camRun++;uvRun++;uv.k=1;uv.x=uv.z=0;$('wide').hidden=true;if(!s)Promise.resolve().then(()=>{if(S&&!S.ply)lineUp()});setView(solo()?G.side:G.mode==='pass'&&(set.spin||secret())?S.turn:0);sync();$('where').textContent=G.cs?CASES[G.cs-1].t:G.les?LES[G.les-1].t:G.daily?dailyOf(G.daily).n:G.story?LV().t:S.md?gameName(G).split(': ').pop().replace(/^./,c=>c.toUpperCase()):WORLDS[W].tab;$('where').hidden=false;drawAsk();fit();next()}
 /* ---------- How strong the computer plays ----------
    set.skill is how well this player plays, 1 to 10. It starts from what they say and moves a little after each game, never during one. */
 const STEPS=['Sleepy hen','Garden gnome','Sunday driver','Tea break champion','Bus driver','Allotment king','Shed genius','Chess club captain','Retired spy','Somebody\u2019s gran'],SAID=[1,3,6];
@@ -1275,7 +1275,7 @@ function drawIdea(){$('ideab').hidden=!IDEAS.to;$('ideacopy').hidden=true}
 $('ideab').onclick=()=>{audio();$('ideasay').textContent='';drawIdea();show('idea')};$('ideaback').onclick=()=>{$('ideat').blur();show('set')};$('ideat').oninput=()=>{$('ideasay').textContent='';drawIdea()};
 $('ideago').onclick=()=>{if(!$('ideat').value.trim()){$('ideasay').textContent='Write your idea in the box first.';$('ideat').focus();return}audio();const a=document.createElement('a');a.href=`mailto:${IDEAS.to}?subject=${encodeURIComponent('Quirky Chess: I have an idea')}&body=${encodeURIComponent($('ideat').value.trim())}`;a.click();$('ideasay').textContent=`Your email should open with the idea in it. If it doesn\u2019t, copy the idea and send it to ${IDEAS.to}`;$('ideacopy').textContent='Copy my idea';$('ideacopy').hidden=false};
 $('ideacopy').onclick=async()=>{try{await navigator.clipboard.writeText($('ideat').value.trim())}catch(e){$('ideat').focus();$('ideat').select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok){$('ideasay').textContent='Your idea is selected. Press and hold it to copy.';return}}$('ideacopy').textContent='\u2713 Copied'};
-function play1(g,s){turnabout++;audio();show('');if(!s)g=pitch(g);start(g,s);cv.focus({preventScroll:true})}
+function play1(g,s){const how=s?'':slideId(g);if(how&&how!=='normal'&&SLIDES[how]&&!(set.how=set.how||{})[how]&&g.mode!=='net'){set.how[how]=1;store.put();return openSlides(how,()=>play1(g,s),'Let\u2019s play!','Skip')}turnabout++;audio();show('');if(!s)g=pitch(g);start(g,s);cv.focus({preventScroll:true})}
 /* A move is saved the moment it starts, so leaving or reloading while it is still being acted out cannot undo it */
 let pend=null;function keep(after){pend=after||null;if(G.mode==='ai'||G.mode==='pass'){saved=over?null:{g:G,s:pend||S};store.put()}window.claude?.hot?.snapshot?.(()=>stage?{v:screen,n:lvl}:over||!real()?{v:G.story?'map':'home'}:{w:W,s:pend||S,g:G})}
 const setView=v=>{view=v;va=v?Math.PI:0};
@@ -1284,7 +1284,7 @@ async function handover(){const n=sidesName(S.turn);$('handh').textContent=news?
 
 /* ---------- Menus ---------- */
 const DOCKED=['home','ask','setup','friend','pal','code','move','over','look','match','done','army','daily'];let lookBack='setup';let back='home',pickG={mode:'ai',w:3,side:0,level:2,fog:false,md:'normal',big:false,mix:false};const classic=g=>g.md==='normal'&&!g.fog,gameName=g=>g.md==='normal'&&g.fog?'Fog chess':modeOf(g.md).n;
-function show(id){screen=id;if((id==='over'||id==='done')&&cs.k)push({x:0,z:0},0,500);if(id)$('wide').hidden=true;$('radio').hidden=true;$('radiob').setAttribute('aria-expanded',false);$('radiob').hidden=!!id&&id!=='hand'&&id!=='pause'&&id!=='set'&&id!=='how';music();for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!=='s-'+id;document.body.dataset.screen=id;tabs();if(id==='set'){drawSkill();drawIdea()}for(const e of[cv,document.querySelector('header'),document.querySelector('footer')])e.inert=!!id;if(id){const h=document.querySelector(`#s-${id} [tabindex="-1"]`);h&&h.focus({preventScroll:true});$('s-'+id).scrollTop=0}if(!id||DOCKED.includes(id))fit()}
+function show(id){screen=id;if((id==='over'||id==='done')&&cs.k)push({x:0,z:0},0,500);if(id)$('wide').hidden=true;$('radio').hidden=true;$('radiob').setAttribute('aria-expanded',false);$('radiob').hidden=!!id&&id!=='hand'&&id!=='pause'&&id!=='set'&&id!=='how'&&id!=='slides';music();if(SL&&id!=='slides'){SL.stop?.();SL=null}drawAsk();for(const p of document.querySelectorAll('.panel'))p.hidden=p.id!=='s-'+id;document.body.dataset.screen=id;tabs();if(id==='set'){drawSkill();drawIdea()}for(const e of[cv,document.querySelector('header'),document.querySelector('footer')])e.inert=!!id;if(id){const h=document.querySelector(`#s-${id} [tabindex="-1"]`);h&&h.focus({preventScroll:true});$('s-'+id).scrollTop=0}if(!id||DOCKED.includes(id))fit()}
 const dailies=()=>Object.keys(book().won).length;const newbie=()=>!saved&&!set.played&&!wonIn()&&!dailies()&&!Object.keys(set.ach).length&&!Object.keys(set.story.tries).length&&!lesDone();
 const gameLine=g=>g.daily?`Today’s challenge: ${dailyOf(g.daily).n}`:g.story?`Level ${g.story}: ${LEVELS[g.story-1].t}`:`${g.md?gameName(g):WORLDS[g.w].tab}, ${g.mode==='pass'?'with a friend':'against the computer'}`;
 function drawHome(){const w=wonIn(),all=w>=LEVELS.length,first=newbie(),day=book().won[today()],n=run(),L=LEVELS[w],put=(b,a,c)=>{b.innerHTML='<b></b><span></span>';b.firstChild.textContent=a;b.lastChild.textContent=c};
@@ -1329,7 +1329,7 @@ $('sndtest').onclick=async()=>{const say=t=>$('sndsay').textContent=t;say('Playi
  [523,659,784].forEach((f,i)=>{const o=AC.createOscillator(),n=AC.createGain(),t=AC.currentTime+i*.3;o.type='triangle';o.frequency.value=f;n.gain.setValueAtTime(.7,t);n.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(n).connect(AC.destination);o.start(t);o.stop(t+.3)});
  const f=await fetch(TUNES.menu).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(d=>new Promise((y,n)=>AC.decodeAudioData(d,y,n))).then(()=>'').catch(e=>String(e&&e.name||e||'unknown'));
  say(f?'The notes played, but the music file would not load. (Code: '+f+')':'The game is playing sound. If you heard nothing, turn the volume up with the side buttons and check for Bluetooth headphones or speakers.')}catch(e){say('Sound could not start. (Code: '+(e&&e.name||'unknown')+')')}loudspeaker()};
-function apply1(){sound=set.sound;symbols=set.symbols;$('snd').setAttribute('aria-checked',set.sound);$('mus').setAttribute('aria-checked',set.music);music();drawRadio();$('sym').setAttribute('aria-checked',set.symbols);$('spin').setAttribute('aria-checked',set.spin);$('edge').setAttribute('aria-checked',set.edge);$('voi').setAttribute('aria-checked',set.voice);press($('anims'),2-set.anim);drawSkill()}
+function apply1(){document.body.classList.toggle('moving',!!set.anim);sound=set.sound;symbols=set.symbols;$('snd').setAttribute('aria-checked',set.sound);$('mus').setAttribute('aria-checked',set.music);music();drawRadio();$('sym').setAttribute('aria-checked',set.symbols);$('spin').setAttribute('aria-checked',set.spin);$('edge').setAttribute('aria-checked',set.edge);$('voi').setAttribute('aria-checked',set.voice);press($('anims'),2-set.anim);drawSkill()}
 
 /* ---------- Close-ups: the odd zoomed-in battle, and tea after a draw ---------- */
 let cine=null,rush=false,since=0,dockT=0,dockB=0;const hold=ms=>new Promise(r=>setTimeout(r,ms)),cineM=new T.Matrix4,cineQ=new T.Quaternion,cineP=new T.Vector3;
@@ -1763,7 +1763,157 @@ function heard(n,m){
 function showNet(m){const n=net;if(!n)return;const saw=chums.get().saw[n.id]||[0,0],fresh1=m.last&&m.last.side!==m.side&&(saw[0]!==m.game||saw[1]<m.ply);
  n.inbox=fresh1?[{...m.last,game:m.game,ply:m.ply-1,S:m.S,over:m.over}]:[];show('');
  const g={mode:'net',pal:n.id,game:m.game,side:m.side,...m.setup,seen:fresh1?m.seen.slice(0,-1):m.seen,quit:!fresh1&&m.over&&m.over.how==='quit'?m.over:undefined};start(g,fresh1?m.P:m.S);cv.focus({preventScroll:true})}
-const PAUSED=['pause','set','how','look','idea'];
+/* ---------- How it works: a few moving slides for every kind of game ----------
+   SLIDES.id = [{t:'One short line.', w:5, h:3, on:{A:[type,side,x,y]}, sq:{'2,1':'crack2'}, go:[step, step]}]
+   x runs left to right, y top to bottom, side 0 is you. type is a chess letter, 'z' for a zombie (['z',side,x,y,was,wasSide]), 'wall', 'beast' or 'eyes'.
+   Steps: ['to',name,x,y] ['gone',name] ['add',name,[type,side,x,y]] ['sq','x,y',kind or ''] ['pow',text,x,y] ['num',name,text] ['wait']; several at once = an array of them.
+   SLIDES.id.more = the small print for the help pages. The id is the mode's id; worm, block and fog are the worlds' own twists. */
+const SLIDESQ={
+ worm:'<circle cx="50" cy="50" r="41" fill="#170826" stroke="#4dffa0" stroke-width="9"/><path d="M50 50c0-14 22-14 22 4s-34 24-42 2 18-40 40-32" fill="none" stroke="#4dffa0" stroke-width="5" stroke-linecap="round"/>',
+ block:'<rect x="8" y="34" width="84" height="32" rx="5" fill="#ffe03a" stroke="#170826" stroke-width="5"/><path d="M20 36l16 28M42 36l16 28M64 36l16 28" stroke="#170826" stroke-width="9"/><path d="M20 66v22M80 66v22" stroke="#170826" stroke-width="8"/>',
+ crack2:'<rect width="100" height="100" fill="#ffb02e"/><path d="M50 50L30 22 34 4M50 50l30-12 16 2M50 50l8 24-10 22M50 50L22 62 6 84M34 30l-22 6M60 72l24 12" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M50 50L30 22 34 4M50 50l30-12 16 2M50 50l8 24-10 22M50 50L22 62 6 84M34 30l-22 6M60 72l24 12" fill="none" stroke="#170826" stroke-width="5" stroke-linejoin="round"/>',
+ crack1:'<rect width="100" height="100" fill="#ff5a2a"/><path d="M50 50L30 22 34 2M50 50l30-12 18 2M50 50l8 24-10 24M50 50L22 62 4 86M34 30L6 38M60 72l30 16M50 50l10-30 14-18M50 50L8 54M50 50l42 16M28 60l6 36" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><path d="M50 50L30 22 34 2M50 50l30-12 18 2M50 50l8 24-10 24M50 50L22 62 4 86M34 30L6 38M60 72l30 16M50 50l10-30 14-18M50 50L8 54M50 50l42 16M28 60l6 36" fill="none" stroke="#170826" stroke-width="7" stroke-linejoin="round"/>',
+ hole:'<rect width="100" height="100" fill="#0d0418"/>',
+ spike0:'<circle cx="50" cy="50" r="40" fill="#170826" stroke="#8a8194" stroke-width="7"/>',
+ spike1:'<circle cx="50" cy="50" r="40" fill="#170826" stroke="#ff2d1e" stroke-width="9"/><path d="M28 62l6-16 6 16zM44 54l6-16 6 16zM60 62l6-16 6 16z" fill="#e3e6ee"/>',
+ spike2:'<circle cx="50" cy="50" r="40" fill="#170826" stroke="#ff2d1e" stroke-width="9"/><path d="M16 74l13-62 13 62zM37 86l13-76 13 76zM58 74l13-62 13 62z" fill="#e3e6ee" stroke="#170826" stroke-width="4" stroke-linejoin="round"/>',
+ med:'<circle cx="50" cy="50" r="42" fill="#fff" stroke="#170826" stroke-width="4"/><path d="M40 20h20v20h20v20H60v20H40V60H20V40h20z" fill="#e8352e"/>',
+ claw:'<circle cx="50" cy="50" r="40" fill="none" stroke="#ff2d1e" stroke-width="7"/><path d="M30 26l9 48 5-46zM47 22l6 56 7-56zM66 28l-3 46 11-44z" fill="#ff2d1e"/>',
+ shut:'<rect width="100" height="100" fill="#8e1f3c"/><path d="M0 50h100M50 0v100" stroke="#5c1027" stroke-width="5"/><rect x="6" y="32" width="88" height="36" rx="5" fill="#d3202c" stroke="#170826" stroke-width="5"/><text x="50" y="60" font-size="27" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">SHUT</text>',
+ exit:'<rect width="100" height="100" fill="#59ff9a"/><rect x="6" y="32" width="88" height="36" rx="5" fill="#fff" stroke="#170826" stroke-width="5"/><text x="50" y="60" font-size="29" font-weight="700" text-anchor="middle" fill="#0c2a18" font-family="system-ui,sans-serif">EXIT</text>',
+ dark:'<rect width="100" height="100" fill="#120624" opacity=".86"/>',
+ go:'<circle cx="50" cy="50" r="20" fill="#3dff7c" stroke="#170826" stroke-width="5"/>',
+ mark:'<circle cx="50" cy="50" r="42" fill="none" stroke="#e8352e" stroke-width="10"/><circle cx="50" cy="50" r="24" fill="none" stroke="#e8352e" stroke-width="9"/>',
+ hit:'<rect x="4" y="4" width="92" height="92" fill="none" stroke="#ff2d1e" stroke-width="9"/>'};
+const dk=(...a)=>Object.fromEntries(a.map(k=>[k,'dark']));
+const SLIDES={
+ normal:[
+  {t:'Trap the other king and you win. That\u2019s the whole job!',w:5,h:4,on:{K:['k',1,2,0],R:['r',0,0,1],Q:['q',0,4,3]},go:[['to','Q',4,0],[['sq','2,0','hit'],['pow','CHECKMATE!',2,0]],['wait']]},
+  {t:'Land on an enemy to bash it off the board. Lovely.',w:5,h:4,on:{N:['n',0,1,3],P:['p',1,2,1]},go:[[['gone','P'],['to','N',2,1],['pow','WALLOP!',2,1]],['wait']]},
+  {t:'King in trouble? Drop everything and save him!',w:5,h:4,on:{K:['k',0,2,3],R:['r',1,0,0]},go:[[['to','R',2,0],['sq','2,3','hit'],['pow','CHECK!',2,3]],['wait'],[['to','K',3,3],['sq','2,3','']],['wait']]}],
+ worm:[
+  {t:'See those swirly holes? They\u2019re joined up!',w:5,h:4,sq:{'1,1':'worm','3,2':'worm'},on:{R:['r',0,1,3]},go:[['to','R',1,1],[['gone','R'],['pow','SLURP!',1,1]],[['add','R',['r',0,3,2]],['pow','POP!',3,2]],['wait']]},
+  {t:'Stop on one and out you pop from the other. Ta-da!',w:5,h:4,sq:{'0,0':'worm','4,3':'worm'},on:{B:['b',0,2,2]},go:[['to','B',0,0],['gone','B'],[['add','B',['b',0,4,3]],['pow','TA-DA!',4,3]],['wait']]},
+  {t:'Enemy parked on the other end? You land right on its head!',w:5,h:4,sq:{'1,2':'worm','3,1':'worm'},on:{R:['r',0,1,3],P:['n',1,3,1]},go:[['to','R',1,2],['gone','R'],[['gone','P'],['add','R',['r',0,3,1]],['pow','SPLAT!',3,1]],['wait']]}],
+ block:[
+  {t:'Fed up with someone charging at you? Shut the road!',w:5,h:4,on:{R:['r',1,2,0],K:['k',0,2,3]},go:[[['sq','2,2','block'],['pow','ROAD CLOSED!',2,2]],['wait']]},
+  {t:'Nobody gets through. Not even you, so think on.',w:5,h:4,sq:{'2,2':'block'},on:{R:['r',1,2,0],K:['k',0,2,3]},go:[['to','R',2,1],[['pow','BONK!',2,1]],['to','R',2,0],['wait']]},
+  {t:'It lasts one turn and you only get two. Don\u2019t waste them!',w:5,h:4,sq:{'2,2':'block'},on:{R:['r',1,2,0],K:['k',0,1,3]},go:[['wait'],[['sq','2,2',''],['pow','POOF!',2,2]],['to','R',2,3],['wait']]}],
+ fog:[
+  {t:'Who turned the lights out?! You only see right next to you.',w:5,h:4,sq:dk('0,0','1,0','2,0','3,0','4,0','0,1','4,1','0,2','4,2','0,3','4,3'),on:{N:['n',0,2,2],E:['eyes',1,0,0],F:['eyes',1,4,1]},go:[['wait'],['to','E',1,0],['wait']]},
+  {t:'Eyes in the dark? That\u2019s an enemy. Could be anyone...',w:5,h:4,sq:dk('0,0','1,0','2,0','3,0','4,0','0,1','1,1','2,1','3,1','4,1','0,2','4,2','0,3','4,3'),on:{P:['p',0,2,3],E:['eyes',1,2,0]},go:[['to','E',2,1],['pow','GULP!',2,1],['wait']]},
+  {t:'Creep closer and you\u2019ll see who it is. Uh-oh.',w:5,h:4,sq:dk('0,0','1,0','2,0','3,0','4,0','0,1','1,1','2,1','3,1','4,1','0,2','4,2','0,3','4,3'),on:{P:['p',0,2,3],E:['eyes',1,1,1]},go:[[['to','P',2,2],['sq','1,1',''],['sq','2,1',''],['sq','3,1',''],['gone','E'],['add','Q',['q',1,1,1]],['pow','UH-OH!',1,1]],['wait']]}],
+ mate3:[
+  {t:'Three turns. That\u2019s all you get. Tick tock!',w:5,h:4,on:{K:['k',1,3,0],R:['r',0,0,3],Q:['q',0,1,2]},go:[[['to','R',0,1],['pow','ONE!',0,1]],['to','K',2,0],[['to','Q',1,1],['pow','TWO!',1,1]],['to','K',3,0],['wait']]},
+  {t:'Keep shouting CHECK so the king has to keep running!',w:5,h:4,on:{K:['k',1,2,0],R:['r',0,0,3],Q:['q',0,4,2]},go:[[['to','R',0,0],['sq','2,0','hit'],['pow','CHECK!',2,0]],[['to','K',2,1],['sq','2,0','']],['wait']]},
+  {t:'Trap him by turn three or he gets away laughing.',w:5,h:4,on:{K:['k',1,2,0],R:['r',0,0,1],Q:['q',0,4,3]},go:[[['to','Q',4,0],['sq','2,0','hit'],['pow','THREE! GOT HIM!',2,0]],['wait']]}],
+ pawn:[
+  {t:'The little ones are the heroes today. Only a pawn can win it!',w:5,h:4,on:{P:['p',0,1,2],P2:['p',0,2,2],P3:['p',0,3,2],Q:['q',0,2,3]},go:[['pow','HOORAY!',2,2],['wait']]},
+  {t:'Get one to the far side and you\u2019ve won. Run, little one!',w:5,h:4,on:{P:['p',0,1,3],R:['r',1,4,1]},go:[['to','P',1,2],['to','P',1,1],[['to','P',1,0],['pow','MADE IT!',1,0]],['wait']]},
+  {t:'Or trap the king with a pawn. Nobody else is allowed to!',w:5,h:4,on:{K:['k',1,0,0],R:['r',0,1,3],P:['p',0,1,2],N:['n',0,2,2]},go:[[['to','P',1,1],['sq','0,0','hit'],['pow','BY A PAWN!',1,1]],['wait']]}],
+ assassin:[
+  {t:'Psst. One of yours is secretly marked. Don\u2019t let on!',w:5,h:4,sq:{'1,3':'mark'},on:{N:['n',0,1,3],R:['r',0,0,3],B:['b',0,3,3]},go:[['pow','SHHH!',1,3],[['sq','1,3','']],['wait']]},
+  {t:'Lose that one and it\u2019s all over. Look after it!',w:5,h:4,sq:{'1,3':'mark'},on:{N:['n',0,1,3],R:['r',1,1,0]},go:[[['to','R',1,3],['gone','N'],['pow','NOOO!',1,3]],['wait']]},
+  {t:'They\u2019ve got one as well. Work out who it is and bash it!',w:5,h:4,on:{B:['b',1,3,0],R2:['r',1,4,0],N2:['n',1,1,0],Q:['q',0,0,3]},go:[[['to','Q',3,0],['gone','B'],['sq','3,0','mark'],['pow','GOT YOU!',3,0]],['wait']]}],
+ mob:[
+  {t:'One king against a whole mob. That\u2019s hardly fair!',w:5,h:4,on:{K:['k',0,2,3],Q:['q',0,1,3],A:['p',1,0,0],B:['p',1,1,0],C:['n',1,2,0],D:['p',1,3,0],E:['r',1,4,0]},go:[[['to','A',0,1],['pow','CHARGE!',2,0]],['wait']]},
+  {t:'The mob has to trap the king. They don\u2019t even have one!',w:5,h:4,on:{K:['k',0,2,3],A:['r',1,0,0],B:['r',1,4,1],C:['p',1,2,0]},go:[['to','B',4,2],[['to','A',0,3],['sq','2,3','hit'],['pow','TRAPPED!',2,3]],['wait']]},
+  {t:'The king\u2019s side has to flatten every last one of them.',w:5,h:4,on:{Q:['q',0,0,3],K:['k',0,2,3],A:['p',1,0,1],B:['p',1,2,1]},go:[[['to','Q',0,1],['gone','A'],['pow','ONE!',0,1]],[['to','Q',2,1],['gone','B'],['pow','ALL GONE!',2,1]],['wait']]}],
+ spikes:[
+  {t:'Nice quiet holes in the floor. What could go wrong?',w:5,h:4,sq:{'1,1':'spike0','3,2':'spike0'},on:{N:['n',0,2,3]},go:[['to','N',1,1],['wait']]},
+  {t:'When they rumble, GET OFF! You\u2019ve got one turn.',w:5,h:4,sq:{'1,1':'spike1','3,2':'spike1'},on:{N:['n',0,1,1]},go:[['pow','RUMBLE!',3,2],['to','N',2,3],[['sq','1,1','spike2'],['sq','3,2','spike2'],['pow','PHEW!',2,3]],['wait']]},
+  {t:'Too slow? OUCH! And nobody can cross while they\u2019re up.',w:5,h:4,sq:{'1,1':'spike1','3,2':'spike1'},on:{P:['p',1,3,2],R:['r',0,1,3]},go:[[['sq','1,1','spike2'],['sq','3,2','spike2'],['gone','P'],['pow','OUCH!',3,2]],['to','R',1,2],['wait'],[['sq','1,1','spike0'],['sq','3,2','spike0']]]}],
+ crumble:[
+  {t:'Uh-oh. Whose idea was it to play up here?',w:5,h:4,on:{N:['n',0,2,2],P:['p',1,4,1]},go:[[['sq','0,0','crack2'],['sq','4,1','crack2'],['num','P','2'],['pow','CRACK!',4,1]],['wait']]},
+  {t:'Cracked squares count down. Two... one...',w:5,h:4,sq:{'0,0':'crack2','4,1':'crack2'},on:{N:['n',0,2,2],P:['p',1,4,1]},go:[['num','P','2'],['wait'],[['sq','0,0','crack1'],['sq','4,1','crack1'],['num','P','1']],['wait']]},
+  {t:'Then WHOOPS, down they go! So don\u2019t be standing there.',w:5,h:4,sq:{'0,0':'crack1','4,1':'crack1'},on:{N:['n',0,2,2],P:['p',1,4,1]},go:[['num','P','1'],[['sq','0,0','hole'],['sq','4,1','hole'],['gone','P'],['pow','WHOOPS!',4,1]],['wait']]}],
+ plague:[
+  {t:'Achoo! Someone\u2019s poorly. Stop next to them and you catch it!',w:5,h:4,on:{P:['p',1,1,1],N:['n',0,4,2]},go:[['num','P','5'],['to','N',2,1],[['num','N','4'],['pow','ATISHOO!',2,1]],['wait']]},
+  {t:'The green number is how many turns they\u2019ve got left. Yikes.',w:5,h:4,on:{P:['p',1,2,1]},go:[['num','P','3'],['num','P','2'],['num','P','1'],[['gone','P'],['pow','BLEUGH!',2,1]],['wait']]},
+  {t:'Quick, get to the medicine square. All better!',w:5,h:4,sq:{'3,1':'med'},on:{R:['r',0,3,3]},go:[['num','R','2'],[['to','R',3,1],['num','R','']],['pow','ALL BETTER!',3,1],['wait']]},
+  {t:'Feeling mean? Tap your sick one twice and sneeze on everybody!',w:5,h:4,on:{P:['p',0,2,2],A:['n',1,1,1],B:['r',1,3,1]},go:[['num','P','3'],[['pow','ACHOO!',2,2],['num','A','4'],['num','B','4']],['wait']]}],
+ zombie:[
+  {t:'Bash an enemy piece... and it\u2019s not over!',w:5,h:4,on:{N:['n',0,1,3],P:['p',1,2,1]},go:[[['gone','P'],['to','N',2,1],['pow','WALLOP!',2,1]],['wait']]},
+  {t:'Up it gets! Only now it\u2019s YOUR zombie.',w:5,h:4,on:{N:['n',0,2,1]},go:[[['add','Z',['z',0,1,3,'p',1]],['pow','BRAAAINS!',1,3]],['wait']]},
+  {t:'It\u2019s slow, mind. One square at a time. Braaains...',w:5,h:4,on:{Z:['z',0,0,3,'p',1],K:['k',1,4,0]},go:[['to','Z',1,2],['to','Z',2,2],['to','Z',3,1],['wait']]},
+  {t:'Bash it again and it stays down. Probably.',w:5,h:4,on:{Z:['z',0,2,2,'p',1],R:['r',1,2,0]},go:[[['gone','Z'],['to','R',2,2],['pow','STAY DOWN!',2,2]],['wait']]}],
+ maze:[
+  {t:'Get your king to the EXIT and leg it! First one out wins.',w:5,h:4,sq:{'0,1':'exit'},on:{K:['k',0,2,2],W:['wall',0,2,1],W2:['wall',0,3,2]},go:[['to','K',1,2],[['to','K',0,1],['pow','FREEDOM!',0,1]],['wait']]},
+  {t:'The door\u2019s shut for eight turns though. Typical.',w:5,h:4,sq:{'0,1':'shut'},on:{K:['k',0,1,2],W:['wall',0,2,1],W2:['wall',0,3,2]},go:[['wait'],[['sq','0,1','exit'],['pow','DOOR\u2019S OPEN!',0,1]],['wait']]},
+  {t:'And the walls MOVE! Arrows say where, numbers say when.',w:5,h:4,on:{K:['k',0,1,3],W:['wall',0,1,1,1],W2:['wall',0,3,1,-1]},go:[[['num','W','2'],['num','W2','2']],[['num','W','1'],['num','W2','1']],[['to','W',2,1],['to','W2',3,2],['num','W',''],['num','W2',''],['pow','RUMBLE!',2,1]],['wait']]},
+  {t:'Oh, and there\u2019s a beast. It eats whoever\u2019s on its claw mark!',w:5,h:4,sq:{'3,2':'claw'},on:{B:['beast',1,3,1],P:['p',1,3,2],K:['k',0,1,3]},go:[['wait'],[['to','B',3,2],['gone','P'],['sq','3,2',''],['pow','CHOMP!',3,2]],['wait']]}],
+ lose:[
+  {t:'Everything\u2019s backwards! Lose ALL your pieces to win.',w:5,h:4,on:{R:['r',0,1,3],P:['n',1,0,0]},go:[['to','R',1,2],[['gone','R'],['to','P',1,2],['pow','YES! I LOST!',1,2]],['wait']]},
+  {t:'If you can take something, you have to. Sorry!',w:5,h:4,on:{B:['b',0,0,3],P:['p',1,2,1]},go:[['sq','2,1','hit'],[['gone','P'],['to','B',2,1],['sq','2,1',''],['pow','OH NO!',2,1]],['wait']]},
+  {t:'So leave your bits lying about and make THEM grab it.',w:5,h:4,on:{Q:['q',0,2,3],P:['p',1,1,1]},go:[['to','Q',2,2],[['gone','Q'],['to','P',2,2],['pow','TEE HEE!',2,2]],['wait']]}],
+ swap:[
+  {t:'Everyone\u2019s forgotten how they move. What a muddle!',w:5,h:4,on:{R:['r',0,1,3],B:['b',0,3,3]},go:[['pow','ERM...',1,3],['pow','WHO AM I?',3,3],['wait']]},
+  {t:'Rooks go slanty. Bishops go straight. Obviously.',w:5,h:4,on:{R:['r',0,0,3],B:['b',0,4,3]},go:[['to','R',2,1],['to','B',4,0],['wait']]},
+  {t:'Queens hop like knights, and knights zoom about like queens!',w:5,h:4,on:{Q:['q',0,1,3],N:['n',0,4,3]},go:[[['to','Q',2,1],['pow','BOING!',2,1]],[['to','N',4,0],['pow','WHEEE!',4,0]],['to','N',0,0],['wait']]},
+  {t:'Lost? The badge shows how each one moves today.',w:5,h:4,on:{R:['r',0,1,2],Q:['q',0,3,2]},go:[['wait'],['wait']]}]};
+/* The small print, for the help pages */
+Object.entries({normal:'If a king can\u2019t move but nobody\u2019s attacking him, it\u2019s a draw and everyone has tea. Pawns can go two squares on their first go, and one that reaches the far side turns into a queen. The king can also hide behind a rook: move him two squares towards it, as long as neither has moved yet.',
+ worm:'You have to stop on the wormhole. Just whizzing over the top does nothing. If one of your own pieces is sitting on the other end, you stay where you are.',
+ block:'Tap Block, then an empty square. Putting up a roadblock doesn\u2019t use up your go. It comes down when your next turn starts.',
+ fog:'The computer can\u2019t see in the dark either, so no cheating. Your king still shouts if he\u2019s in check.',
+ mate3:'The king\u2019s side wins if he\u2019s still standing after your third turn. Always on the small board.',
+ pawn:'Your other pieces can help, they just can\u2019t finish it. If all the pawns get bashed, it\u2019s a draw.',
+ assassin:'It\u2019s always a knight, bishop or rook. Forgotten which? There\u2019s a button for that. Trapping the king still wins too.',
+ mob:'If the mob can\u2019t move, the king\u2019s side wins. If the king can\u2019t move at all, the mob wins.',
+ spikes:'Round and round it goes: one turn asleep, one turn rumbling, one turn up. Kings have to get off before the spikes come up.',
+ crumble:'The first cracks show up after four turns, and then squares drop every two turns. Nobody can stand on a hole or slide across one.',
+ plague:'A freshly sneezed-on piece has four turns left. A poorly king won\u2019t die, but he can\u2019t bash anyone until he\u2019s better. Two sick pieces start the game, one each.',
+ zombie:'Your zombie gets up on the square your piece came from, and can go any way it likes. Trap the king to win, as usual. Zombies that get bashed really do stay down.',
+ maze:'Only kings fit through the door, and not if an enemy is aiming at it. Walls slide every four turns unless something\u2019s in the way. Nobody can bash the beast. You can still win by trapping the king.',
+ lose:'Kings are nothing special today, so nobody shouts check. If you can\u2019t move at all, you win!',
+ swap:'Kings and pawns still remember what they\u2019re doing. Trap the king to win, as usual.'}).forEach(([k,v])=>SLIDES[k].more=v);
+/* Which slides belong to a game, if any */
+const slideId=g=>!g||['home','lesson','case','watch'].includes(g.mode)?'':g.md&&g.md!=='normal'?SLIDES[g.md]?g.md:'':g.fog?'fog':g.md==='normal'?'':['worm','block','fog','worm'][g.w]||'';
+const TWIST={worm:['Wormholes','In on one side, out on the other'],block:['Roadblocks','Shut a square for a turn'],fog:['Fog of war','Who turned the lights out?']};
+const slideName=id=>TWIST[id]?.[0]||modeOf(id)?.n||id;
+/* Little pictures of the real figures, seen from the playing camera. Made when first needed, then kept */
+const minis={};function mini(t,s,lt,ls){const key=[t,s,lt||'',ls??'',W,foe||''].join();if(minis[key])return minis[key];
+ if(t==='eyes')return minis[key]='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 162"><g fill="#ffe23a"><ellipse cx="47" cy="92" rx="15" ry="11"/><ellipse cx="83" cy="92" rx="15" ry="11"/></g><g fill="#120c05"><circle cx="49" cy="93" r="6"/><circle cx="81" cy="93" r="6"/></g></svg>');
+ const sc=new T.Scene,l=new T.DirectionalLight(0xffffff,.85),g=new T.Group,w=260,h=324;l.position.set(-3,6,6);sc.add(new T.HemisphereLight(0xffffff,0x9a7ad0,.75),l);
+ if(t==='wall')g.add(junkWall(lt===undefined?0:1));else if(t==='beast')g.add(beastFigure());
+ else{const was=view;const o=miniPiece({t,s,lt,ls});view=0;g.add(o);g.rotation.y=rest(s);view=was}
+ sc.add(g);const c=new T.OrthographicCamera(-.65,.65,.81,-.81,.1,40);c.position.set(0,6,6.4);c.lookAt(0,.36,0);
+ const rt=new T.WebGLRenderTarget(w*2,h*2);rt.texture.encoding=T.sRGBEncoding;const col=R.getClearColor(new T.Color),al=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(sc,c);const px=new Uint8Array(w*h*16);R.readRenderTargetPixels(rt,0,0,w*2,h*2,px);R.setRenderTarget(null);R.setClearColor(col,al);rt.dispose();
+ const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=w*2;a.height=h*2;b.width=w;b.height=h;const x=a.getContext('2d'),I=x.createImageData(w*2,h*2);for(let y=0;y<h*2;y++)I.data.set(px.subarray((h*2-1-y)*w*8,(h*2-y)*w*8),y*w*8);x.putImageData(I,0,0);b.getContext('2d').drawImage(a,0,0,w,h);return minis[key]=b.toDataURL('image/png')}
+function miniPiece(p){const keep=new Map(objs),o=makePiece({...p,id:'mini'},0),g=new T.Group;dyn.remove(o.g,o.bd);objs.clear();keep.forEach((v,k)=>objs.set(k,v));o.inn.position.set(0,0,0);o.g.position.set(0,0,0);o.g.rotation.set(0,0,0);g.add(o.g);return g}
+const tags={};const miniBadge=(t,s)=>{const k=t+s+W+(foe||'');if(tags[k])return tags[k];const b=badge(t,s,s?'#ff3fb0':'#2aa8ff'),u=b.material.map.image.toDataURL();b.material.map.dispose();b.material.dispose();return tags[k]=u};
+/* One slide, looping on a little board. Returns a way to stop it */
+function playSlide(box,S1,id){let dead=false,timers=[];const w=S1.w||5,h=S1.h||4,P={},Q={},still=calm.matches||!set.anim;box.innerHTML='';const up=.42;box.style.aspectRatio=`${w}/${h+up}`;box.classList.toggle('still',still);
+ const pct=(v,n)=>(v/n*100)+'%',Y=y=>pct(y+up,h+up),cell=(x,y,c)=>{const e=document.createElement('i');e.className=c;e.style.cssText=`left:${pct(x,w)};top:${Y(y)};width:${pct(1,w)};height:${pct(1,h+up)}`;return e};
+ const D=LOOKS[lookId(W)]||LOOKS.scrap,hex=n=>'#'+n.toString(16).padStart(6,'0');for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=cell(x,y,'t');e.style.background=hex(D.tiles[(x+y)%2]);box.append(e)}
+ const sq=(k,v)=>{Q[k]?.remove();delete Q[k];if(v){const[x,y]=k.split(',').map(Number),e=cell(x,y,'s');e.innerHTML=`<svg viewBox="0 0 100 100">${SLIDESQ[v]||''}</svg>`;box.append(e);Q[k]=e}};
+ const put=(e,x,y)=>{e.style.left=pct(x,w);e.style.top=Y(y);e.style.zIndex=10+y},add=(n,[t,s,x,y,a,b])=>{P[n]?.remove();const e=cell(x,y,'p'),m=new Image;m.alt='';m.src=mini(t,s,a,b);if(t==='z')m.style.filter='brightness(1.7) saturate(1.3)';e.append(m);put(e,x,y);
+  if(t==='wall'&&a){const r=document.createElement('u');r.textContent=a>0?'\u279c':'\u2b07';e.append(r)}else if('pnbrqkz'.includes(t)){const g=new Image;g.className='b';g.alt='';g.src=miniBadge(id==='swap'?SWAP[t]:t,s);e.append(g)}box.append(e);P[n]=e};
+ const act=a=>{const[k,n,x,y]=a;if(k==='to')P[n]&&put(P[n],x,y);else if(k==='gone'){const e=P[n];if(e){delete P[n];e.classList.add('gone');timers.push(setTimeout(()=>e.remove(),still?0:420))}}else if(k==='add')add(n,x),P[n].classList.add('new');else if(k==='sq')sq(n,x);
+  else if(k==='num'){const e=P[n];if(!e)return;e.querySelector('em')?.remove();if(x){const m=document.createElement('em');m.textContent=x;if(x==='1')m.className='last';e.append(m)}}
+  else if(k==='pow'){box.querySelector('b')?.remove();const b=document.createElement('b');b.textContent=n;b.style.cssText=`left:${Math.max(24,Math.min(76,(x+.5)/w*100))}%;top:${Math.max(9,(y+up-.05)/(h+up)*100)}%;font-size:${n.length>11?22:28}px`;box.append(b);timers.push(setTimeout(()=>b.remove(),1500))}};
+ const reset=()=>{for(const n in P)P[n].remove(),delete P[n];for(const k in Q)sq(k,'');box.querySelectorAll('.p,b').forEach(e=>e.remove());for(const k in S1.sq||{})sq(k,S1.sq[k]);for(const n in S1.on||{})add(n,S1.on[n])};
+ const later=(f,ms)=>timers.push(setTimeout(()=>!dead&&f(),ms));
+ const run=()=>{timers=[];reset();let i=0;const step=()=>{const s=S1.go?.[i++];if(!s)return later(run,700);(Array.isArray(s[0])?s:[s]).forEach(act);later(step,950)};later(step,850)};run();
+ return()=>{dead=true;timers.forEach(clearTimeout)}}
+/* The panel: shown before the first game of a kind, from the ? button, and from the help pages */
+let SL=null;
+function openSlides(id,end,word='Got it!',skip=''){SL={id,n:0,end,word,stop:null,foe,w:W};if(!objs.size||!SLIDES[id])return end();$('slh').textContent=slideName(id);$('slx').textContent=skip||'Close';const m=$('slm');m.textContent=SLIDES[id].more||'';m.hidden=!!skip;show('slides');drawSlide()}
+function drawSlide(){const A=SLIDES[SL.id],s=A[SL.n],last=SL.n===A.length-1;SL.stop?.();SL.stop=playSlide($('slb'),s,SL.id);$('slt').textContent=s.t;$('sln').innerHTML=A.map((_,i)=>`<i${i===SL.n?' class="on"':''}></i>`).join('');$('sln').setAttribute('aria-label',`Slide ${SL.n+1} of ${A.length}`);$('slp').disabled=!SL.n;$('slg').textContent=last?SL.word:'Next'}
+function endSlides(){const s=SL;if(!s)return;SL=null;s.stop?.();$('slb').innerHTML='';s.end()}
+const turnSlide=d=>{if(!SL)return;const n=SL.n+d;if(n<0)return;if(n>=SLIDES[SL.id].length)return endSlides();SL.n=n;snd('tap');drawSlide()};
+$('slg').onclick=()=>{audio();turnSlide(1)};$('slp').onclick=()=>{audio();turnSlide(-1)};$('slx').onclick=()=>{audio();endSlides()};
+{let x0=null;const b=$('slb');b.addEventListener('pointerdown',e=>x0=e.clientX);b.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){if(d>0||SL.n<SLIDES[SL.id].length-1)turnSlide(d<0?1:-1)}})}
+addEventListener('keydown',e=>{if(screen!=='slides')return;if(e.key==='Escape')endSlides();else if(e.key==='ArrowRight'&&SL.n<SLIDES[SL.id].length-1)turnSlide(1);else if(e.key==='ArrowLeft')turnSlide(-1)});
+/* The ? beside the message, for a reminder in the middle of a game */
+const drawAsk=()=>{$('askb').hidden=!slideId(G)||G.mode==='home'};
+$('askb').onclick=()=>{audio();openSlides(slideId(G),()=>{show('');cv.focus({preventScroll:true})},'Back to the game')};
+/* Help for everything, under Learn. A new mode with SLIDES turns up here by itself */
+function openModes(){audio();const ids=['normal','worm','block','fog',...MODES.map(m=>m.id).filter(i=>i&&i!=='normal'&&SLIDES[i])];$('modl').innerHTML=ids.map(i=>`<button data-i="${i}"><b>${slideName(i)}</b><span>${TWIST[i]?.[1]||modeOf(i).d}</span></button>`).join('');show('modes')}
+$('gomodes').onclick=openModes;$('modback').onclick=()=>{audio();openLessons()};$('modl').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();openSlides(b.dataset.i,()=>{const t=b.dataset.i;openModes();$('modl').querySelector(`[data-i="${t}"]`)?.focus()},'Got it!')};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&screen==='modes')$('modback').click()});
+
+const PAUSED=['pause','set','how','look','idea','slides'];
 /* Their turn: act out what has come in, or wait */
 async function netNext(){const n=net;if(!n||G.mode!=='net'||busy||over||S.turn===G.side)return;n.inbox=n.inbox.filter(m=>m.game===G.game&&m.ply>=S.ply);const m=n.inbox.find(m=>m.ply===S.ply);if(!m)return netSay();const E=epoch;busy=true;buttons();
  while(PAUSED.includes(screen)){await hold(200);if(E!==epoch)return}
@@ -2122,12 +2272,39 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
  spin.forEach(m=>{if(!still)m.rotation.z=clock*2.4});if(!still)U.tm.value=Math.floor(clock*7)%50*.37;
  shake*=.88;placeCam(rnd(-shake,shake),rnd(-shake,shake));if(scen)scen.rotation.y=va;sun.position.set(-5,9,4).applyAxisAngle(UP,va);if(cine)cineCam();cam.updateProjectionMatrix();if(!document.body.classList.contains('titled')||warmN++<4)spot?spotFrame(dt):R.render(scene,cam)}let warmN=0; // nothing behind the title picture needs drawing once warmed up
 /* Title screen: one button the size of the screen, because phones only allow sound after a real button press */
-const titleOn=()=>{document.body.classList.add('titled');$('title').hidden=false;$('title').focus({preventScroll:true})};
+const titleOn=()=>{document.body.classList.add('titled');drawNews();$('title').hidden=false;$('title').focus({preventScroll:true})};
 const brandNew=()=>!set.asked&&!saved&&!wonIn()&&!lesDone()&&!dailies()&&!Object.keys(set.ach||{}).length&&!Object.keys(set.story.seen).length&&G.mode==='home'&&screen==='home';
 let askNew=false,after=null;const askFirst=(f,isNew)=>{askNew=!!isNew;after=f;$('asknew').textContent=isNew||!lesDone()?'Trevor will teach you, one idea at a time':'The computer will go easy on you';show('ask')};
 const said=i=>()=>{audio();const n=askNew||!i&&!lesDone();saySkill(i);n?i?openLevel(1):openLesson(1):after()};$('askno').onclick=said(0);$('askyes').onclick=said(1);$('asklot').onclick=said(2);$('askskip').onclick=()=>{audio();set.asked=1;set.skill=2.5;store.put();(askNew?home:after)()};
 /* anyone who came in through a half-finished game is asked when they next start one */
 for(const id of['goai','gostory']){const f=$(id).onclick;$(id).onclick=()=>set.skill===undefined?(audio(),askFirst(f)):f()}
+/* ---------- News on the title screen: our own things only, never anyone else's ----------
+   One notice at a time. To add one, add a line; it ships with the update, so no server is needed.
+   id:  never reuse or change it: it is how the phone remembers the notice was opened
+   mon: shown once this month of the year of modes is out (same number as in MODES). Left out, it shows from the start
+   days: only between these dates each year, ['12-01','12-31'], for seasonal specials
+   t:   what it says, about 55 characters at most
+   go:  where a tap leads: {md:'tick'} sets up that mode. Or 'daily', 'cases', 'lessons', 'story', 'army' */
+const NEWS=[
+ {id:'giant',mon:12,t:'A giant! Massive. Half asleep. Mind your pieces!',go:{md:'giant'}},
+ {id:'turn',mon:10,t:'One of their lot secretly works for you. Sneaky!',go:{md:'turn'}},
+ {id:'park',mon:8,t:'No Parking! Sit still too long and you get towed.',go:{md:'park'}},
+ {id:'lose',mon:7,t:'Opposite Day! Lose the lot and you win.',go:{md:'lose'}},
+ {id:'shelf',mon:6,t:'The floor slides about now. Hold on to your king!',go:{md:'shelf'}},
+ {id:'maze',mon:5,t:'Your king is lost in a maze. With a beast. Oops!',go:{md:'maze'}},
+ {id:'plague',mon:3,t:'Somebody sneezed. Now everyone\u2019s gone green!',go:{md:'plague'}},
+ {id:'tick',mon:2,t:'Your pawn has a bomb on its head. Run!',go:{md:'tick'}},
+ {id:'zombie',mon:1,t:'Take a piece and it gets back up. Zombies!',go:{md:'zombie'}},
+ {id:'cases',t:'Who took the queen? Trevor needs a detective.',go:'cases'}];
+const newsGo={daily:()=>openDaily(),cases:()=>{caseHome=true;openCases()},lessons:()=>openLessons(),story:()=>$('gostory').onclick(),army:()=>openArmy()};
+const newsNow=()=>{const d=new Date,t=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),out=typeof MONTHS==='undefined'?0:MONTHS,seen=set.news||{};
+ const L=NEWS.filter(n=>(n.mon||0)<=out&&(n.go.md?MODES.some(m=>m.id===n.go.md):newsGo[n.go])&&(!n.days||(n.days[0]<=n.days[1]?t>=n.days[0]&&t<=n.days[1]:t>=n.days[0]||t<=n.days[1])));
+ L.sort((a,b)=>!!b.days-!!a.days||(b.mon||0)-(a.mon||0));return L.find(n=>!seen[n.id])||L[Math.floor(d/864e5)%L.length]};
+let newsOn=null;
+/* not for brand new players, a half-finished game or someone arriving by an invite: they have somewhere to be */
+function drawNews(){newsOn=screen==='home'&&G.mode==='home'&&!invited&&!brandNew()&&newsNow()||null;$('news').hidden=!newsOn;document.body.classList.toggle('hasnews',!!newsOn);if(!newsOn)return;const b=document.createElement('b'),i=document.createElement('i');b.textContent=(set.news||{})[newsOn.id]?'':'NEW!';i.textContent=newsOn.t;$('news').replaceChildren(b,i)}
+$('news').onclick=()=>{const n=newsOn;if(!n)return;$('title').hidden=true;document.body.classList.remove('titled');fit();wakeSound();set.news={...set.news,[n.id]:1};store.put();
+ const f=()=>{audio();n.go.md?setupFor('ai',{md:n.go.md,fog:false,opt:false}):newsGo[n.go]()};set.skill===undefined?askFirst(f):f()};
 $('title').onclick=()=>{$('title').hidden=true;document.body.classList.remove('titled');fit();wakeSound();if(invited&&screen==='home')return takeInvite();if(set.skill===undefined&&screen==='home'&&G.mode==='home')return askFirst(home,brandNew());$('s-home').querySelector('button:not([hidden])')?.focus({preventScroll:true})};
 const go=async d=>{const d0=store.get();if(d0){Object.assign(set,d0.set);set.story={won:{},sec:{},tries:{},seen:{},den:{},scrap:0,...set.story};saved=d0.saved}const mid=d&&d.v&&d.v!=='home'||d&&d.s&&(!d.g||d.g.mode==='ai'||d.g.mode==='pass');document.body.dataset.w=3;if(!mid){document.body.dataset.screen='home';titleOn()}wakeSound(); // plays at once where the browser allows it; phones wait for the first tap
  await Promise.all([loadArt(),loadPeople()]);$('load').remove();requestAnimationFrame(frame);apply1();if(d&&d.v&&d.v!=='home'){d.v==='level'||d.v==='scene'&&!set.story.won[5]?openLevel(d.n):d.v==='den'?openDen():openMap()}else if(d&&d.s&&(!d.g||d.g.mode==='ai'||d.g.mode==='pass')){show('');start(d.g||{mode:'ai',w:d.w,side:0,level:2,fog:!!d.fog},d.s)}else{home();if(!$('title').hidden)titleOn()}};window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data);
