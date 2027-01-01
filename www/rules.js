@@ -37,7 +37,7 @@ const PULL=[0,120,70,42,24,12,4],pull=(s,q)=>(PULL[wayOut(s)[q]]||0)*(s.ply>=DOO
 const shuffle=a=>{for(let i=a.length;i--;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const sizes=md=>md==='mate3'?[0]:[0,1]; // which boards a mode can be played on: small, full
 /* Back rows. Proper: the usual order (the small board has room for one knight and one bishop). Shuffled: mixed up, the same for both sides */
-const PROPER=['rnbqkr','rnbqkbnr'],canMix=md=>md!=='mate3'&&md!=='mob';
+const PROPER=['rnbqkr','rnbqkbnr'],canMix=md=>md!=='mate3'&&md!=='mob'&&md!=='swap';
 const rowsOf=r=>{const X=r.length,e='.'.repeat(X);return[r,'p'.repeat(X),...Array(X===8?4:3).fill(e),'P'.repeat(X),r.toUpperCase()]};
 function mixed(big){const base=PROPER[big?1:0];for(;;){const r=shuffle([...base]).join('');if(r!==base&&(!big||(r.indexOf('b')+r.lastIndexOf('b'))%2))return r}} // bishops stay on opposite colours
 /* mix: 0 proper places, 1 shuffled, 2 the part-played board behind the title */
