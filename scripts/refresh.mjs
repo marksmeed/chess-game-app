@@ -35,6 +35,14 @@ await cp(join(mod, 'three/build/three.min.js'), join(www, 'lib/three.min.js'));
 await cp(join(root, 'scripts/app.css'), join(www, 'lib/app.css'));
 for (const f of ['title.css', 'title.webp']) await cp(join(src, f), join(www, f)); // the first screen
 await cp(join(src, 'challenges.json'), join(www, 'challenges.json')); // without it the Puzzles page hides itself
+// Other languages, one file each. The list of them is inside index.html, so a file that is missing here would be a choice that does nothing.
+const langs = Object.keys(JSON.parse(html.match(/\bconst ALL=(\{[^}]*\})/)?.[1] || '{}'));
+for (const l of langs) await cp(join(src, 'lang', l + '.js'), join(www, 'lang', l + '.js'));
+// An iPhone only tells the game its language if the app says it has that language.
+const plist = join(root, 'ios/App/App/Info.plist'), info = await readFile(plist, 'utf8'), listed = /(<key>CFBundleLocalizations<\/key>\s*<array>)[^]*?(\n\t<\/array>)/;
+if (!listed.test(info)) throw new Error('Info.plist has lost its CFBundleLocalizations list');
+await writeFile(plist, info.replace(listed, (_, a, z) => a + ['en', ...langs].map(l => `\n\t\t<string>${l}</string>`).join('') + z));
+console.log(langs.length ? `Languages besides English: ${langs.join(', ')}` : 'English only');
 await cp(join(root, 'scripts/app.js'), join(www, 'lib/app.js'));
 let css = '';
 for (const [family, pkg] of [['Patrick Hand', 'patrick-hand'], ['Permanent Marker', 'permanent-marker']]) {
@@ -42,7 +50,7 @@ for (const [family, pkg] of [['Patrick Hand', 'patrick-hand'], ['Permanent Marke
     const f = `${pkg}-${set}-400-normal.woff2`;
     if (!(await readdir(join(mod, '@fontsource', pkg, 'files'))).includes(f)) continue;
     await cp(join(mod, '@fontsource', pkg, 'files', f), join(www, 'lib', f));
-    css += `@font-face{font-family:"${family}";font-weight:400;font-display:block;src:url(${f}) format("woff2")${set === 'latin-ext' ? ';unicode-range:U+0100-02BA,U+1E00-1E9F' : ';unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122'}}\n`;
+    css += `@font-face{font-family:"${family}";font-weight:400;font-display:block;src:url(${f}) format("woff2")${set === 'latin-ext' ? ';unicode-range:U+0100-0151,U+0154-02BA,U+1E00-1E9F' : ';unicode-range:U+0000-00FF,U+0152-0153,U+2000-206F,U+20AC,U+2122'}}\n`;
   }
 }
 await writeFile(join(www, 'lib/fonts.css'), css);
