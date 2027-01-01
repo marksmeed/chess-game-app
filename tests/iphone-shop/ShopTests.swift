@@ -1,0 +1,68 @@
+import XCTest
+import StoreKit
+import StoreKitTest
+import Capacitor
+
+/// Runs the real ShopPlugin.swift against Apple's practice store, which needs no account and takes no money.
+final class ShopTests: XCTestCase {
+    var store: SKTestSession!
+    let shop = ShopPlugin()
+    let ids = ["full_game", "army_road_gang", "army_scrap_orcs", "army_knights", "army_ghosts", "army_pumpkins"]
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        store = try SKTestSession(configurationFileNamed: "Shop")
+        store.resetToDefaultState()
+        store.disableDialogs = true
+        store.clearTransactions()
+    }
+    override func tearDown() { store?.clearTransactions() }
+
+    func ask(_ run: (CAPPluginCall) -> Void, _ options: [String: Any]) async throws -> [String: Any] {
+        let done = expectation(description: "the shop answers")
+        var answer: [String: Any] = [:]
+        run(CAPPluginCall(callbackId: "t", methodName: "t", options: options, success: { r, _ in answer = r?.data ?? [:]; done.fulfill() }, error: { e in XCTFail(e?.message ?? "refused"); done.fulfill() }))
+        await fulfillment(of: [done], timeout: 40)
+        return answer
+    }
+    func load() async throws -> [String: Any] { try await ask({ shop.load($0) }, ["ids": ids]) }
+    func owned() async throws -> [String] { try await load()["owned"] as? [String] ?? ["no answer"] }
+    /// Apple's list can lag a moment behind a change
+    func wait(for want: [String]) async throws {
+        for _ in 0..<20 { if try await owned() == want { return }; try await Task.sleep(nanoseconds: 500_000_000) }
+        let got = try await owned(); XCTAssertEqual(got, want)
+    }
+
+    func testPrices() async throws {
+        let r = try await load(), list = r["products"] as? [[String: Any]] ?? []
+        print("SHOP prices", list)
+        XCTAssertEqual(list.count, 6)
+        XCTAssertEqual(list.first { $0["id"] as? String == "full_game" }?["price"] as? String, "£2.50")
+        XCTAssertEqual(r["owned"] as? [String], [])
+    }
+    func testBuy() async throws {
+        let r = try await ask({ shop.buy($0) }, ["id": "full_game"])
+        XCTAssertEqual(r["result"] as? String, "bought")
+        XCTAssertEqual(r["owned"] as? [String], ["full_game"])
+    }
+    func testUnknownThing() async throws {
+        let r = try await ask({ shop.buy($0) }, ["id": "nothing"])
+        XCTAssertEqual(r["result"] as? String, "failed")
+    }
+    func testBoughtElsewhereThenRefunded() async throws {
+        let t = try await store.buyProduct(identifier: "army_ghosts", options: [])
+        try await wait(for: ["army_ghosts"])
+        try store.refundTransaction(identifier: numericCast(t.id))
+        try await wait(for: [])
+    }
+    func testAskAGrownUp() async throws {
+        store.askToBuyEnabled = true
+        let r = try await ask({ shop.buy($0) }, ["id": "full_game"])
+        XCTAssertEqual(r["result"] as? String, "pending")
+        XCTAssertEqual(r["waiting"] as? [String], ["full_game"])
+        XCTAssertEqual(r["owned"] as? [String], [])
+        let t = try XCTUnwrap(store.allTransactions().first)
+        try store.approveAskToBuyTransaction(identifier: numericCast(t.identifier))
+        try await wait(for: ["full_game"])
+    }
+}
