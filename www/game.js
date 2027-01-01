@@ -1705,8 +1705,8 @@ async function tea(){const E=epoch,ks=[0,1].map(s=>objs.get(S.b.find(p=>p&&p.t==
    Change the free game here and nowhere else. Names for free: 'classic', 'fog', 'worm' (wormholes), 'block' (roadblocks), or any id in MODES.
    The locks only work when the app supplies window.quirkyStore, so the browser game and the testers' copy stay open. */
 const PLAN={free:['classic','fog','zombie'],levels:20,cases:1,week:7};
-const STORE=window.quirkyStore||null,FULL='all',DAY=864e5;
-const full=()=>!STORE||STORE.owned.includes(FULL);
+const STORE=window.quirkyStore||null,WHOLE='all',DAY=864e5;
+const full=()=>!STORE||STORE.owned.includes(WHOLE);
 const keyOf=g=>{const md=g.md||'';return md==='normal'?g.fog?'fog':'classic':md||['worm','block','fog','worm'][g.w]};
 /* A mode that came out after this phone first opened the game is free for a week from the day it was first seen */
 const weekLeft=k=>{const a=(set.met||{})[k],d=Date.now()-a;return a&&a-set.first>DAY&&d>=0&&d<PLAN.week*DAY?Math.ceil(PLAN.week-d/DAY):0};
@@ -1719,14 +1719,14 @@ function fixBuys(g){if(!STORE||!buyable(g)||g.mode==='watch'&&g.shop)return g;
  if(!full()){delete g.shape;g.ex={}}return g}
 const whatIs=g=>g.story?'That part of the story':g.cs?'That case':({worm:'Wormholes',block:'Roadblocks'})[keyOf(g)]||gameName(g);
 function toShop(why,from=''){shopBack=from;drawShop(why);show('shop')}
-const priceOf=id=>STORE?STORE.prices[id]||'':id===FULL?'\u00a32.50':'\u00a31';
-function drawLocks(){if(!STORE)return;const ok=modeOpen(pickG),w=!full()&&weekLeft(keyOf(pickG)),p=priceOf(FULL),n=$('freeweek');
+const priceOf=id=>STORE?STORE.prices[id]||'':id===WHOLE?'\u00a32.50':'\u00a31';
+function drawLocks(){if(!STORE)return;const ok=modeOpen(pickG),w=!full()&&weekLeft(keyOf(pickG)),p=priceOf(WHOLE),n=$('freeweek');
  if(!ok)$('begin').textContent='Get the full game'+(p?', '+p:'');
  n.hidden=ok&&!w;n.textContent=ok?w?`Yours to try, free! ${w===1?'Last day':w+' days left'}.`:'':'This one\u2019s in the full game.';
  $('shapen').textContent=full()?$('shapen').textContent:'In the full game';if(!full())$('exn').textContent='In the full game'}
 if(STORE)STORE.watch(()=>{if(!S)return;if(screen==='shop')drawShop($('shopnote').textContent);else if(screen==='setup')drawSetup();else if(screen==='modes')drawModes();else if(screen==='army')drawArmy()});
 let buying='';
-const SAID_BUY={bought:id=>id===FULL?'It\u2019s all yours! Every game, unlocked. Go and break something.':SHOP.find(a=>a.id===id).n+' are yours! Any board, any game you\u2019ve got.',
+const SAID_BUY={bought:id=>id===WHOLE?'It\u2019s all yours! Every game, unlocked. Go and break something.':SHOP.find(a=>a.id===id).n+' are yours! Any board, any game you\u2019ve got.',
  pending:()=>'Nearly! It\u2019s waiting for the payment to go through. It\u2019ll unlock by itself.',cancelled:()=>'No problem. Nothing was bought.',
  failed:()=>'That didn\u2019t work, and nothing was unlocked. Are you online? Have another go in a bit.'};
 async function buyIt(id){if(buying)return;buying=id;drawShop('');let r='failed';try{r=await STORE.buy(id)}catch(e){}buying='';
@@ -1734,8 +1734,8 @@ async function buyIt(id){if(buying)return;buying=id;drawShop('');let r='failed';
 async function getBack(){if(buying)return;buying='-';drawShop('Having a rummage...');let ok=false;try{ok=await STORE.restore()}catch(e){}buying='';const n=STORE.owned.length;
  drawShop(!ok?'Can\u2019t reach the shop. Are you online? Have another go in a bit.':n?'Found it! Everything you\u2019ve bought is back.':'Nothing found. Are you signed in with the account that bought it?');if(screen==='shop')$('shopnote').focus({preventScroll:true})}
 /* One button or tick for the full game or an army */
-function buyBit(id,cls){const n=id===FULL?'the full game':SHOP.find(a=>a.id===id).n,p=priceOf(id);
- if(owns(id))return id===FULL?'<p class="own">\u2713 Yours</p>':`<button data-play="${id}" class="main">Play as ${n}</button>`;
+function buyBit(id,cls){const n=id===WHOLE?'the full game':SHOP.find(a=>a.id===id).n,p=priceOf(id);
+ if(owns(id))return id===WHOLE?'<p class="own">\u2713 Yours</p>':`<button data-play="${id}" class="main">Play as ${n}</button>`;
  if(STORE.waiting.includes(id))return'<p class="own">On its way</p>';
  return`<button data-buy="${id}" class="${cls}" ${p&&!buying?'':'disabled'} aria-label="Buy ${n}${p?' for '+p:''}">${buying===id?'...':p||'Shut'}</button>`}
 
