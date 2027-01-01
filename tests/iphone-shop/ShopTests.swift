@@ -2,11 +2,9 @@ import XCTest
 import StoreKit
 import StoreKitTest
 import Capacitor
-import UIKit
 
 /// Runs the real ShopPlugin.swift against Apple's practice store, which needs no account and takes no money.
 final class ShopTests: XCTestCase {
-    static var warm = false
     var store: SKTestSession!
     let shop = ShopPlugin()
     let ids = ["full_game", "army_road_gang", "army_scrap_orcs", "army_knights", "army_ghosts", "army_pumpkins"]
@@ -20,18 +18,7 @@ final class ShopTests: XCTestCase {
         // A simulated iPhone that has only just started answers its first question very slowly
         let began = Date()
         _ = try await Product.products(for: ids)
-        // Apple shows its buying sheet over the app, so the app has to be on the screen first
-        for _ in 0..<60 { if await MainActor.run(body: { UIApplication.shared.applicationState == .active }) { break }; try await Task.sleep(nanoseconds: 500_000_000) }
-        print("SHOP app state", await MainActor.run { UIApplication.shared.applicationState.rawValue })
-        if !Self.warm {
-            // The very first purchase on a simulated iPhone that has just started can get no answer. Later ones answer at once.
-            Self.warm = true
-            let first = expectation(description: "first purchase"), from = Date()
-            Task { _ = try? await Product.products(for: ["army_knights"]).first?.purchase(); print("SHOP first purchase answered after", Date().timeIntervalSince(from)); first.fulfill() }
-            let r = await XCTWaiter().fulfillment(of: [first], timeout: 60)
-            print("SHOP first purchase", r == .completed ? "answered" : "got no answer in a minute")
-            store.clearTransactions()
-        }
+        try await wait(for: []) // the last test's purchases take a moment to go
         print("SHOP ready after", Date().timeIntervalSince(began))
     }
     override func tearDown() { store?.clearTransactions() }
@@ -55,6 +42,14 @@ final class ShopTests: XCTestCase {
     func show(_ what: String) async {
         print("SHOP", what, "states", store.allTransactions().map { $0.state.rawValue })
         for await e in Transaction.currentEntitlements { if case .verified(let t) = e { print("SHOP", what, "owned", String(decoding: t.jsonRepresentation, as: UTF8.self)) } }
+    }
+
+    /// Run on its own first: on a simulated iPhone that has just started, purchases get no answer until the app is opened a second time.
+    func testAWarmUp() async throws {
+        let first = expectation(description: "first purchase")
+        Task { _ = try? await Product.products(for: ["army_knights"]).first?.purchase(); first.fulfill() }
+        let r = await XCTWaiter().fulfillment(of: [first], timeout: 45)
+        print("SHOP first purchase", r == .completed ? "answered" : "got no answer")
     }
 
     func testPrices() async throws {

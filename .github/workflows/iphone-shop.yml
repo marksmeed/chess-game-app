@@ -26,8 +26,10 @@ jobs:
           for n in 0 1; do
             UDID=$(xcrun simctl list devices available -j | jq -r "[.devices | to_entries[] | select(.key | contains(\"iOS\")) | .value[] | select(.name | startswith(\"iPhone\"))][$n].udid")
             xcrun simctl list devices | grep "$UDID" || true
+            perl -e 'alarm 540; exec @ARGV' xcodebuild test-without-building -project ShopTest.xcodeproj -scheme Host -derivedDataPath /tmp/dd -destination "id=$UDID" -only-testing:ShopTests/ShopTests/testAWarmUp -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 > /tmp/warm.log 2>&1 || true
+            grep -E "SHOP|Test Case" /tmp/warm.log || { echo "Simulated iPhone $n never started"; xcrun simctl shutdown all || true; continue; }
             code=0
-            perl -e 'alarm 660; exec @ARGV' xcodebuild test-without-building -project ShopTest.xcodeproj -scheme Host -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 > /tmp/test.log 2>&1 || code=$?
+            perl -e 'alarm 420; exec @ARGV' xcodebuild test-without-building -project ShopTest.xcodeproj -scheme Host -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 > /tmp/test.log 2>&1 || code=$?
             grep -E "error:|Test Case|SHOP|TEST |XCTAssert|failed" /tmp/test.log | cut -c1-1500 || true
             if grep -q "Test Case.*started" /tmp/test.log; then exit $code; fi
             echo "Simulated iPhone $n never started"; xcrun simctl shutdown all || true
