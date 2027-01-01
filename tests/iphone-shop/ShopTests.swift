@@ -25,7 +25,7 @@ final class ShopTests: XCTestCase {
         await fulfillment(of: [done], timeout: 40)
         return answer
     }
-    func load() async throws -> [String: Any] { try await ask({ shop.load($0) }, ["ids": ids]) }
+    func load() async throws -> [String: Any] { try await ask({ self.shop.load($0) }, ["ids": ids]) }
     func owned() async throws -> [String] { try await load()["owned"] as? [String] ?? ["no answer"] }
     /// Apple's list can lag a moment behind a change
     func wait(for want: [String]) async throws {
@@ -41,12 +41,12 @@ final class ShopTests: XCTestCase {
         XCTAssertEqual(r["owned"] as? [String], [])
     }
     func testBuy() async throws {
-        let r = try await ask({ shop.buy($0) }, ["id": "full_game"])
+        let r = try await ask({ self.shop.buy($0) }, ["id": "full_game"])
         XCTAssertEqual(r["result"] as? String, "bought")
         XCTAssertEqual(r["owned"] as? [String], ["full_game"])
     }
     func testUnknownThing() async throws {
-        let r = try await ask({ shop.buy($0) }, ["id": "nothing"])
+        let r = try await ask({ self.shop.buy($0) }, ["id": "nothing"])
         XCTAssertEqual(r["result"] as? String, "failed")
     }
     func testBoughtElsewhereThenRefunded() async throws {
@@ -57,7 +57,7 @@ final class ShopTests: XCTestCase {
     }
     func testAskAGrownUp() async throws {
         store.askToBuyEnabled = true
-        let r = try await ask({ shop.buy($0) }, ["id": "full_game"])
+        let r = try await ask({ self.shop.buy($0) }, ["id": "full_game"])
         XCTAssertEqual(r["result"] as? String, "pending")
         XCTAssertEqual(r["waiting"] as? [String], ["full_game"])
         XCTAssertEqual(r["owned"] as? [String], [])
