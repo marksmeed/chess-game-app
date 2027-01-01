@@ -44,7 +44,7 @@ function mixed(big){const base=PROPER[big?1:0];for(;;){const r=shuffle([...base]
 /* ---------- A year of modes: Tick Tock, Cops and Robbers, Shifty Floor, No Parking, Turncoat and The Giant ----------
    A move with sp is something other than walking: arm (light a bomb), loot (pick who starts with it), pass and fake (hand it on, or pretend to), turn (call in your spy), poke (the giant).
    f is the piece it belongs to and t the square to tap. s.won = side + 1, or 3 for a draw, is set when a mode ends the game itself; s.how says why. */
-const YEAR=['tick','cops','shelf','park','turn','giant'];
+const YEAR=['tick','cops','shelf','park','turn','giant','hurry'];
 const racing=s=>s.md==='maze'&&!!s.opt; // Escape the maze, Runner version: run[x] is the id of side x's runner
 const lostKings=s=>s.md==='lose'||s.md==='cops'||racing(s); // kings are nobody special
 const turnOf=(s,side)=>s.turn===side?s.ply:s.ply+1; // when this side next moves

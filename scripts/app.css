@@ -11,3 +11,6 @@ footer{padding-bottom:calc(12px + var(--sb))}
 html:not(.testapp) #goshop{display:none!important}
 /* The button that stays at the foot of a long sheet: hide the list that would otherwise show in the gap below it */
 :is(#begin,#s-army .main,#s-shape .main,#s-extras .main,#s-bag .main){box-shadow:0 5px 0 #170826,0 calc(26px + var(--sb)) 0 8px var(--card)}
+/* The privacy policy, folded away at the foot of Settings */
+#privacy summary{min-height:48px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+#privacy p{margin:0 0 10px;-webkit-user-select:text;user-select:text}

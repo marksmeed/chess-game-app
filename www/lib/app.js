@@ -25,3 +25,17 @@
     else if (screen !== 'hand') dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); // while passing the phone, Back must not reveal the board
   });
 })();
+// Google Play and Apple want the privacy policy inside the app too. Keep it in step with the public page linked from the stores.
+(() => {
+  const done = document.querySelector('#s-set .main');
+  if (!done) return;
+  const d = document.createElement('details');
+  d.id = 'privacy';
+  d.innerHTML = `<summary>Privacy policy</summary>
+<p>Quirky Chess is made by Collie &amp; Hen. It does not collect, share or sell any personal information, from adults or children.</p>
+<p>Your settings, unfinished match, story progress and achievements are saved on this device. The game does not send them to us. If you have turned on your phone’s own backup, they may be included in it.</p>
+<p>If you choose to share a result, the game makes a picture or message and hands it to the app you pick. It goes nowhere unless you send it.</p>
+<p>There are no accounts, adverts, chat, analytics or tracking. The game does not ask for your name, contacts, location, camera or microphone.</p>
+<p>To delete what it has saved, uninstall the game. Questions? Use the contact details on the game’s store page.</p>`;
+  done.before(d);
+})();

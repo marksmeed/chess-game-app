@@ -52,6 +52,7 @@ try {
   ok('sound effects loaded', [...served].filter(x => x.startsWith('/sfx/')).length > 10, [...served].filter(x => x.startsWith('/sfx/')).length + ' files');
   await pg.evaluate(() => { document.getElementById('goai').click(); document.getElementById('armyb').click(); }); await pg.waitForTimeout(800); await pg.screenshot({ path: join(shots, '3b-armies.png') }); ok('the armies menu opens and has its own-mix button', await pg.evaluate(() => document.body.dataset.screen === 'match' && !!document.getElementById('mixown').offsetParent)); await pg.evaluate(() => document.getElementById('mixown').click()); await pg.waitForTimeout(1500);
   ok('every army can be picked, as the shop is hidden', await pg.evaluate(() => document.querySelectorAll('[data-army]').length >= 10 && !document.querySelector('[data-army].shut')));
+  ok('the privacy policy is in Settings', await pg.evaluate(() => { const d = document.querySelector('#s-set #privacy'); return !!d && /does not collect/.test(d.textContent) && d.nextElementSibling.classList.contains('main'); }));
   ok('nothing asked for the internet', !outside.length, outside.join(' '));
   ok('no missing files', !missing.length, missing.join(' '));
   ok('no errors', !errs.length, errs.join(' | '));
