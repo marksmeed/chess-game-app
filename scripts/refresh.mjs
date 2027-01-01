@@ -24,7 +24,7 @@ await mkdir(join(www, 'lib'), { recursive: true });
 await writeFile(join(www, 'index.html'), html);
 await writeFile(join(www, 'game.js'), js);
 await writeFile(join(www, 'rules.js'), rules);
-for (const d of ['art', 'music', 'sfx']) await cp(join(src, d), join(www, d), { recursive: true });
+for (const d of ['art', 'music', 'sfx']) await cp(join(src, d), join(www, d), { recursive: true, filter: f => !/\/art\/(car|orc|figures)[-.]/.test(f) }); // the old flat figures are not used
 // Spoken lines: Mark chose on 2026-12-31 to include them in the apps.
 await cp(join(src, 'voice'), join(www, 'voice'), { recursive: true, filter: f => !f.endsWith('.json') });
 const said = (js.match(/VOICES=new Set\(\[([^\]]*)\]\)/)?.[1].match(/\w+/g) || []), have = await readdir(join(www, 'voice'));

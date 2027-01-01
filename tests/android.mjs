@@ -46,6 +46,12 @@ await press('#gostory'); await shot('3-story'); await memory('in the story'); co
 ok('the story opens', !['home', ''].includes(inStory), inStory);
 for (let i = 0; i < 4 && await screen() !== 'home'; i++) await back();
 ok('Back leaves the story for the menu', await screen() === 'home', await screen());
+// Lessons: one whose first line is recorded, and one whose first line isn't yet and must show as words
+await pg.evaluate(() => { const v = window.__voice = { asked: [], played: [] }, f = window.fetch, s = AudioBufferSourceNode.prototype.start; window.fetch = (u, ...a) => { const m = /voice\/(\w+)\.mp3/.exec(u); if (m) v.asked.push(m[1]); return f(u, ...a); }; AudioBufferSourceNode.prototype.start = function (...a) { v.played.push(this.buffer ? +this.buffer.duration.toFixed(2) : 0); return s.apply(this, a); }; });
+const lesson = async n => { await press('#goles'); await pg.evaluate(() => { __voice.asked = []; __voice.played = []; }); await press(`#lesl button[data-n="${n}"]`); const words = await until(() => !document.body.dataset.screen && document.getElementById('tip').textContent.length > 15); await wait(8000); return { words, text: await pg.evaluate(() => document.getElementById('tip').textContent), ...await pg.evaluate(() => __voice) }; };
+const leave = async () => { for (let i = 0; i < 6 && await screen() !== 'home'; i++) { const s = await screen(); if (s === 'pause') await press('#quit'); else await back(); } return screen(); };
+const spoken = await lesson(1); await shot('3b-lesson-spoken'); ok('a recorded lesson line shows and is played', spoken.words && spoken.asked.includes('k1a') && spoken.played.some(x => x > 1.5), JSON.stringify(spoken)); ok('a lesson can be left', await leave() === 'home', await screen());
+const silent = await lesson(4); await shot('3c-lesson-words'); ok('a lesson line with no recording shows as words', silent.words && !silent.asked.includes('k4a'), JSON.stringify(silent)); ok('that lesson can be left too', await leave() === 'home', await screen());
 await press('#goai'); await shot('4-setup');
 await press('#armyb'); const inMatch = await screen(); await shot('4a-armies'); await back(); ok('Back closes the armies menu', inMatch === 'match' && await screen() === 'setup', [inMatch, await screen()].join(' > '));
 await press('#armyb'); await press('#mixown'); ok('every army can be picked', await until(() => document.querySelectorAll('[data-army]').length >= 10 && !document.querySelector('[data-army].shut'))); await shot('4b-armies'); await press('#armydone');
