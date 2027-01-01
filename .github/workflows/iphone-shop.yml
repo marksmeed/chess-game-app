@@ -22,5 +22,5 @@ jobs:
           xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devices available | grep -E "^--|iPhone" | head -40
           xcodegen generate
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl list devices | grep "$UDID"; xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl list devices | grep "$UDID"
           xcodebuild test -project ShopTest.xcodeproj -scheme Host -destination "id=$UDID" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 90 -maximum-test-execution-time-allowance 120 2>&1 | tee /tmp/test.log | grep -E "error:|Test Case|SHOP|TEST |XCTAssert|failed" | cut -c1-400
