@@ -13,7 +13,7 @@ The browser game, wrapped with Capacitor 9 so it runs as an iPhone and Android a
 - `scripts/refresh.mjs` stops with a message if the game starts loading something from the internet.
 - `scripts/app.css` keeps controls clear of the camera cut-out and home bar.
 - Changed by hand in `ios/`: sound ignores the silent switch (`AppDelegate.swift`), portrait only, iPhone only, icon and launch picture.
-- Builds: `.github/workflows/ios.yml`, started by hand, on GitHub's `xcode-27` Macs. `simulator` takes pictures and saves them and logs to the `build-results` branch (replaced each run). `iphone` compiles for a real iPhone without signing. `testflight` also signs and uploads it, and is the only one that needs the Apple secrets.
+- Builds: `.github/workflows/ios.yml`, started by hand, on GitHub's `xcode-27` Macs. Unticked, it builds for the simulator and saves pictures and logs to the `build-results` branch (replaced each run); no Apple account needed. Ticked, it sends to TestFlight.
 
 - `scripts/app.js` makes Android's Back button work. `scripts/app.css` also hides the pretend shop in both apps.
 
@@ -25,7 +25,7 @@ The browser game, wrapped with Capacitor 9 so it runs as an iPhone and Android a
 - Store pictures and wording are in `store/`.
 
 ## Before the first TestFlight build
-1. The app ID is settled: Mark chose `com.collieandhen.chessgame` on 1 January 2027 (in `capacitor.config.json` and `ios/App/App.xcodeproj/project.pbxproj`). It can't change after the first upload. The name can change until release: `appName`, and `CFBundleDisplayName` in `Info.plist`. "Quirky Chess" is only a working name.
+1. The app ID is settled: Mark chose `com.collieandhen.chessgame` on 1 January 2027 (it is in `capacitor.config.json` and `ios/App/App.xcodeproj/project.pbxproj`). It can't change after the first upload. The name can change until release: `appName`, and `CFBundleDisplayName` in `Info.plist`. "Quirky Chess" is only a working name.
 2. In App Store Connect, register the app ID and create the app record.
 3. Make a team API key with the Admin role (needed for Apple to manage the signing certificate) and add these GitHub secrets: `APPLE_API_KEY` (whole .p8 file), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`, `APPLE_TEAM_ID`.
 
