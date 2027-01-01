@@ -9,12 +9,16 @@ final class ShopTests: XCTestCase {
     let shop = ShopPlugin()
     let ids = ["full_game", "army_road_gang", "army_scrap_orcs", "army_knights", "army_ghosts", "army_pumpkins"]
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
         continueAfterFailure = false
         store = try SKTestSession(configurationFileNamed: "Shop")
         store.resetToDefaultState()
         store.disableDialogs = true
         store.clearTransactions()
+        // A simulated iPhone that has only just started answers its first question very slowly
+        let began = Date()
+        _ = try await Product.products(for: ids)
+        print("SHOP ready after", Date().timeIntervalSince(began))
     }
     override func tearDown() { store?.clearTransactions() }
 
@@ -22,7 +26,7 @@ final class ShopTests: XCTestCase {
         let done = expectation(description: "the shop answers")
         var answer: [String: Any] = [:]
         run(CAPPluginCall(callbackId: "t", methodName: "t", options: options, success: { r, _ in answer = r?.data ?? [:]; done.fulfill() }, error: { e in XCTFail(e?.message ?? "refused"); done.fulfill() }))
-        await fulfillment(of: [done], timeout: 40)
+        await fulfillment(of: [done], timeout: 75)
         return answer
     }
     func load() async throws -> [String: Any] { try await ask({ self.shop.load($0) }, ["ids": ids]) }
@@ -64,5 +68,14 @@ final class ShopTests: XCTestCase {
         let t = try XCTUnwrap(store.allTransactions().first)
         try store.approveAskToBuyTransaction(identifier: numericCast(t.identifier))
         try await wait(for: ["full_game"])
+    }
+    func testGrownUpSaysNo() async throws {
+        store.askToBuyEnabled = true
+        let r = try await ask({ self.shop.buy($0) }, ["id": "full_game"])
+        XCTAssertEqual(r["result"] as? String, "pending")
+        let t = try XCTUnwrap(store.allTransactions().first)
+        try store.declineAskToBuyTransaction(identifier: numericCast(t.identifier))
+        try await Task.sleep(nanoseconds: 5_000_000_000)
+        let got = try await owned(); XCTAssertEqual(got, [])
     }
 }
