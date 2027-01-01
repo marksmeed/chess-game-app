@@ -324,7 +324,7 @@ const fill=(k,a)=>k.replace(/\{(\d+)(?:([:~#?])([^{}]*))?\}/g,(x,i,op,o)=>{const
  if(op===':'){const g=P.nouns[String(v).toLowerCase()];if(!g)return o[0]<'a'?up1(String(v)):v;const big=o[0]<'a',f=P.forms[low1(o)],w=low1(String(v)),r=(f[P.vowel.test(w)&&g.length<2?g+'v':g]??f[g])+w;return big?up1(r):r}
  const L=o.split('|');if(op==='~')return L[Math.max(0,['m','f','mp','fp'].indexOf(kind(v)))]??L[0];
  if(op==='#')return L[new Intl.PluralRules(want).select(+v)==='one'?0:L.length-1];return v?L[0]:L[1]??''});
-window.tr$=(k,...a)=>{const t=P&&P.words[k];return a.length?fill(t??k,a):t??k};
+window.tr$=(k,...a)=>{const t=P&&P.words[k];const s=t??k.split('##')[0];return a.length?fill(s,a):s};
 window.langs$={list:{en:'English',...ALL},get now(){return P?want:'en'},set(l){try{localStorage.setItem(KEY,l)}catch(e){}location.reload()},
  pack(p){P=p;P.bare=new RegExp(p.bare||'^$','i');P.vowel=new RegExp(p.vowel||'^$','i');document.documentElement.lang=want;for(const[a,b]of[['--on','switch on'],['--off','switch off']])if(P.words[b])document.documentElement.style.setProperty(a,JSON.stringify(P.words[b]));walk(document.body)}};
 // the words already in the page
