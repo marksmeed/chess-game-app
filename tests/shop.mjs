@@ -29,6 +29,7 @@ async function open(edition, { play = null, launched = null, saved = {}, known =
       addListener: (n, f) => { window.changed = () => f(now()); },
       load: async () => ({ ...now(), products: P.online ? ALL.map(id => ({ id, price: id === 'full_game' ? '£2.50' : '£1.00' })) : [] }),
       buy: async ({ id }) => { window.said.push(id); if (P.answer === 'bought') P.owned.push(id); if (P.answer === 'pending') P.waiting.push(id); return { ...now(), result: P.answer }; } } } };
+    if (P.apple) window.Capacitor.Plugins.Shop.restore = async () => { if (!P.online) throw Error('no App Store'); P.owned.push('full_game'); return now(); }; // the iPhone asks Apple again
   }, { play, saved, known, ALL });
   await pg.goto(base); await pg.waitForFunction(() => !document.getElementById('load'), null, { timeout: 60000 }); await pg.waitForTimeout(300);
   await pg.evaluate(() => document.getElementById('title').click());
@@ -83,6 +84,7 @@ const jobs = {
   async restore() {
     const g = await open('public', { play: { online: false, owned: ['full_game', 'army_knights'] } });
     await g.go('goshop'); await g.go('shoprestore'); await g.pg.waitForTimeout(200); ok('getting purchases back says when it can’t reach the shop', /reach the shop/.test(await g.txt('shopnote'))); await g.pg.evaluate(() => { play.online = true; }); await g.go('shoprestore'); await g.pg.waitForTimeout(200); ok('a new phone gets its purchases back', /Found it/.test(await g.txt('shopnote'))); await g.go('gohome'); await g.pick('spikes'); ok('and they work', await g.begin()); await g.done('restoring');
+    const a = await open('public', { play: { apple: 1, online: false } }); await a.go('goshop'); await a.go('shoprestore'); await a.pg.waitForTimeout(200); ok('iPhone: says when it can’t reach the shop', /reach the shop/.test(await a.txt('shopnote'))); await a.pg.evaluate(() => { play.online = true; }); await a.go('shoprestore'); await a.pg.waitForTimeout(200); ok('iPhone: the button brings purchases back', /Found it/.test(await a.txt('shopnote'))); await a.go('gohome'); await a.pick('spikes'); ok('iPhone: and they work', await a.begin()); await a.done('iPhone restoring');
     const n = await open('public', { play: { owned: ['full_game'] } }); await n.pick('spikes'); ok('a new phone unlocks without pressing anything', await n.begin()); await n.done('new phone');
   },
   async testers() {
