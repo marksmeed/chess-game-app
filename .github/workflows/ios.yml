@@ -2,10 +2,11 @@ name: iPhone app
 on:
   workflow_dispatch:
     inputs:
-      send_to_testflight:
-        description: Send this build to TestFlight (needs the Apple account)
-        type: boolean
-        default: false
+      what:
+        description: simulator = pictures only. iphone = compile for a real iPhone, unsigned. testflight = send it to TestFlight (needs the Apple secrets)
+        type: choice
+        options: [simulator, iphone, testflight]
+        default: simulator
 permissions:
   contents: write # simulator results are saved to the build-results branch
 jobs:
@@ -18,18 +19,18 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - name: Make a light copy for the simulator
-        if: ${{ !inputs.send_to_testflight }}
+        if: ${{ inputs.what == 'simulator' }}
         run: bash scripts/simulator-test.sh lighten
       - run: npx cap sync ios
       - name: Build for the simulator
-        if: ${{ !inputs.send_to_testflight }}
+        if: ${{ inputs.what == 'simulator' }}
         timeout-minutes: 10
         run: |
           set -eo pipefail
           mkdir -p build
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build | tee build/xcodebuild.log
       - name: Start a simulated iPhone
-        if: ${{ !inputs.send_to_testflight }}
+        if: ${{ inputs.what == 'simulator' }}
         timeout-minutes: 10
         run: |
           set -eo pipefail
@@ -39,11 +40,11 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
       - name: Open the game and take pictures
-        if: ${{ !inputs.send_to_testflight }}
+        if: ${{ inputs.what == 'simulator' }}
         timeout-minutes: 9
         run: bash scripts/simulator-test.sh run
       - name: Save the results
-        if: ${{ always() && !inputs.send_to_testflight }}
+        if: ${{ always() && inputs.what == 'simulator' }}
         timeout-minutes: 4
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,8 +57,29 @@ jobs:
           git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Simulator results, run $GITHUB_RUN_NUMBER"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" build-results
-      - name: Build, sign and send to TestFlight
-        if: ${{ inputs.send_to_testflight }}
+      - name: Check the Apple secrets are there
+        if: ${{ inputs.what == 'testflight' }}
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          bad=0; for v in KEY KEY_ID ISSUER TEAM; do [ -n "${!v}" ] || { echo "Missing Apple secret: $v"; bad=1; }; done
+          [ -z "$KEY" ] || grep -q "BEGIN PRIVATE KEY" <<< "$KEY" || { echo "APPLE_API_KEY should be the whole .p8 file, including its BEGIN and END lines"; bad=1; }
+          exit $bad
+      # Unsigned on purpose: a new Apple team has no registered iPhones, so a development profile can't be made. The export below signs it for the App Store.
+      - name: Compile for a real iPhone
+        if: ${{ inputs.what != 'simulator' }}
+        run: |
+          set -eo pipefail
+          mkdir -p build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath build/App.xcarchive CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO archive | tee build/archive.log | grep -E "error:|warning: .*(privacy|icon)|ARCHIVE" 
+          APP=build/App.xcarchive/Products/Applications/App.app
+          for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName; do echo "$k $(/usr/libexec/PlistBuddy -c "Print $k" "$APP/Info.plist")"; done
+          lipo -archs "$APP/App"; du -sh "$APP"; ls "$APP" "$APP/public"; test -f "$APP/PrivacyInfo.xcprivacy"; test -f "$APP/public/challenges.json"
+      - name: Sign and send to TestFlight
+        if: ${{ inputs.what == 'testflight' }}
         env:
           KEY: ${{ secrets.APPLE_API_KEY }}
           KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
@@ -65,11 +87,7 @@ jobs:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -eo pipefail
-          for v in KEY KEY_ID ISSUER TEAM; do [ -n "${!v}" ] || { echo "Missing Apple secret: $v"; exit 1; }; done
-          mkdir -p build
-          P8="$RUNNER_TEMP/key.p8"; trap 'rm -f "$P8"' EXIT; printf '%s\n' "$KEY" > "$P8"
-          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$P8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath build/App.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}" archive
+          P8="$RUNNER_TEMP/key.p8"; trap 'rm -f "$P8"' EXIT; (umask 077; printf '%s\n' "$KEY" > "$P8")
           cat > build/export.plist <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
@@ -79,4 +97,4 @@ jobs:
           <key>teamID</key><string>$TEAM</string>
           </dict></plist>
           EOF
-          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out "${AUTH[@]}"
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out -allowProvisioningUpdates -authenticationKeyPath "$P8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
