@@ -56,7 +56,7 @@ final class ShopTests: XCTestCase {
         let r = try await load(), list = r["products"] as? [[String: Any]] ?? []
         print("SHOP prices", list)
         XCTAssertEqual(list.count, 6)
-        XCTAssertEqual(list.first { $0["id"] as? String == "full_game" }?["price"] as? String, "£2.50")
+        XCTAssertEqual(list.first { $0["id"] as? String == "full_game" }?["price"] as? String, "£4.99")
         XCTAssertEqual(r["owned"] as? [String], [])
     }
     func testBuy() async throws {

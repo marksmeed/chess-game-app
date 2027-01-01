@@ -54,7 +54,7 @@ public class ShopPlugin extends Plugin implements PurchasesUpdatedListener {
         owned(r -> products(ids, (list) -> {
             JSArray out = new JSArray();
             for (ProductDetails d : list) {
-                ProductDetails.OneTimePurchaseOfferDetails o = d.getOneTimePurchaseOfferDetails();
+                ProductDetails.OneTimePurchaseOfferDetails o = offer(d);
                 if (o != null) out.put(new JSObject().put("id", d.getProductId()).put("price", o.getFormattedPrice()));
             }
             call.resolve(r.put("products", out));
@@ -67,9 +67,11 @@ public class ShopPlugin extends Plugin implements PurchasesUpdatedListener {
         products(new JSArray(List.of(id)), list -> main(() -> {
             if (list.isEmpty() || buying != null || getActivity() == null) { call.resolve(result("failed")); return; }
             buying = call;
-            BillingFlowParams p = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(List.of(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(list.get(0)).build()))
-                .build();
+            ProductDetails d = list.get(0);
+            BillingFlowParams.ProductDetailsParams.Builder item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d);
+            ProductDetails.OneTimePurchaseOfferDetails o = offer(d);
+            if (o != null && o.getOfferToken() != null && !o.getOfferToken().isEmpty()) item.setOfferToken(o.getOfferToken()); // without this a sale price is not charged
+            BillingFlowParams p = BillingFlowParams.newBuilder().setProductDetailsParamsList(List.of(item.build())).build();
             int code = client.launchBillingFlow(getActivity(), p).getResponseCode();
             if (code != BillingClient.BillingResponseCode.OK) finish(code);
         }));
@@ -117,6 +119,15 @@ public class ShopPlugin extends Plugin implements PurchasesUpdatedListener {
                 then.with(r);
             });
         });
+    }
+
+    /** The cheapest way to buy it today. Google lists a sale as a separate offer, and the older single-price call leaves it out. */
+    private static ProductDetails.OneTimePurchaseOfferDetails offer(ProductDetails d) {
+        ProductDetails.OneTimePurchaseOfferDetails best = d.getOneTimePurchaseOfferDetails();
+        List<ProductDetails.OneTimePurchaseOfferDetails> all = d.getOneTimePurchaseOfferDetailsList();
+        if (all != null) for (ProductDetails.OneTimePurchaseOfferDetails o : all)
+            if (o.getRentalDetails() == null && o.getPreorderDetails() == null && (best == null || o.getPriceAmountMicros() < best.getPriceAmountMicros())) best = o;
+        return best;
     }
 
     private interface Found { void with(List<ProductDetails> list); }

@@ -17,7 +17,7 @@
   const own = list => { store.owned = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
 
   if (ed.name === 'pretend') {
-    for (const k in IDS) store.prices[k] = k === 'all' ? '£2.50' : '£1';
+    for (const k in IDS) store.prices[k] = k === 'all' ? '£4.99' : '£1';
     store.buy = async k => { own([...new Set([...store.owned, k])]); return 'bought'; };
     store.restore = async () => true;
     return;
@@ -32,4 +32,5 @@
   store.restore = async () => { const r = Shop.restore ? await Shop.restore({ ids: Object.values(IDS) }).catch(() => null) : null; if (r) take(r); return r ? !!r.owned : look(); };
   look().catch(() => {});
   addEventListener('online', () => look().catch(() => {}));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look().catch(() => {}); }); // a sale may have started or ended while the game was in the background
 })();

@@ -27,7 +27,7 @@ async function open(edition, { play = null, launched = null, saved = {}, known =
     const P = window.play, now = () => P.online ? { owned: [...P.owned], waiting: [...P.waiting] } : {};
     window.Capacitor = { Plugins: { Shop: {
       addListener: (n, f) => { window.changed = () => f(now()); },
-      load: async () => ({ ...now(), products: P.online ? ALL.map(id => ({ id, price: id === 'full_game' ? '£2.50' : '£1.00' })) : [] }),
+      load: async () => ({ ...now(), products: P.online ? ALL.map(id => ({ id, price: id === 'full_game' ? P.price || '£4.99' : '£1.00' })) : [] }),
       buy: async ({ id }) => { window.said.push(id); if (P.answer === 'bought') P.owned.push(id); if (P.answer === 'pending') P.waiting.push(id); return { ...now(), result: P.answer }; } } } };
     if (P.apple) window.Capacitor.Plugins.Shop.restore = async () => { if (!P.online) throw Error('no App Store'); P.owned.push('full_game'); return now(); }; // the iPhone asks Apple again
   }, { play, saved, known, ALL });
@@ -50,7 +50,7 @@ const jobs = {
     const m = await g.modes(), paid = Object.entries(m).filter(([k]) => !['normal', 'zombie'].includes(k));
     ok('every other game listed is marked Full game', paid.length >= 6 && paid.every(([, v]) => v === 'Full game'), JSON.stringify(m)); ok('monthly games are not out at launch, apart from the free one', !('giant' in m) && !('tick' in m)); await g.shot('lock-1-games');
     await g.go('modeback');
-    for (const [k] of paid) { await g.pick(k); const t = await g.txt('begin'); await g.begin(); ok(`"${k}" is locked and leads to the shop`, /full game.*2\.50/i.test(t) && await g.at() === 'shop', t); if (k === 'spikes') await g.shot('lock-2-shop'); await g.go('shopback'); ok(`"${k}": Back returns to the set-up`, await g.at() === 'setup'); if (k === 'spikes') await g.shot('lock-3-setup'); await g.go('gohome'); }
+    for (const [k] of paid) { await g.pick(k); const t = await g.txt('begin'); await g.begin(); ok(`"${k}" is locked and leads to the shop`, /full game.*4\.99/i.test(t) && await g.at() === 'shop', t); if (k === 'spikes') await g.shot('lock-2-shop'); await g.go('shopback'); ok(`"${k}": Back returns to the set-up`, await g.at() === 'setup'); if (k === 'spikes') await g.shot('lock-3-setup'); await g.go('gohome'); }
     // worlds: wormholes and roadblocks are paid, the Grave cult's lanterns are fog, so free, but with the free armies
     for (const [i, free] of [[0, 0], [1, 0], [2, 0], [3, 1]]) { await g.pick(''); await g.go('armyb'); await g.pg.evaluate(i => document.querySelectorAll('#worlds button')[i].click(), i); await g.go('matchdone'); const a = await g.txt('armyn'); ok(`world ${i}: only the free armies`, /^Cars v Orcs$/i.test(a), a); ok(`world ${i} ${free ? 'plays' : 'is locked'}`, await g.begin() === !!free); free ? await g.menu() : await g.go('shopback'); await g.go('gohome'); }
     await g.pick('zombie'); await g.go('armyb'); await g.pg.evaluate(() => document.querySelectorAll('#worlds button')[2].click()); ok('unbought armies lead to the shop', await g.at() === 'shop'); await g.go('shopback'); ok('and Back returns to the armies', await g.at() === 'match'); await g.go('mixown');
@@ -68,7 +68,9 @@ const jobs = {
   async buy() {
     const g = await open('public', { play: { answer: 'cancelled' } });
     const note = () => g.txt('shopnote'), full = '[data-buy="all"]', wait = () => g.pg.waitForTimeout(200);
-    await g.go('goshop'); ok('prices come from Google', await g.pg.evaluate(() => document.querySelector('[data-buy="all"]').textContent === '£2.50' && document.querySelector('[data-buy="ghosts"]').textContent === '£1.00')); ok('no make-believe wording is left', !/pretend/i.test(await g.pg.evaluate(() => document.getElementById('s-shop').innerText)));
+    await g.go('goshop'); ok('prices come from Google', await g.pg.evaluate(() => document.querySelector('[data-buy="all"]').textContent === '£4.99' && document.querySelector('[data-buy="ghosts"]').textContent === '£1.00')); ok('no make-believe wording is left', !/pretend/i.test(await g.pg.evaluate(() => document.getElementById('s-shop').innerText)));
+    const back = p => g.pg.evaluate(p => { play.price = p; document.dispatchEvent(new Event('visibilitychange')); }, p), shows = () => g.pg.evaluate(() => document.querySelector('[data-buy="all"]').textContent);
+    await back('£2.99'); await wait(); ok('a sale price shows when the game comes back to the front', await shows() === '£2.99'); await back('£4.99'); await wait(); ok('and goes when the sale ends', await shows() === '£4.99');
     await g.shop(full); await wait(); ok('cancelling buys nothing', /nothing was bought/i.test(await note())); await g.go('gohome'); await g.pick('spikes'); ok('still locked after cancelling', !await g.begin());
     await g.pg.evaluate(() => { play.answer = 'failed'; }); await g.shop(full); await wait(); ok('a failure buys nothing', /nothing was unlocked/i.test(await note()));
     await g.pg.evaluate(() => { play.answer = 'pending'; }); await g.shop(full); await wait(); ok('a slow payment waits', /waiting/i.test(await note()) && !await g.pg.evaluate(() => document.querySelector('[data-buy="all"]'))); await g.go('gohome'); await g.pick('spikes'); ok('still locked while it waits', !await g.begin());
