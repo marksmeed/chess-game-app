@@ -57,7 +57,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 #ideat{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;color:#221033;background:#fff;border:2.5px solid #170826;border-radius:12px;padding:10px;resize:vertical;min-height:110px;user-select:text;-webkit-user-select:text}#ideat:focus-visible{outline:3px solid var(--hot);outline-offset:2px}#ideasay:empty{display:none}#ideasay{overflow-wrap:anywhere}
 .panel>*{flex:none}body[data-screen="idea"] :is(#menu,#where){visibility:hidden}
 .lab{font-size:17px;margin:4px 0 5px;color:var(--dim)}
-.panel .sw{display:flex;align-items:center;gap:12px;text-align:left;padding:7px 12px}.sw>div{flex:1}.sw::after{content:"Off";flex:none;width:58px;padding:5px 0;text-align:center;border-radius:14px;border:2px solid #221033;background:#fff;color:#221033}.sw[aria-checked=true]::after{content:"On \2713";background:#221033;color:#fff}
+.panel .sw{display:flex;align-items:center;gap:12px;text-align:left;padding:7px 12px}.sw>div{flex:1}.sw::after{content:var(--off,"Off");flex:none;width:58px;padding:5px 0;text-align:center;border-radius:14px;border:2px solid #221033;background:#fff;color:#221033}.sw[aria-checked=true]::after{content:var(--on,"On \2713");background:#221033;color:#fff}
 .head h2{min-width:min-content}.bigtext .crew{grid-template-columns:repeat(3,1fr)}#wide{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(68px + var(--st,env(safe-area-inset-top,0px)));padding:6px 16px}#wide:active{transform:translate(-50%,3px)}body[data-screen="piece"] :is(header,footer){display:none}#pck{color:var(--dim)}#pcm:empty{display:none}canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#probe{position:absolute;visibility:hidden;font-size:20px;line-height:1}.head{flex-wrap:wrap;display:flex;align-items:center;gap:12px}.panel .head button{width:auto;min-width:72px;min-height:44px}
 #s-slides h2{flex:1}#slb{position:relative;width:100%;max-height:44vh;margin:0 auto;border:3px solid #170826;border-radius:12px;overflow:hidden;background:#170826;touch-action:pan-y;user-select:none;-webkit-user-select:none}#slb i,#slb .p{position:absolute;display:block}#slb .s svg{width:100%;height:100%;display:block}#slb .p{transition:left .42s cubic-bezier(.3,1.3,.6,1),top .42s cubic-bezier(.3,1.3,.6,1),opacity .35s,transform .35s}#slb .p img{position:absolute;left:-12%;width:124%;bottom:2%;pointer-events:none}#slb .p .b{left:62%;width:42%;bottom:-3%}#slb .p em{position:absolute;left:-4%;top:-14%;min-width:26px;height:26px;border-radius:13px;background:#ffe03a;color:#221033;border:2.5px solid #170826;font:700 17px/21px system-ui,sans-serif;text-align:center;box-sizing:border-box}#slb .p em.last{background:#ff2d1e;color:#fff}#slb .p u{position:absolute;left:0;right:0;top:8%;text-align:center;text-decoration:none;color:#fff;font:700 26px/1 system-ui,sans-serif}#slb .gone{opacity:0;transform:scale(.3) rotate(40deg)}#slb .new{animation:slnew .4s cubic-bezier(.3,1.5,.6,1)}@keyframes slnew{from{transform:translateY(40%) scale(.3)}}#slb b{position:absolute;z-index:40;transform:translate(-50%,-50%) rotate(-5deg);white-space:nowrap;font:400 28px/1 "Permanent Marker","Marker Felt",cursive;color:#ffe03a;-webkit-text-stroke:6px #170826;paint-order:stroke fill;animation:slpow .25s ease-out}@keyframes slpow{from{transform:translate(-50%,-50%) scale(.3)}}#slb.still *{transition:none;animation:none}#s-slides #slt{font-size:21px;line-height:1.3;min-height:2.6em;margin:10px 0 4px;text-align:center}#sln{display:flex;gap:8px;justify-content:center;margin:0 0 10px}#sln i{width:11px;height:11px;border-radius:50%;border:2px solid #170826;box-sizing:border-box}#sln .on{background:#170826;width:26px;border-radius:6px}#s-slides .row{display:grid;grid-template-columns:1fr 2fr;gap:10px}#s-slides #slm{margin-top:12px}#s-howall{top:0;border:0;border-radius:0;height:100%}#modl{display:grid;gap:8px}.panel #modl button{text-align:left;padding:8px 14px}#modl b{display:block;font-weight:400;font-size:19px}
 .card{position:relative}#askb{float:right;margin:-4px -6px 0 6px;width:44px;height:44px;padding:0;font:400 24px/1 "Permanent Marker","Marker Felt",cursive;border-radius:50%}#askb[hidden]{display:none}
@@ -68,6 +68,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}#godaily i{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:9px;background:#221033;color:#ffe03a}
 #s-pause h2,#s-shop h3,.full h3{outline:0}#s-shop h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:6px 0 0}
 #s-shop,#s-ach,#s-modes{top:0;border:0;border-radius:0;height:100%}#shopnote:empty{display:none}#shopnote{font-size:18px;padding:8px 12px;border-radius:12px;background:#221033;color:#fff;outline:0}
+#model em{display:inline-block;margin-top:5px;padding:1px 9px;border:2px solid #170826;border-radius:9px;background:#221033;color:#fff;font:inherit;font-size:16px}#model em.try{background:#8dff5a;color:#221033}#freeweek{text-align:center}#worlds .shut{opacity:.6}#s-shop button:disabled{opacity:.55}
 .note{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px}body[data-w="2"] .note{border-color:#effff5}
 .full{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
 #armies{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -143,7 +144,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
  <button class="sw" id="optb" role="switch" aria-checked="false" hidden><div><b id="optn"></b><span id="optt"></span></div></button>
  <p id="matchnote" hidden>No wormholes on the odd-shaped boards.</p>
- <p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
+ <p id="freeweek" hidden></p><p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
 </section>
 <section class="panel" id="s-friend" aria-labelledby="frt" hidden>
  <div class="head"><button id="frback">Back</button><h2 id="frt" tabindex="-1">Play a friend</h2></div><p id="frn" role="status"></p>
@@ -261,11 +262,12 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 </section>
 <section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
  <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Armies and shop</h2></div>
- <p class="note"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
+ <p class="note" id="shopsay"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
  <p id="shopnote" role="status" tabindex="-1"></p>
- <div class="full"><div><h3>Full game</h3><p>Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
+ <div class="full"><div><h3>Full game</h3><p id="shopfullp">Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
  <h3>Armies</h3><p>Add-ons, bought one at a time. Each has its own figures and its own silly ways to win a fight.</p>
  <ul id="armies"></ul>
+ <button id="shoprestore" hidden>Bought it before? Get it back</button>
  <button id="shopclear">Start the shop again</button>
 </section>
 <section class="panel" id="s-les" aria-labelledby="lesh" hidden>
@@ -309,6 +311,31 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <h2 id="handh" tabindex="-1"></h2><p id="handp"></p><button class="main" id="handgo"></button>
 </section>
 
+<script>/* Languages. English is the game itself; every other language is a file in lang/, loaded before the game starts.
+   tr$(english, ...values) gives the words in the player's language, or the English if there is no translation yet.
+   In a translation: {0} a value, {0:le} a value with its little word (le/la/l'/les), {0~a|b|c|d} words that agree with it
+   (masculine|feminine|masc. plural|fem. plural), {0#one|many} by number, {0?yes|no} if there is a value or not. */
+(()=>{const ALL={"fr":"Français"},KEY='quirky-chess-lang';let P=null,want='';
+try{want=localStorage.getItem(KEY)||''}catch(e){}
+if(want!=='en'&&!ALL[want])want=(navigator.languages||[navigator.language||'']).map(l=>String(l).toLowerCase()).map(l=>l.startsWith('en')?'en':Object.keys(ALL).find(k=>k.toLowerCase()===l)||Object.keys(ALL).find(k=>k.slice(0,2)===l.slice(0,2))).find(Boolean)||'en';
+const low1=s=>s.charAt(0).toLowerCase()+s.slice(1),up1=s=>s.charAt(0).toUpperCase()+s.slice(1),
+ kind=s=>{const w=String(s).toLowerCase();return P.nouns[w]||P.nouns[w.replace(P.bare,'')]||''};
+const fill=(k,a)=>k.replace(/\{(\d+)(?:([:~#?])([^{}]*))?\}/g,(x,i,op,o)=>{const v=a[i];if(!op)return v;
+ if(op===':'){const g=P.nouns[String(v).toLowerCase()];if(!g)return o[0]<'a'?up1(String(v)):v;const big=o[0]<'a',f=P.forms[low1(o)],w=low1(String(v)),r=(f[P.vowel.test(w)&&g.length<2?g+'v':g]??f[g])+w;return big?up1(r):r}
+ const L=o.split('|');if(op==='~')return L[Math.max(0,['m','f','mp','fp'].indexOf(kind(v)))]??L[0];
+ if(op==='#')return L[new Intl.PluralRules(want).select(+v)==='one'?0:L.length-1];return v?L[0]:L[1]??''});
+window.tr$=(k,...a)=>{const t=P&&P.words[k];return a.length?fill(t??k,a):t??k};
+window.langs$={list:{en:'English',...ALL},get now(){return P?want:'en'},set(l){try{localStorage.setItem(KEY,l)}catch(e){}location.reload()},
+ pack(p){P=p;P.bare=new RegExp(p.bare||'^$','i');P.vowel=new RegExp(p.vowel||'^$','i');document.documentElement.lang=want;for(const[a,b]of[['--on','switch on'],['--off','switch off']])if(P.words[b])document.documentElement.style.setProperty(a,JSON.stringify(P.words[b]));walk(document.body)}};
+// the words already in the page
+const INL=/^(B|I|EM|STRONG|BR|U)$/,put=s=>{const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),t=P.words[m[2].replace(/&nbsp;/g,'\u00a0').replace(/&amp;/g,'&')];return t===undefined?null:m[1]+t+m[3]};
+function walk(el){for(const a of['aria-label','title','alt','placeholder'])if(el.hasAttribute(a)){const t=put(el.getAttribute(a));if(t!==null)el.setAttribute(a,t)}
+ if(/^(SCRIPT|STYLE|H1)$/.test(el.tagName))return;let run=[];
+ const end=()=>{if(!run.length)return;const s=run.map(n=>n.outerHTML||n.data.replace(/&/g,'&amp;')).join(''),t=s.trim()?put(s):null;
+  if(t!==null){const b=document.createElement('template');b.innerHTML=t;run[0].before(b.content);run.forEach(n=>n.remove())}
+  else for(const n of run)if(n.nodeType===1)walk(n);else{const u=n.data.trim()?put(n.data):null;if(u!==null)n.data=u}run=[]};
+ for(const n of[...el.childNodes])if(n.nodeType===3||n.nodeType===1&&INL.test(n.tagName)&&!n.attributes.length)run.push(n);else{end();if(n.nodeType===1)walk(n)}end()}
+if(want!=='en')document.write(`<script src="lang/${want}.js"><\/script>`)})();</script>
 <script src="rules.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="game.js"></script>
