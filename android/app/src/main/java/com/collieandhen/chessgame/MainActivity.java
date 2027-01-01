@@ -1,4 +1,4 @@
-package com.marksmeed.chessgame;
+package com.collieandhen.chessgame;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

@@ -8,10 +8,11 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.marksmeed.chessgame"
+    namespace = "com.collieandhen.chessgame"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.marksmeed.chessgame"
+        // The test app keeps its first ID, so that new ones install over the copy testers already have.
+        applicationId project.hasProperty('testApp') ? "com.marksmeed.chessgame.test" : "com.collieandhen.chessgame"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 10
         versionName "0.9.9"
@@ -28,7 +29,7 @@ android {
             // -PtestSign signs a copy with the throwaway debug key, only so it can be installed for testing.
             if (project.hasProperty('testSign')) signingConfig = signingConfigs.debug
             // -PtestApp makes a copy that installs beside the Play Store one, with its own ID and name.
-            if (project.hasProperty('testApp')) { applicationIdSuffix '.test'; versionNameSuffix '-test' }
+            if (project.hasProperty('testApp')) versionNameSuffix '-test'
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
