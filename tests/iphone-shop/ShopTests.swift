@@ -18,7 +18,7 @@ final class ShopTests: XCTestCase {
     }
     override func tearDown() { store?.clearTransactions() }
 
-    func ask(_ run: (CAPPluginCall) -> Void, _ options: [String: Any]) async throws -> [String: Any] {
+    func ask(_ run: @escaping (CAPPluginCall) -> Void, _ options: [String: Any]) async throws -> [String: Any] {
         let done = expectation(description: "the shop answers")
         var answer: [String: Any] = [:]
         run(CAPPluginCall(callbackId: "t", methodName: "t", options: options, success: { r, _ in answer = r?.data ?? [:]; done.fulfill() }, error: { e in XCTFail(e?.message ?? "refused"); done.fulfill() }))
