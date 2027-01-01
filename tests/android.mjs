@@ -60,7 +60,8 @@ ok('Back again returns to the match', !(await screen()), await screen());
 // Touch: the phone must leave pinch, double tap and press and hold to the game
 const cdp = await pg.context().newCDPSession(pg), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
 const [mx, my] = await pg.evaluate(() => [innerWidth / 2, innerHeight / 2]), zoomed = () => !document.getElementById('wide').hidden, whole = () => document.getElementById('wide').hidden;
-const pinch = async () => { await touch('touchStart', [mx - 30, my]); await touch('touchStart', [mx - 30, my], [mx + 30, my]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [mx - 30 - i * 10, my], [mx + 30 + i * 10, my]); await wait(120); } await touch('touchEnd'); };
+// both fingers land together: sent one by one, this slow phone can take the first for a press and hold on the piece under it
+const pinch = async () => { await touch('touchStart', [mx - 30, my], [mx + 30, my]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [mx - 30 - i * 10, my], [mx + 30 + i * 10, my]); await wait(120); } await touch('touchEnd'); };
 await pinch(); const inn = await until(zoomed, null, 20000), scale = await pg.evaluate(() => visualViewport.scale); await wait(2500); await shot('6a-pinch');
 ok('pinch zooms the board, not the page', inn && scale === 1, `page scale ${scale}`);
 // sent together with their times, because this slow phone would stretch two separate taps too far apart
