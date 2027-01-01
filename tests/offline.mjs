@@ -14,9 +14,11 @@ const base = `http://127.0.0.1:${srv.address().port}`;
 const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const fails = [], ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) fails.push(n); };
 try {
+  // The testers' copy, with everything open. tests/shop.mjs checks the locked public one.
   const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), pg = await ctx.newPage(), errs = [], outside = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.route('**/*', r => r.request().url().startsWith(base) || /^(blob|data):/.test(r.request().url()) ? r.continue() : (outside.push(r.request().url()), r.abort()));
+  await pg.route('**/lib/edition.js', r => r.fulfill({ contentType: 'text/javascript', body: 'window.quirkyEdition={name:"open"}' }));
   await pg.addInitScript(() => { window.__ac = []; window.__started = 0; const O = window.AudioContext; window.AudioContext = class extends O { constructor(...a) { super(...a); window.__ac.push(this); } }; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.duration > 20) window.__started++; return s.apply(this, a); }; });
   await pg.goto(base);
   await pg.addStyleTag({ content: ':root{--st:59px!important;--sb:34px!important}' }); // iPhone 15/16 cut-out and home bar

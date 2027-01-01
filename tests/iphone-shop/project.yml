@@ -1,0 +1,23 @@
+# Made into an Xcode project by xcodegen on GitHub's Mac. A bare app with no game in it, so the simulator has nothing heavy to draw.
+name: ShopTest
+options: { deploymentTarget: { iOS: "17.0" } }
+packages:
+  Capacitor: { path: ../../node_modules/@capacitor/ios }
+settings: { SWIFT_VERSION: "5.0", CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "YES" }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host.swift]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: com.collieandhen.shoptest, INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES" }
+  ShopTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ShopTests.swift, { path: Shop.storekit, buildPhase: resources }, ../../ios/App/App/ShopPlugin.swift]
+    dependencies: [{ target: Host }, { package: Capacitor }, { sdk: StoreKitTest.framework }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: com.collieandhen.shoptest.tests }
+schemes:
+  Host:
+    build: { targets: { Host: all, ShopTests: [test] } }
+    run: { storeKitConfiguration: Shop.storekit }
+    test: { targets: [ShopTests], storeKitConfiguration: Shop.storekit }

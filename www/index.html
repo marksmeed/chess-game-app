@@ -68,6 +68,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}#godaily i{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:9px;background:#221033;color:#ffe03a}
 #s-pause h2,#s-shop h3,.full h3{outline:0}#s-shop h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:6px 0 0}
 #s-shop,#s-ach,#s-modes{top:0;border:0;border-radius:0;height:100%}#shopnote:empty{display:none}#shopnote{font-size:18px;padding:8px 12px;border-radius:12px;background:#221033;color:#fff;outline:0}
+#model em{display:inline-block;margin-top:5px;padding:1px 9px;border:2px solid #170826;border-radius:9px;background:#221033;color:#fff;font:inherit;font-size:16px}#model em.try{background:#8dff5a;color:#221033}#freeweek{text-align:center}#worlds .shut{opacity:.6}#s-shop button:disabled{opacity:.55}
 .note{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px}body[data-w="2"] .note{border-color:#effff5}
 .full{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
 #armies{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -143,7 +144,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
  <button class="sw" id="optb" role="switch" aria-checked="false" hidden><div><b id="optn"></b><span id="optt"></span></div></button>
  <p id="matchnote" hidden>No wormholes on the odd-shaped boards.</p>
- <p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
+ <p id="freeweek" hidden></p><p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
 </section>
 <section class="panel" id="s-friend" aria-labelledby="frt" hidden>
  <div class="head"><button id="frback">Back</button><h2 id="frt" tabindex="-1">Play a friend</h2></div><p id="frn" role="status"></p>
@@ -261,11 +262,12 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 </section>
 <section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
  <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Armies and shop</h2></div>
- <p class="note"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
+ <p class="note" id="shopsay"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
  <p id="shopnote" role="status" tabindex="-1"></p>
- <div class="full"><div><h3>Full game</h3><p>Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
+ <div class="full"><div><h3>Full game</h3><p id="shopfullp">Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
  <h3>Armies</h3><p>Add-ons, bought one at a time. Each has its own figures and its own silly ways to win a fight.</p>
  <ul id="armies"></ul>
+ <button id="shoprestore" hidden>Bought it before? Get it back</button>
  <button id="shopclear">Start the shop again</button>
 </section>
 <section class="panel" id="s-les" aria-labelledby="lesh" hidden>
@@ -311,6 +313,8 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 
 <script src="rules.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="lib/edition.js"></script>
+<script src="lib/shop.js"></script>
 <script src="game.js"></script>
 <script src="lib/app.js"></script>
 </body></html>

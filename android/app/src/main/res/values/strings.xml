@@ -4,4 +4,6 @@
     <string name="title_activity_main">Quirky Chess</string>
     <string name="package_name">com.collieandhen.chessgame</string>
     <string name="custom_url_scheme">com.collieandhen.chessgame</string>
+    <!-- Public half only, from Play Console > Monetise with Play > Monetisation setup > Licensing. Lets the app check that a purchase came from Google -->
+    <string name="play_licence_key" translatable="false"></string>
 </resources>

@@ -1,0 +1,37 @@
+name: iPhone shop test
+# Tries the iPhone's buying code against Apple's practice store on a simulated iPhone. No Apple account, secrets or money.
+on:
+  pull_request:
+    paths: ['ios/App/App/ShopPlugin.swift', 'tests/iphone-shop/**', '.github/workflows/iphone-shop.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: which xcodegen || brew install xcodegen
+      - name: Try buying
+        working-directory: tests/iphone-shop
+        run: |
+          set -o pipefail
+          xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devices available | grep -E "^--|iPhone" | head -40
+          xcodegen generate
+          xcodebuild build-for-testing -project ShopTest.xcodeproj -scheme Host -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd 2>&1 | grep -E "error:|BUILD|FAILED" | cut -c1-400
+          # GitHub's simulated iPhones sometimes never start. Give each one 11 minutes, then try another.
+          for n in 0 1; do
+            UDID=$(xcrun simctl list devices available -j | jq -r "[.devices | to_entries[] | select(.key | contains(\"iOS\")) | .value[] | select(.name | startswith(\"iPhone\"))][$n].udid")
+            xcrun simctl list devices | grep "$UDID" || true
+            perl -e 'alarm 540; exec @ARGV' xcodebuild test-without-building -project ShopTest.xcodeproj -scheme Host -derivedDataPath /tmp/dd -destination "id=$UDID" -only-testing:ShopTests/ShopTests/testAWarmUp -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 > /tmp/warm.log 2>&1 || true
+            grep -E "SHOP|Test Case" /tmp/warm.log || { echo "Simulated iPhone $n never started"; xcrun simctl shutdown all || true; continue; }
+            code=0
+            perl -e 'alarm 420; exec @ARGV' xcodebuild test-without-building -project ShopTest.xcodeproj -scheme Host -derivedDataPath /tmp/dd -destination "id=$UDID" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -maximum-test-execution-time-allowance 240 > /tmp/test.log 2>&1 || code=$?
+            grep -E "error:|Test Case|SHOP|TEST |XCTAssert|failed" /tmp/test.log | cut -c1-1500 || true
+            if grep -q "Test Case.*started" /tmp/test.log; then exit $code; fi
+            echo "Simulated iPhone $n never started"; xcrun simctl shutdown all || true
+          done
+          exit 1

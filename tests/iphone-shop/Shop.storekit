@@ -1,0 +1,106 @@
+{
+ "identifier": "5C0B0001",
+ "nonRenewingSubscriptions": [],
+ "products": [
+  {
+   "displayPrice": "4.99",
+   "familyShareable": false,
+   "internalID": "5C0B0100",
+   "localizations": [
+    {
+     "description": "Full game",
+     "displayName": "Full game",
+     "locale": "en_GB"
+    }
+   ],
+   "productID": "full_game",
+   "referenceName": "Full game",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.00",
+   "familyShareable": false,
+   "internalID": "5C0B0101",
+   "localizations": [
+    {
+     "description": "Road gang",
+     "displayName": "Road gang",
+     "locale": "en_GB"
+    }
+   ],
+   "productID": "army_road_gang",
+   "referenceName": "Road gang",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.00",
+   "familyShareable": false,
+   "internalID": "5C0B0102",
+   "localizations": [
+    {
+     "description": "Scrap orcs",
+     "displayName": "Scrap orcs",
+     "locale": "en_GB"
+    }
+   ],
+   "productID": "army_scrap_orcs",
+   "referenceName": "Scrap orcs",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.00",
+   "familyShareable": false,
+   "internalID": "5C0B0103",
+   "localizations": [
+    {
+     "description": "Knights",
+     "displayName": "Knights",
+     "locale": "en_GB"
+    }
+   ],
+   "productID": "army_knights",
+   "referenceName": "Knights",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.00",
+   "familyShareable": false,
+   "internalID": "5C0B0104",
+   "localizations": [
+    {
+     "description": "Ghosts",
+     "displayName": "Ghosts",
+     "locale": "en_GB"
+    }
+   ],
+   "productID": "army_ghosts",
+   "referenceName": "Ghosts",
+   "type": "NonConsumable"
+  },
+  {
+   "displayPrice": "1.00",
+   "familyShareable": false,
+   "internalID": "5C0B0105",
+   "localizations": [
+    {
+     "description": "Pumpkins",
+     "displayName": "Pumpkins",
+     "locale": "en_GB"
+    }
+   ],
+   "productID": "army_pumpkins",
+   "referenceName": "Pumpkins",
+   "type": "NonConsumable"
+  }
+ ],
+ "settings": {
+  "_locale": "en_GB",
+  "_storefront": "GBR",
+  "_failTransactionsEnabled": false
+ },
+ "subscriptionGroups": [],
+ "version": {
+  "major": 4,
+  "minor": 0
+ }
+}
