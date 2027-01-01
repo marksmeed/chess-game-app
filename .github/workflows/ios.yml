@@ -21,6 +21,9 @@ jobs:
       - name: Make a light copy for the simulator
         if: ${{ inputs.what == 'simulator' }}
         run: bash scripts/simulator-test.sh lighten
+      # Test builds get everything and show no shop. An open build must never be submitted to the App Store for sale.
+      - name: Open the full game for testers
+        run: if [ -f scripts/edition.mjs ]; then node scripts/edition.mjs open; else echo "No locked edition yet"; fi
       - run: npx cap sync ios
       - name: Build for the simulator
         if: ${{ inputs.what == 'simulator' }}
