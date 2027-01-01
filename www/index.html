@@ -68,6 +68,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}#godaily i{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:9px;background:#221033;color:#ffe03a}
 #s-pause h2,#s-shop h3,.full h3{outline:0}#s-shop h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:6px 0 0}
 #s-shop,#s-ach,#s-modes{top:0;border:0;border-radius:0;height:100%}#shopnote:empty{display:none}#shopnote{font-size:18px;padding:8px 12px;border-radius:12px;background:#221033;color:#fff;outline:0}
+#model em{display:inline-block;margin-top:5px;padding:1px 9px;border:2px solid #170826;border-radius:9px;background:#221033;color:#fff;font:inherit;font-size:16px}#model em.try{background:#8dff5a;color:#221033}#freeweek{text-align:center}#worlds .shut{opacity:.6}#s-shop button:disabled{opacity:.55}
 .note{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px}body[data-w="2"] .note{border-color:#effff5}
 .full{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
 #armies{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -85,7 +86,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 #s-scene{gap:8px;min-height:212px}#scwho{align-self:flex-start;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;padding:3px 12px;border-radius:10px 6px 12px 7px;background:#ffc21f;color:#221033}#scwho:empty{visibility:hidden}#scwho[data-who=mate]{background:#e0342c;color:#fff}#scwho[data-who=clive]{background:#2a3550;color:#fff}#scsay{font-size:21px;line-height:1.35;min-height:3.9em;flex:1}#s-scene .row{grid-template-columns:2fr 1fr;grid-auto-columns:auto}#s-scene .row button{min-height:52px}
 .brief{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.brief dt{color:var(--dim);font-size:17px}.brief dd{margin:0}.brief .wide{grid-column:1/-1}#dns,.brief.sec{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px;display:block}.brief.sec dd{font-size:18px}
 #s-les{top:0;border:0;border-radius:0;height:100%}.panel .tvtip{background:#fff;border:2.5px dashed #170826;border-radius:14px;padding:8px 12px}.tvtip b{display:block}.panel .tvtip[hidden]{display:none}#lesl .lsec h3{margin:10px 0 0;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive}#lesl{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #lesl button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:5px 12px}#lesl i,#lesl em{font-style:normal}#lesl i{font-size:20px;text-align:center}#lesl em{font-size:16px}#lesl .main{font-size:18px}
-.panel .nav{display:flex;flex-wrap:wrap;gap:8px 6px}.panel .nav button{flex:1 1 30%;width:auto;padding-inline:3px}.panel .nav button:is(#goles,#gowatch,#goshop){flex-basis:20%}.panel .nav #godaily{flex:1.6 1 27%}#godaily i{margin-left:4px;padding-inline:5px}.lesson #tip{min-height:5.2em}
+.panel .nav{display:flex;flex-wrap:wrap;gap:8px 6px}.panel .nav button{flex:1 1 30%;width:auto;padding-inline:3px}.panel .nav button:is(#goles,#gowatch,#goshop){flex-basis:20%}.panel .nav #godaily{flex:1.6 1 27%}#godaily i{margin-left:4px;padding-inline:5px}.lesson #tip{min-height:5.2em}#lesnav[hidden]{display:none}#lesnav button{flex:1 1 28%;min-height:44px;padding-block:5px;font-size:18px}#lesnav button:disabled{opacity:.45}.bigtext #lesa{display:none}.bigtext #acts,.bigtext #lesnav{margin-top:7px}
 #bar,#cog{display:none}body{--bar0:calc(66px + env(safe-area-inset-bottom,0px));--bar:var(--bar0)}
 .tabbed:not(.titled) #bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;min-height:var(--bar0);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));background:#221033}
 #bar button{flex:1;max-width:150px;min-height:0;padding:3px 2px;background:none;border:0;box-shadow:none;border-radius:14px;color:#eadcff;font-size:16px;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:2px}#bar button[aria-current]{background:var(--card);color:#221033}
@@ -119,7 +120,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 <div role="status" id="toastbox"><p id="toast" hidden><span>★ <i id="toastk" style="font-style:normal">Achievement</i></span><b id="toastt"></b></p></div>
 <div id="clk" aria-hidden="true" hidden><b></b><i></i></div><footer><div class="card"><button id="askb" aria-label="How this game works" hidden>?</button><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
  <p id="xline" hidden></p>
- <div class="acts" id="acts"><button id="cs1" hidden></button><button id="cs2" hidden></button><button id="cs3" hidden></button><button id="les1" hidden>Next</button><button id="les2" hidden>Skip</button><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="spb" hidden></button><button id="tkb" aria-pressed="false" hidden></button><button id="markb" hidden>Show my marked piece</button><button id="trk" aria-pressed="false" hidden></button><button id="misb" hidden></button><button id="undo">Undo</button><button id="replay" hidden aria-label="Replay the last move">Replay</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div></footer>
+ <div class="acts" id="acts"><button id="cs1" hidden></button><button id="cs2" hidden></button><button id="cs3" hidden></button><button id="les1" hidden>Next</button><button id="les2" hidden>Skip</button><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="spb" hidden></button><button id="tkb" aria-pressed="false" hidden></button><button id="markb" hidden>Show my marked piece</button><button id="trk" aria-pressed="false" hidden></button><button id="misb" hidden></button><button id="undo">Undo</button><button id="replay" hidden aria-label="Replay the last move">Replay</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div><div class="acts" id="lesnav" hidden><button id="lesb">‹ Back</button><button id="lesa">All lessons</button><button id="lesf">Next ›</button></div></footer>
 
 <section class="panel" id="s-home" aria-label="Main menu" hidden>
  <button class="main" id="goon"></button><div id="tiles"><button id="gostory"></button><button id="godaily"></button><button id="goai"></button><button id="gopass"></button><button id="gocase2"></button></div>
@@ -143,7 +144,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
  <button class="sw" id="optb" role="switch" aria-checked="false" hidden><div><b id="optn"></b><span id="optt"></span></div></button>
  <p id="matchnote" hidden>No wormholes on the odd-shaped boards.</p>
- <p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
+ <p id="freeweek" hidden></p><p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
 </section>
 <section class="panel" id="s-friend" aria-labelledby="frt" hidden>
  <div class="head"><button id="frback">Back</button><h2 id="frt" tabindex="-1">Play a friend</h2></div><p id="frn" role="status"></p>
@@ -261,11 +262,12 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 </section>
 <section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
  <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Armies and shop</h2></div>
- <p class="note"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
+ <p class="note" id="shopsay"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
  <p id="shopnote" role="status" tabindex="-1"></p>
- <div class="full"><div><h3>Full game</h3><p>Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
+ <div class="full"><div><h3>Full game</h3><p id="shopfullp">Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
  <h3>Armies</h3><p>Add-ons, bought one at a time. Each has its own figures and its own silly ways to win a fight.</p>
  <ul id="armies"></ul>
+ <button id="shoprestore" hidden>Bought it before? Get it back</button>
  <button id="shopclear">Start the shop again</button>
 </section>
 <section class="panel" id="s-les" aria-labelledby="lesh" hidden>
@@ -311,6 +313,8 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 
 <script src="rules.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="lib/edition.js"></script>
+<script src="lib/shop.js"></script>
 <script src="game.js"></script>
 <script src="lib/app.js"></script>
 </body></html>

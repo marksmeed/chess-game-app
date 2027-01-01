@@ -13,7 +13,7 @@ swap('the title', /<title>[^<]*<\/title>/, `<title>${appName}</title>`);
 swap('the viewport tag', /<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
 swap('the web fonts', /<link[^>]*fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="lib/fonts.css">');
 swap('three.js', /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/, 'lib/three.min.js');
-swap('the end of <body>', /<script src="game\.js"><\/script>/, '<script src="game.js"></script>\n<script src="lib/app.js"></script>');
+swap('the end of <body>', /<script src="game\.js"><\/script>/, '<script src="lib/edition.js"></script>\n<script src="lib/shop.js"></script>\n<script src="game.js"></script>\n<script src="lib/app.js"></script>');
 swap('the end of <head>', /<\/head>/, '<link rel="stylesheet" href="lib/app.css">\n</head>');
 html = html.replace(/<meta name="claude:[^>]*>\n?/g, '');
 const js = await readFile(join(src, 'game.js'), 'utf8'), rules = await readFile(join(src, 'rules.js'), 'utf8');
@@ -36,6 +36,10 @@ await cp(join(root, 'scripts/app.css'), join(www, 'lib/app.css'));
 for (const f of ['title.css', 'title.webp']) await cp(join(src, f), join(www, f)); // the first screen
 await cp(join(src, 'challenges.json'), join(www, 'challenges.json')); // without it the Puzzles page hides itself
 await cp(join(root, 'scripts/app.js'), join(www, 'lib/app.js'));
+await cp(join(root, 'scripts/shop.js'), join(www, 'lib/shop.js'));
+if (!js.includes('window.quirkyStore')) throw new Error('This copy of the game has no locks in it, so the public version would give everything away. Run story-src/paid/patch.js on it.');
+process.argv[2] = 'public';
+await import('./edition.mjs'); // back to the locked, public edition
 let css = '';
 for (const [family, pkg] of [['Patrick Hand', 'patrick-hand'], ['Permanent Marker', 'permanent-marker']]) {
   for (const set of ['latin-ext', 'latin']) {

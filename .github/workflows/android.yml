@@ -22,9 +22,13 @@ jobs:
         run: |
           set -e
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleDebug
+          ./gradlew --no-daemon bundleRelease
           mkdir -p ../build/android && cp app/build/outputs/bundle/release/app-release.aab ../build/android/unsigned.aab
+          (cd .. && node scripts/check-public.mjs build/android/unsigned.aab)
           ./gradlew --no-daemon assembleRelease -PtestSign
+          (cd .. && node scripts/edition.mjs open && npx cap sync android)
+          ./gradlew --no-daemon assembleDebug
+          (cd .. && node scripts/edition.mjs public && npx cap sync android)
           cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk ../build/android/
           ls -l ../build/android
       - uses: actions/upload-artifact@v4
