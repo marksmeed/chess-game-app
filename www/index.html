@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Quirky Chess</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="lib/fonts.css">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -57,7 +57,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 #ideat{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;color:#221033;background:#fff;border:2.5px solid #170826;border-radius:12px;padding:10px;resize:vertical;min-height:110px;user-select:text;-webkit-user-select:text}#ideat:focus-visible{outline:3px solid var(--hot);outline-offset:2px}#ideasay:empty{display:none}#ideasay{overflow-wrap:anywhere}
 .panel>*{flex:none}body[data-screen="idea"] :is(#menu,#where){visibility:hidden}
 .lab{font-size:17px;margin:4px 0 5px;color:var(--dim)}
-.panel .sw{display:flex;align-items:center;gap:12px;text-align:left;padding:7px 12px}.sw>div{flex:1}.sw::after{content:"Off";flex:none;width:58px;padding:5px 0;text-align:center;border-radius:14px;border:2px solid #221033;background:#fff;color:#221033}.sw[aria-checked=true]::after{content:"On \2713";background:#221033;color:#fff}
+.panel .sw{display:flex;align-items:center;gap:12px;text-align:left;padding:7px 12px}.sw>div{flex:1}.sw::after{content:var(--off,"Off");flex:none;width:58px;padding:5px 0;text-align:center;border-radius:14px;border:2px solid #221033;background:#fff;color:#221033}.sw[aria-checked=true]::after{content:var(--on,"On \2713");background:#221033;color:#fff}
 .head h2{min-width:min-content}.bigtext .crew{grid-template-columns:repeat(3,1fr)}#wide{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:calc(68px + var(--st,env(safe-area-inset-top,0px)));padding:6px 16px}#wide:active{transform:translate(-50%,3px)}body[data-screen="piece"] :is(header,footer){display:none}#pck{color:var(--dim)}#pcm:empty{display:none}canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#probe{position:absolute;visibility:hidden;font-size:20px;line-height:1}.head{flex-wrap:wrap;display:flex;align-items:center;gap:12px}.panel .head button{width:auto;min-width:72px;min-height:44px}
 #s-slides h2{flex:1}#slb{position:relative;width:100%;max-height:44vh;margin:0 auto;border:3px solid #170826;border-radius:12px;overflow:hidden;background:#170826;touch-action:pan-y;user-select:none;-webkit-user-select:none}#slb i,#slb .p{position:absolute;display:block}#slb .s svg{width:100%;height:100%;display:block}#slb .p{transition:left .42s cubic-bezier(.3,1.3,.6,1),top .42s cubic-bezier(.3,1.3,.6,1),opacity .35s,transform .35s}#slb .p img{position:absolute;left:-12%;width:124%;bottom:2%;pointer-events:none}#slb .p .b{left:62%;width:42%;bottom:-3%}#slb .p em{position:absolute;left:-4%;top:-14%;min-width:26px;height:26px;border-radius:13px;background:#ffe03a;color:#221033;border:2.5px solid #170826;font:700 17px/21px system-ui,sans-serif;text-align:center;box-sizing:border-box}#slb .p em.last{background:#ff2d1e;color:#fff}#slb .p u{position:absolute;left:0;right:0;top:8%;text-align:center;text-decoration:none;color:#fff;font:700 26px/1 system-ui,sans-serif}#slb .gone{opacity:0;transform:scale(.3) rotate(40deg)}#slb .new{animation:slnew .4s cubic-bezier(.3,1.5,.6,1)}@keyframes slnew{from{transform:translateY(40%) scale(.3)}}#slb b{position:absolute;z-index:40;transform:translate(-50%,-50%) rotate(-5deg);white-space:nowrap;font:400 28px/1 "Permanent Marker","Marker Felt",cursive;color:#ffe03a;-webkit-text-stroke:6px #170826;paint-order:stroke fill;animation:slpow .25s ease-out}@keyframes slpow{from{transform:translate(-50%,-50%) scale(.3)}}#slb.still *{transition:none;animation:none}#s-slides #slt{font-size:21px;line-height:1.3;min-height:2.6em;margin:10px 0 4px;text-align:center}#sln{display:flex;gap:8px;justify-content:center;margin:0 0 10px}#sln i{width:11px;height:11px;border-radius:50%;border:2px solid #170826;box-sizing:border-box}#sln .on{background:#170826;width:26px;border-radius:6px}#s-slides .row{display:grid;grid-template-columns:1fr 2fr;gap:10px}#s-slides #slm{margin-top:12px}#s-howall{top:0;border:0;border-radius:0;height:100%}#modl{display:grid;gap:8px}.panel #modl button{text-align:left;padding:8px 14px}#modl b{display:block;font-weight:400;font-size:19px}
 .card{position:relative}#askb{float:right;margin:-4px -6px 0 6px;width:44px;height:44px;padding:0;font:400 24px/1 "Permanent Marker","Marker Felt",cursive;border-radius:50%}#askb[hidden]{display:none}
@@ -68,6 +68,7 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.panel .nav button{padding-inline:4px;grid-column:span 2;min-height:46px}#godaily i{font-style:normal;margin-left:6px;padding:1px 7px;border-radius:9px;background:#221033;color:#ffe03a}
 #s-pause h2,#s-shop h3,.full h3{outline:0}#s-shop h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:6px 0 0}
 #s-shop,#s-ach,#s-modes{top:0;border:0;border-radius:0;height:100%}#shopnote:empty{display:none}#shopnote{font-size:18px;padding:8px 12px;border-radius:12px;background:#221033;color:#fff;outline:0}
+#model em{display:inline-block;margin-top:5px;padding:1px 9px;border:2px solid #170826;border-radius:9px;background:#221033;color:#fff;font:inherit;font-size:16px}#model em.try{background:#8dff5a;color:#221033}#freeweek{text-align:center}#worlds .shut{opacity:.6}#s-shop button:disabled{opacity:.55}
 .note{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px}body[data-w="2"] .note{border-color:#effff5}
 .full{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
 #armies{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
@@ -77,12 +78,13 @@ body:is([data-screen="home"],[data-screen="ask"],[data-screen="daily"],[data-scr
 #toast{position:fixed;top:64px;left:0;right:0;margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:6;pointer-events:none;background:#ffe03a;color:#221033;border:2.5px solid #170826;border-radius:18px 9px 20px 10px;padding:8px 18px;text-align:center;box-shadow:0 4px 0 #170826}#toast span{display:block;font-size:16px}#toast b{font:400 21px/1.2 "Permanent Marker","Marker Felt",cursive}
 .panel #modeb{flex:none;display:flex;align-items:center;gap:10px;text-align:left;padding:7px 12px}#modeb>div{flex:1}#modeb i{font-style:normal;font-size:16px}#modeb b{display:block;font-size:20px}#modeb em{font-style:normal;text-decoration:underline;font-size:17px}
 .slim #worlds span{display:none}.panel #mixown{text-align:left;padding:7px 12px}.slim #worlds button{min-height:44px}#s-setup .lab{margin:2px 0 4px}
-#begin{position:sticky;bottom:0;flex:none}#model{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.panel #model button{text-align:left;padding:8px 14px}#model b{font-size:20px}#snz{background:#8dff5a;color:#221033}
+#more{display:contents}#more[hidden]{display:none}.panel #moreb{flex:none;display:flex;align-items:center;gap:10px;text-align:left;padding:5px 12px}#moreb>div{flex:1;min-width:0}#moreb b{display:block;font-weight:400;font-size:18px}#moreb svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}#moreb[aria-expanded=true] svg{transform:rotate(180deg)}#mored,#ovnext span{font-size:16px}#ovnext b{display:block;font-weight:400}
+#modep{flex:none;width:44px;height:44px;text-decoration:none}#modep[hidden]{display:none}#modeb>div{min-width:0}#modep svg,#model svg{display:block;width:44px;height:44px}.panel #model button{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}#model button{position:relative}#model button::before{position:absolute;right:14px;top:8px}#model svg{grid-row:1/9}#model :is(b,span,u){grid-column:2;justify-self:start}#model u{display:flex;flex-wrap:wrap;gap:0 6px;text-decoration:none}#begin{position:sticky;bottom:0;flex:none}#model{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.panel #model button{text-align:left;padding:8px 14px}#model b{font-size:20px}#snz{background:#8dff5a;color:#221033}
 @media(max-height:700px){#modeb span,#worlds span{display:none!important}.panel #modeb{min-height:48px;padding-block:3px}.panel #worlds button{min-height:44px}}
 #s-map,#s-level,#s-den,#s-scene{max-height:72%}#scrap,#denn{margin-left:auto;white-space:nowrap;background:#221033;color:#ffe03a;border-radius:10px;padding:5px 10px}.head h2{flex:0 1 auto}
-#mapl,#denl{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #mapl button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;text-align:left;padding:4px 12px;min-height:46px}.bigtext #mapl button span{grid-column:2}.bigtext .panel #mapl span{grid-column:2}#mapl i{font-style:normal;font-size:20px;text-align:center}.panel #mapl span{margin:0;font-size:16px}.panel #mapl .main{min-height:54px;font-size:18px}.panel #mapl button:disabled,.panel #denl button:disabled{opacity:1;background:#e4dcd2;color:#4b3f57;box-shadow:none}
+#mapc{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:2px 16px 5px;min-width:0;flex:none}#mapc::-webkit-scrollbar{display:none}.panel #mapc button{flex:none;width:auto;min-height:44px;padding:4px 12px;font-size:16px;white-space:nowrap}.panel #mapc .far:not([aria-pressed=true]){background:#e4dcd0}.soon{display:inline-block;background:#221033;color:#ffe03a;border-radius:8px;padding:2px 9px;margin-right:4px}#mapl,#denl{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #mapl button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;text-align:left;padding:4px 12px;min-height:46px}.bigtext #mapl button span{grid-column:2}.bigtext .panel #mapl span{grid-column:2}#mapl i{font-style:normal;font-size:20px;text-align:center}.panel #mapl span{margin:0;font-size:16px}.panel #mapl .main{min-height:54px;font-size:18px}.panel #mapl button:disabled,.panel #denl button:disabled{opacity:1;background:#e4dcd2;color:#4b3f57;box-shadow:none}
 .panel #denl button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:4px 14px;min-height:46px}.panel #denl span{margin:0}
-#s-scene{gap:8px;min-height:212px}#scwho{align-self:flex-start;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;padding:3px 12px;border-radius:10px 6px 12px 7px;background:#ffc21f;color:#221033}#scwho:empty{visibility:hidden}#scwho[data-who=mate]{background:#e0342c;color:#fff}#scwho[data-who=clive]{background:#2a3550;color:#fff}#scsay{font-size:21px;line-height:1.35;min-height:3.9em;flex:1}#s-scene .row{grid-template-columns:2fr 1fr;grid-auto-columns:auto}#s-scene .row button{min-height:52px}
+#s-scene{gap:8px;min-height:212px}.schd{display:flex;justify-content:space-between;align-items:center;gap:10px}.schd button{width:auto;min-height:44px;padding:4px 16px;flex:none}#scwho{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;padding:3px 12px;border-radius:10px 6px 12px 7px;background:#ffc21f;color:#221033}#scwho:empty{visibility:hidden}#scwho[data-who=mate]{background:#e0342c;color:#fff}#scwho[data-who=clive]{background:#2a3550;color:#fff}#scwho[data-who=reg],#scwho[data-who=driver]{background:#16b4e8}#scwho[data-who=grunt],#scwho[data-who=gurgle]{background:#5e8f1f;color:#fff}#scwho[data-who=queen]{background:#a02a78;color:#fff}#scwho[data-who=wobbly]{background:#b98cff}#scwho[data-who=voice],#scwho[data-who=shouty]{background:#111;color:#9dff6a}#scwho[data-who=ghost],#scwho[data-who=ghost2],#scwho[data-who=little],#scwho[data-who=nanny]{background:#bff5e0}#scwho[data-who=pumpkin],#scwho[data-who=pumpkin2],#scwho[data-who=pking]{background:#ff8a2b}#scwho[data-who=mildew]{background:#4a3f8a;color:#fff}#scsay{font-size:21px;line-height:1.35;min-height:3.9em;flex:1}#s-scene .row{grid-template-columns:1.5fr 1fr;grid-auto-columns:auto}#s-scene .row button{min-height:52px}
 .brief{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.brief dt{color:var(--dim);font-size:17px}.brief dd{margin:0}.brief .wide{grid-column:1/-1}#dns,.brief.sec{padding:9px 12px;border:2.5px dashed #221033;border-radius:12px;display:block}.brief.sec dd{font-size:18px}
 #s-les{top:0;border:0;border-radius:0;height:100%}.panel .tvtip{background:#fff;border:2.5px dashed #170826;border-radius:14px;padding:8px 12px}.tvtip b{display:block}.panel .tvtip[hidden]{display:none}#lesl .lsec h3{margin:10px 0 0;font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive}#lesl{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #lesl button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:5px 12px}#lesl i,#lesl em{font-style:normal}#lesl i{font-size:20px;text-align:center}#lesl em{font-size:16px}#lesl .main{font-size:18px}
 .panel .nav{display:flex;flex-wrap:wrap;gap:8px 6px}.panel .nav button{flex:1 1 30%;width:auto;padding-inline:3px}.panel .nav button:is(#goles,#gowatch,#goshop){flex-basis:20%}.panel .nav #godaily{flex:1.6 1 27%}#godaily i{margin-left:4px;padding-inline:5px}.lesson #tip{min-height:5.2em}#lesnav[hidden]{display:none}#lesnav button{flex:1 1 28%;min-height:44px;padding-block:5px;font-size:18px}#lesnav button:disabled{opacity:.45}.bigtext #lesa{display:none}.bigtext #acts,.bigtext #lesnav{margin-top:7px}
@@ -103,7 +105,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 .typed{display:block;width:100%;box-sizing:border-box;font:400 30px/1.2 "Permanent Marker","Marker Felt",cursive;text-align:center;color:#221033;background:#fff;border:2.5px solid #170826;border-radius:14px;padding:8px;user-select:text;-webkit-user-select:text}.typed.caps{text-transform:uppercase;letter-spacing:.06em}#movet{font-size:24px}#palnick{font:inherit;font-size:20px;text-align:left;padding:10px 12px}.typed:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #s-mine{top:0;border:0;border-radius:0;height:100%}#minep{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.panel #minep button{padding:0;min-height:0;overflow:hidden;aspect-ratio:1}.panel #minep button::before{display:none}.panel #minep button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:1px}#minep img{display:block;width:100%;height:100%}#s-mine h3{font:400 20px/1.2 "Permanent Marker","Marker Felt",cursive;margin:8px 0 0}#mineres{display:grid;gap:8px}#mineres[hidden]{display:none}
 #palnick{margin-top:7px}
-#s-cases{top:0;border:0;border-radius:0;height:100%}#casel{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #casel button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:5px 12px}#casel i,#casel em{font-style:normal}#casel i{font-size:20px;text-align:center}#casel em{font-size:16px}#casel .main{font-size:18px}.case #tip{white-space:pre-line;min-height:6.6em}
+#s-cases{top:0;border:0;border-radius:0;height:100%}#casel{list-style:none;margin:0;padding:0;display:grid;gap:7px}.panel #casel button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;text-align:left;padding:5px 12px}#casel i,#casel em{font-style:normal}#casel i{font-size:20px;text-align:center}#casel em{font-size:16px}#casel .main{font-size:18px}#tries{display:flex;align-items:center;gap:8px;margin:0;font-size:17px}#tries[hidden]{display:none}#tries i{display:inline-flex;gap:4px}#tries b,#tries s{width:13px;height:13px;border-radius:50%;border:2px solid #170826;background:#e02020}#tries s{background:none;opacity:.4}#tries.last{color:#b3131b;font-weight:700}#tries.ow{animation:triesow .45s}@keyframes triesow{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){#tries.ow{animation:none}}.case #tip{white-space:pre-line;min-height:6.6em}
 #shaper,#exr{display:grid;grid-template-columns:minmax(82px,auto) 1fr;gap:8px;align-items:center}#shaper[hidden],#exr[hidden]{display:none}.panel #shapeb,.panel #exb{gap:10px;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:4px 12px;min-height:44px}:is(#shapeb,#exb) b{min-width:0}:is(#shapeb,#exb) em{flex:none;font-style:normal;text-decoration:underline}#matchnote,#hst,#bagp{margin:0}#shapel{display:grid;grid-template-columns:1fr 1fr;gap:8px}#shapel button{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px}#shapel button::before{display:none}#shapel svg{width:46px;height:46px;flex:none}#shapel b{display:block;line-height:1.1}#shapel span{display:block;font-size:16px;line-height:1.15}#shapel button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:-2px}#s-shape,#s-extras,#s-bag{max-height:78%}#s-shape .main,#s-extras .main,#s-bag .main{position:sticky;bottom:0}#xline{margin:0 0 6px;padding:3px 12px;background:#221033;color:#fff;border-radius:14px;font-size:16px;line-height:1.25;text-align:center;justify-self:center;width:fit-content;margin-inline:auto}#misb.hot{background:#ffe03a;color:#221033}#bagl{list-style:none;margin:0;padding:0;display:grid;gap:8px}#bagl li{display:flex;gap:8px;align-items:center;background:#fff;color:#221033;border:2.5px solid #170826;border-radius:14px 9px 16px 10px;padding:6px 10px}#bagl li>div{flex:1}#bagl li>div>b,#bagl li span{display:block;font-size:17px;line-height:1.2}#bagl li i{font-style:normal;font-size:16px;opacity:.75}#bagl li span b{display:inline}#bagl .got{background:#e9ffd0}#bagl button{flex:none;min-height:44px;width:auto;padding:0 12px}.sw b{font:inherit}.mon{font-style:normal;font-weight:700}
 :is(#s-army .main,#s-set .main,#begin,#s-shape .main,#s-extras .main,#s-bag .main){box-shadow:0 4px 0 #170826,0 24px 0 13px var(--card)}:is(#lookb,#armyb,#modeb)>:first-child{min-width:0}:is(#lookb,#armyb,#modeb) em{flex:none}.bigtext #shapel{grid-template-columns:1fr}.bigtext #lespg{flex-wrap:wrap;display:flex}.bigtext #lespg button{flex:1 0 auto}.bigtext #hst,.bigtext #s-extras .row{flex-wrap:wrap}.bigtext #s-slides .row{grid-template-columns:1fr 1.4fr}.danger footer .card:not(#radio){padding:7px 11.5px}#slb .p .b.mix{left:34%;width:70%}</style><link rel="stylesheet" href="title.css">
 <link rel="stylesheet" href="lib/app.css">
@@ -117,7 +119,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <div id="radio" class="card" role="group" aria-label="Radio" hidden><div class="dial" aria-hidden="true"><span id="stops"></span><b id="needle"></b></div><p aria-live="polite"><b id="rname"></b><span id="rline"></span></p><div class="row"><button id="rprev">Previous</button><button id="rnext">Next station</button></div><div class="row"><button id="ronoff">Turn off</button><button id="rclose">Close</button></div></div></header>
 <div id="pow" aria-hidden="true"></div><div id="shoutb" aria-hidden="true"><b id="shout"></b></div>
 <div role="status" id="toastbox"><p id="toast" hidden><span>★ <i id="toastk" style="font-style:normal">Achievement</i></span><b id="toastt"></b></p></div>
-<div id="clk" aria-hidden="true" hidden><b></b><i></i></div><footer><div class="card"><button id="askb" aria-label="How this game works" hidden>?</button><p id="msg" aria-live="polite"></p><p id="tip"></p></div>
+<div id="clk" aria-hidden="true" hidden><b></b><i></i></div><footer><div class="card"><button id="askb" aria-label="How this game works" hidden>?</button><p id="msg" aria-live="polite"></p><p id="tries" aria-live="polite" hidden></p><p id="tip"></p></div>
  <p id="xline" hidden></p>
  <div class="acts" id="acts"><button id="cs1" hidden></button><button id="cs2" hidden></button><button id="cs3" hidden></button><button id="les1" hidden>Next</button><button id="les2" hidden>Skip</button><button id="blk" aria-pressed="false" hidden>Block</button><button id="snz" hidden>Sneeze!</button><button id="spb" hidden></button><button id="tkb" aria-pressed="false" hidden></button><button id="markb" hidden>Show my marked piece</button><button id="trk" aria-pressed="false" hidden></button><button id="misb" hidden></button><button id="undo">Undo</button><button id="replay" hidden aria-label="Replay the last move">Replay</button><button id="hint" hidden>Hint</button><button id="stop" hidden>Stop watching</button></div><div class="acts" id="lesnav" hidden><button id="lesb">‹ Back</button><button id="lesa">All lessons</button><button id="lesf">Next ›</button></div></footer>
 
@@ -130,7 +132,10 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <div class="head"><button id="setback">Back</button><h2 id="seth" tabindex="-1"></h2><button id="gowatch">Watch</button></div>
  <p id="setp">Take turns on the same phone. In fog, the board is hidden while you pass it over.</p>
  <div class="row" id="kinds" role="group" aria-label="Kind of chess"><button><b>Classic chess</b><span>Full board, usual rules</span></button><button><b>Quirky chess</b><span>Silly twists, odd rules</span></button></div>
- <button id="modeb"><div><i id="modei">Game</i><b id="moden"></b><span id="moded"></span></div><em>Change</em></button>
+ <button id="modeb"><s id="modep"></s><div><i id="modei">Game</i><b id="moden"></b><span id="moded"></span></div><em>Change</em></button>
+ <div id="levelb"><p class="lab"><label for="strr">Difficulty</label></p><div><b id="strn"></b><input type="range" id="strr" min="1" max="10" step="1"><p id="strw">Matched to how you play</p><button id="strm" hidden>Match me instead</button></div></div>
+ <button id="moreb" aria-expanded="false" aria-controls="more"><div><b>More options</b><span id="mored"></span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+ <div id="more" hidden>
  <div id="armyr"><p class="lab" id="l7">Armies</p><button id="armyb" aria-labelledby="l7 armyn"><b id="armyn"></b><em>Change</em></button></div>
  <div id="lookr"><p class="lab" id="l6">Board</p><button id="lookb" aria-labelledby="l6 lookn"><b id="lookn"></b><em>Change</em></button></div>
  <div id="sizeb"><p class="lab" id="l4">Size</p><div class="row" id="sizes" role="group" aria-labelledby="l4"><button>Small, 6 by 7</button><button>Full, 8 by 8</button></div></div>
@@ -139,11 +144,11 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <div id="secr" hidden><p class="lab" id="l7h">Seconds for each move</p><div class="row" id="secs" role="group" aria-labelledby="l7h"><button>5</button><button>10</button><button>20</button></div></div>
  <div id="mixb"><p class="lab" id="l5">Start</p><div class="row" id="mixs" role="group" aria-labelledby="l5"><button>Proper places</button><button>Shuffled</button></div></div>
  <div id="sideb"><p class="lab" id="l1">You play as</p><div class="row" id="sides" role="group" aria-labelledby="l1"><button></button><button></button></div></div>
- <div id="levelb"><p class="lab"><label for="strr">Difficulty</label></p><div><b id="strn"></b><input type="range" id="strr" min="1" max="10" step="1"><p id="strw">Matched to how you play</p><button id="strm" hidden>Match me instead</button></div></div>
  <button class="sw" id="fogb" role="switch" aria-checked="false"><div>Fog of war<span id="fogt"></span></div></button>
  <button class="sw" id="optb" role="switch" aria-checked="false" hidden><div><b id="optn"></b><span id="optt"></span></div></button>
+ </div>
  <p id="matchnote" hidden>No wormholes on the odd-shaped boards.</p>
- <p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
+ <p id="freeweek" hidden></p><p id="setsay" role="status" hidden></p><button class="main" id="begin">Start the battle</button>
 </section>
 <section class="panel" id="s-friend" aria-labelledby="frt" hidden>
  <div class="head"><button id="frback">Back</button><h2 id="frt" tabindex="-1">Play a friend</h2></div><p id="frn" role="status"></p>
@@ -261,11 +266,12 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 </section>
 <section class="panel" id="s-shop" aria-labelledby="shoph" hidden>
  <div class="head"><button id="shopback">Back</button><h2 id="shoph" tabindex="-1">Armies and shop</h2></div>
- <p class="note"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
+ <p class="note" id="shopsay"><b>This shop is pretend.</b> You can press everything and no money is taken. Nothing here makes you stronger in a match.</p>
  <p id="shopnote" role="status" tabindex="-1"></p>
- <div class="full"><div><h3>Full game</h3><p>Unlocks every game mode and the whole story. The first 20 story levels are free.</p></div><div id="shopfull"></div></div>
+ <div class="full"><div><h3>Full game</h3><p id="shopfullp">Unlocks every game mode, and all 32 story levels that are ready to play. The first 20 are free.</p></div><div id="shopfull"></div></div>
  <h3>Armies</h3><p>Add-ons, bought one at a time. Each has its own figures and its own silly ways to win a fight.</p>
  <ul id="armies"></ul>
+ <button id="shoprestore" hidden>Bought it before? Get it back</button>
  <button id="shopclear">Start the shop again</button>
 </section>
 <section class="panel" id="s-les" aria-labelledby="lesh" hidden>
@@ -281,15 +287,15 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
 </section>
 <section class="panel" id="s-over" aria-labelledby="overh" hidden>
  <h2 id="overh" tabindex="-1"></h2><p id="overp"></p><p id="ovtip" class="tvtip" hidden><b>Trevor’s tip</b> <span></span></p>
- <button class="main" id="again">Play again</button><div class="row"><button id="change">Change set-up</button><button id="tomenu">Main menu</button></div><button id="ovback" hidden>Look back with Trevor</button><button id="ovshare" hidden>Share it</button>
+ <button class="main" id="again">Play again</button><button id="ovnext" hidden></button><div class="row"><button id="change">Change set-up</button><button id="tomenu">Main menu</button></div><button id="ovback" hidden>Look back with Trevor</button><button id="ovshare" hidden>Share it</button>
 </section>
 <section class="panel" id="s-map" aria-labelledby="maph" hidden>
- <div class="head"><button id="mapback">Back</button><h2 id="maph" tabindex="-1">1. The Bunker</h2><b id="scrap"></b></div>
- <ol id="mapl"></ol><p id="mapn"></p><button id="goden">Do up the bunker</button>
+ <div class="head"><button id="mapback">Menu</button><h2 id="maph" tabindex="-1">1. The Bunker</h2><b id="scrap"></b></div>
+ <div id="mapc" role="group" aria-label="Chapter"></div><ol id="mapl"></ol><p id="mapn"></p><button id="goden">Do up the bunker</button>
 </section>
 <section class="panel" id="s-ask" aria-labelledby="askh" hidden>
- <h2 id="askh" tabindex="-1">How well do you play chess?</h2><p>So the computer gives you a good game. It keeps adjusting as you play.</p>
- <button class="big" id="askno"><b>I’m new to it</b><span id="asknew"></span></button><button class="big" id="askyes"><b>I know the moves</b><span>A friendly game, not too tricky</span></button><button class="big" id="asklot"><b>I play a lot</b><span>Go on, make it hard</span></button><button id="askskip">Skip</button>
+ <h2 id="askh" tabindex="-1">Do you want to learn, or do you want to play?</h2>
+ <button class="big" id="askno"><b>Teach me chess</b><span>Trevor shows you, one idea at a time</span></button><button class="big" id="askyes"><b>Let me play!</b><span>Go to the menu and pick a game</span></button>
 </section>
 <section class="panel" id="s-level" aria-labelledby="lvh" hidden>
  <div class="head"><button id="lvback">Back</button><h2 id="lvh" tabindex="-1"></h2></div><p id="lvd"></p>
@@ -297,7 +303,7 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <button class="main" id="lvgo">Play</button><button id="lvles" hidden></button><button id="lvscene" hidden>Watch the scene again</button>
 </section>
 <section class="panel" id="s-scene" aria-label="Story scene" hidden>
- <b id="scwho"></b><p id="scsay" aria-live="polite"></p><div class="row"><button class="main" id="scnext">Next</button><button id="scskip">Skip</button></div>
+ <div class="schd"><b id="scwho"></b><button id="scmenu">Menu</button></div><p id="scsay" aria-live="polite"></p><div class="row"><button class="main" id="scnext">Next</button><button id="scskip">Skip this bit</button></div>
 </section>
 <section class="panel" id="s-den" aria-labelledby="denh" hidden>
  <div class="head"><button id="denback">Back</button><h2 id="denh" tabindex="-1">Your bunker</h2><b id="denn"></b></div><p id="densay" role="status"></p><ul id="denl"></ul>
@@ -309,8 +315,39 @@ body:is([data-screen="friend"],[data-screen="pal"],[data-screen="code"],[data-sc
  <h2 id="handh" tabindex="-1"></h2><p id="handp"></p><button class="main" id="handgo"></button>
 </section>
 
+<script>/* Languages. English is the game itself; every other language is a file in lang/, loaded before the game starts.
+   tr$(english, ...values) gives the words in the player's language, or the English if there is no translation yet.
+   In a translation: {0} a value, {0:le} a value with its little word (le/la/l'/les), {0~a|b|c|d} words that agree with it
+   (masculine|feminine|masc. plural|fem. plural, or the order in the pack's "kinds"), {0#one|many} by number, {0?yes|no} if there is a value or not. */
+(()=>{const ALL={"de":"Deutsch","es":"Español","fr":"Français","it":"Italiano","pt-BR":"Português"},KEY='quirky-chess-lang';let P=null,want='';
+try{want=localStorage.getItem(KEY)||''}catch(e){}
+if(want!=='en'&&!ALL[want])want=(navigator.languages||[navigator.language||'']).map(l=>String(l).toLowerCase()).map(l=>l.startsWith('en')?'en':Object.keys(ALL).find(k=>k.toLowerCase()===l)||Object.keys(ALL).find(k=>k.slice(0,2)===l.slice(0,2))).find(Boolean)||'en';
+const low1=s=>s.charAt(0).toLowerCase()+s.slice(1),up1=s=>s.charAt(0).toUpperCase()+s.slice(1),
+ kind=s=>{const w=String(s).toLowerCase();return(P.nouns[w]||P.nouns[w.replace(P.bare,'')]||'').replace('z','')},
+ // German keeps its capitals: the game lower-cases names in the middle of a sentence, this puts them back
+ cased=v=>{if(!P||!P.proper||typeof v!=='string'||v.charAt(0)!==v.charAt(0).toLowerCase())return v;const g=s=>P.proper[s.toLowerCase()]??s,s=g(v);return s===v?v.split(/( und )/).map(g).join(''):s},
+ // the little word and its noun; a kind ending in z is for Italian words that take lo/gli
+ little=(o,v)=>{const l=v.toLowerCase(),g=P.nouns[l];if(!g)return v;const own=P.alt?.[l]?.[o];if(own)return own;const f=P.forms[o],b=g.replace('z','');return((P.vowel.test(l)&&b.length<2?f[b+'v']:undefined)??f[g]??f[b])+(P.proper?.[l]??low1(v))};
+const fill=(k,a)=>k.replace(/\{(\d+)(?:([:~#?])([^{}]*))?\}/g,(x,i,op,o,at,all)=>{const v=cased(a[i]);if(!op)return P?.mid&&typeof v==='string'&&v.startsWith(P.mid)&&at&&!/[.!?:\n\u201c]\s*$/.test(all.slice(0,at))?low1(v):v; // "The other Nigel" loses its big letter inside a sentence
+ 
+ if(op===':'){const s=little(low1(o),String(v));return o[0]<'a'?up1(s):s}
+ const L=o.split('|');if(op==='~')return L[Math.max(0,(P.kinds||['m','f','mp','fp']).indexOf(kind(v)))]??L[0];
+ if(op==='#')return L[new Intl.PluralRules(want).select(+v)==='one'?0:L.length-1];return v?L[0]:L[1]??''});
+window.tr$=(k,...a)=>{const t=P&&P.words[k];const s=t??k.split('##')[0];return a.length?fill(s,a):s};
+window.langs$={list:{en:'English',...ALL},get now(){return P?want:'en'},set(l){try{localStorage.setItem(KEY,l)}catch(e){}location.reload()},
+ pack(p){P=p;if(p.caps)P.proper=Object.fromEntries(p.caps.map(w=>[w.toLowerCase(),w]));P.bare=new RegExp(p.bare||'^$','i');P.vowel=new RegExp(p.vowel||'^$','i');document.documentElement.lang=want;for(const[a,b]of[['--on','switch on'],['--off','switch off']])if(P.words[b])document.documentElement.style.setProperty(a,JSON.stringify(P.words[b]));walk(document.body)}};
+// the words already in the page
+const INL=/^(B|I|EM|STRONG|BR|U)$/,put=s=>{const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),t=P.words[m[2].replace(/&nbsp;/g,'\u00a0').replace(/&amp;/g,'&')];return t===undefined?null:m[1]+t+m[3]};
+function walk(el){for(const a of['aria-label','title','alt','placeholder'])if(el.hasAttribute(a)){const t=put(el.getAttribute(a));if(t!==null)el.setAttribute(a,t)}
+ if(/^(SCRIPT|STYLE|H1)$/.test(el.tagName))return;let run=[];
+ const end=()=>{if(!run.length)return;const s=run.map(n=>n.outerHTML||n.data.replace(/&/g,'&amp;')).join(''),t=s.trim()?put(s):null;
+  if(t!==null){const b=document.createElement('template');b.innerHTML=t;run[0].before(b.content);run.forEach(n=>n.remove())}
+  else for(const n of run)if(n.nodeType===1)walk(n);else{const u=n.data.trim()?put(n.data):null;if(u!==null)n.data=u}run=[]};
+ for(const n of[...el.childNodes])if(n.nodeType===3||n.nodeType===1&&INL.test(n.tagName)&&!n.attributes.length)run.push(n);else{end();if(n.nodeType===1)walk(n)}end()}
+if(want!=='en')document.write(`<script src="lang/${want}.js"><\/script>`)})();</script>
 <script src="rules.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="lib/sound.js"></script>
 <script src="game.js"></script>
 <script src="lib/app.js"></script>
 </body></html>

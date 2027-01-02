@@ -1,6 +1,7 @@
 // Plays the debug build on a connected Android phone or emulator, through the app's own web view.
 import { _android } from 'playwright-core';
 import { readFile, mkdir } from 'node:fs/promises';
+import { newer } from './newer.mjs';
 const out = 'build/results'; await mkdir(out, { recursive: true });
 const { appId } = JSON.parse(await readFile('capacitor.config.json', 'utf8'));
 const fails = [], ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) fails.push(n); };
@@ -28,7 +29,7 @@ const w = (await sh('wm size')).match(/(\d+)x(\d+)/g).pop().split('x').map(Numbe
 let taps = 0, begun = false; while (!begun && taps < 3) { taps++; await sh(`input tap ${w[0] / 2} ${w[1] / 2}`); begun = await until(() => document.getElementById('title').hidden, null, 20000); }
 ok('a finger tap starts the game', begun, `after ${taps} tap${taps > 1 ? 's' : ''}`);
 if (!begun) { console.log('stopping here: nothing else can be checked behind the title screen'); process.exit(1); } await wait(3000);
-ok('a new player is asked if they know chess', await screen() === 'ask', await screen()); await shot('1b-question');
+ok('a new player is asked whether to learn or play', await screen() === 'ask', await screen()); await shot('1b-question');
 await back(); ok('Back from the question goes to the menu', await screen() === 'home', await screen()); await wait(3000); await shot('2-menu');
 ok('the menu bar is clear of the navigation bar', await pg.evaluate(() => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;padding-bottom:env(safe-area-inset-bottom)'; document.body.append(p); const b = parseFloat(getComputedStyle(p).paddingBottom); p.remove(); const t = [...document.querySelectorAll('#bar button')].filter(x => x.offsetParent); return t.length >= 3 && t.every(x => x.getBoundingClientRect().bottom <= innerHeight - b + 1); }));
 const online = await pg.evaluate(() => { const said = [], look = n => { const t = [...document.querySelectorAll('.panel, header, footer, #bar')].filter(x => x.offsetParent !== null || x.getClientRects().length).map(x => x.innerText).join(' '); if (/online|invite|friend code|play.*link/i.test(t)) said.push(n); }; const go = id => document.getElementById(id).click();
@@ -44,12 +45,12 @@ await press('#gostory'); await shot('3-story'); await memory('in the story'); co
 ok('the story opens', !['home', ''].includes(inStory), inStory);
 for (let i = 0; i < 4 && await screen() !== 'home'; i++) await back();
 ok('Back leaves the story for the menu', await screen() === 'home', await screen());
-// Lessons: one whose first line is recorded, and one whose first line isn't yet and must show as words
+// Lessons: two whose first lines are recorded
 await pg.evaluate(() => { const v = window.__voice = { asked: [], played: [] }, f = window.fetch, s = AudioBufferSourceNode.prototype.start; window.fetch = (u, ...a) => { const m = /voice\/(\w+)\.mp3/.exec(u); if (m) v.asked.push(m[1]); return f(u, ...a); }; AudioBufferSourceNode.prototype.start = function (...a) { v.played.push(this.buffer ? +this.buffer.duration.toFixed(2) : 0); return s.apply(this, a); }; });
 const lesson = async n => { await press('#goles'); await pg.evaluate(() => { __voice.asked = []; __voice.played = []; }); await press(`#lesl button[data-n="${n}"]`); const words = await until(() => !document.body.dataset.screen && document.getElementById('tip').textContent.length > 15); await wait(8000); return { words, text: await pg.evaluate(() => document.getElementById('tip').textContent), ...await pg.evaluate(() => __voice) }; };
 const leave = async () => { for (let i = 0; i < 6 && await screen() !== 'home'; i++) { const s = await screen(); if (s === 'pause') await press('#quit'); else await back(); } return screen(); };
 const spoken = await lesson(1); await shot('3b-lesson-spoken'); ok('a recorded lesson line shows and is played', spoken.words && spoken.asked.includes('k1a') && spoken.played.some(x => x > 1.5), JSON.stringify(spoken)); ok('a lesson can be left', await leave() === 'home', await screen());
-const silent = await lesson(4); await shot('3c-lesson-words'); ok('a lesson line with no recording shows as words', silent.words && !silent.asked.includes('k4a'), JSON.stringify(silent)); ok('that lesson can be left too', await leave() === 'home', await screen());
+const fourth = await lesson(4); await shot('3c-lesson-queen'); ok('the queen lesson is spoken too', fourth.words && fourth.asked.includes('k4a') && fourth.played.some(x => x > 1.5), JSON.stringify(fourth)); ok('that lesson can be left too', await leave() === 'home', await screen());
 await press('#goai'); await shot('4-setup');
 await press('#armyb'); const inMatch = await screen(); await shot('4a-armies'); await back(); ok('Back closes the armies menu', inMatch === 'match' && await screen() === 'setup', [inMatch, await screen()].join(' > '));
 await press('#armyb'); await press('#mixown'); ok('every army can be picked', await until(() => document.querySelectorAll('[data-army]').length >= 10 && !document.querySelector('[data-army].shut'))); await shot('4b-armies'); await press('#armydone');
@@ -70,6 +71,10 @@ const [mx, my] = await pg.evaluate(() => [innerWidth / 2, innerHeight / 2]), zoo
 const pinch = async () => { await touch('touchStart', [mx - 30, my], [mx + 30, my]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [mx - 30 - i * 10, my], [mx + 30 + i * 10, my]); await wait(120); } await touch('touchEnd'); };
 await pinch(); const inn = await until(zoomed, null, 20000), scale = await pg.evaluate(() => visualViewport.scale); await wait(2500); await shot('6a-pinch');
 ok('pinch zooms the board, not the page', inn && scale === 1, `page scale ${scale}`);
+// A pinch on the words or the buttons must not enlarge the page either: on an iPhone that got stuck
+const [qx, qy] = await pg.evaluate(() => { const r = document.getElementById('tip').getBoundingClientRect(); return [innerWidth / 2, r.top + r.height / 2]; });
+await touch('touchStart', [qx - 30, qy], [qx + 30, qy]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [qx - 30 - i * 10, qy], [qx + 30 + i * 10, qy]); await wait(120); } await touch('touchEnd'); await wait(1500);
+ok('pinching the words does not enlarge the page', await pg.evaluate(() => visualViewport.scale) === 1, `page scale ${await pg.evaluate(() => visualViewport.scale)}`);
 // sent together with their times, because this slow phone would stretch two separate taps too far apart
 await pg.evaluate(() => { window.__ups = []; document.getElementById('c').addEventListener('pointerup', e => window.__ups.push(e.timeStamp)); }); let doubled = false; for (let n = 0; n < 3 && !doubled; n++) { await wait(1000); const t0 = Date.now() / 1000; await Promise.all([['touchStart', 0], ['touchEnd', .05], ['touchStart', .15], ['touchEnd', .2]].map(([type, at]) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: t0 + at, touchPoints: type === 'touchStart' ? [{ x: mx, y: my, id: 0 }] : [] }))); doubled = await until(whole, null, 8000); }
 ok('double tap goes back to the whole board', doubled, 'milliseconds between taps: ' + await pg.evaluate(() => window.__ups.slice(1).map((t, i) => Math.round(t - window.__ups[i])).join(', '))); await wait(3000);
@@ -87,6 +92,7 @@ await sh('input keyevent 3'); await wait(3000);
 await sh(`am force-stop ${appId}`); await wait(2000); await sh(`am start -W -n ${appId}/.MainActivity`); await wait(3000); pg = await open(); pg.on('pageerror', e => errs.push(String(e)));
 await pg.waitForFunction(() => !document.getElementById('load'), null, { timeout: 120000 });
 ok('an unfinished match is kept after closing the app', await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('quirky-chess') || 'null'); return !!(s && s.saved) && /carry on/i.test(document.getElementById('goon').textContent); })); await wait(3000); await shot('7-reopened');
+await newer(pg, { ok, shot, until, screen, wait, press });
 // an email link must go to the phone, not be opened inside the app
 await sh('logcat -c'); await pg.evaluate(() => { const a = document.createElement('a'); a.href = 'mailto:someone@example.com?subject=Test'; a.click(); }); await wait(8000);
 const mail = (await sh('logcat -d')).split('\n').filter(l => /ActivityTaskManager.*START.*mailto/i.test(l)); ok('an email link is handed to the phone', mail.length > 0 && await pg.evaluate(() => !!document.getElementById('title')).catch(() => false), (mail[0] || '').slice(0, 220)); await shot('8-email');

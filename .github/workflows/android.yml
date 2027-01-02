@@ -2,13 +2,13 @@ name: Android app
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['android/**', 'www/**', 'scripts/**', 'tests/android.mjs', 'package*.json', 'capacitor.config.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'www/**', 'scripts/**', 'tests/android.mjs', 'tests/newer.mjs', 'package*.json', 'capacitor.config.json', '.github/workflows/android.yml']
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: test-app, path: build/android/app-release.apk, retention-days: 14 }
       - name: Play it on a simulated Android phone
-        timeout-minutes: 25
+        timeout-minutes: 30
         run: bash scripts/android-test.sh
       - uses: actions/upload-artifact@v4
         if: always()

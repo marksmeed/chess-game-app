@@ -174,6 +174,7 @@ function apply(s,m){if(m.x)return splash(applyTrick(s,m));const n={...s,b:s.b.sl
  n.b[m.l]=p;n.blk[n.turn]=-1;
  if(s.big){n.ep=p.t==='p'&&m.l===m.t&&Math.abs(m.t-m.f)===16?(m.t+m.f)/2:-1;if(m.rf>=0){n.b[m.rt]=n.b[m.rf];n.b[m.rf]=null}for(const q of[m.f,m.t,m.l])if(q===0||q===4||q===7||q===56||q===60||q===63){n.cast=n.cast.slice();if(q===4||q===7)n.cast[2]=0;if(q===4||q===0)n.cast[3]=0;if(q===60||q===63)n.cast[0]=0;if(q===60||q===56)n.cast[1]=0}}
  if(s.pots&&s.pots[x]&&s.pots[x][0]===p.id){n.pots=s.pots.slice();n.pots[x]=null}if(s.air)splash(n);
+ if(s.gate!==undefined&&!x&&p.t==='k'&&m.l===s.gate){n.won=1;n.how='gate'}if(s.hush&&!x&&v&&v.t==='q'){n.won=1;n.how='hush'}
  if(!md)return n;
  if(md==='plague'){for(let q=0;q<n.b.length;q++){const o=n.b[q];if(o&&o.s===x&&o.sick>0&&o.t!=='k')n.b[q]=o.sick>1?{...o,sick:o.sick-1}:null}
   if(m.sn){for(const q of near(m.f))if(n.b[q]&&!n.b[q].sick)n.b[q]={...n.b[q],sick:n.b[q].s===x?4:4};n.quiet=0}
@@ -200,9 +201,9 @@ function verdict(s,seen=[]){const x=s.turn,md=s.md||'';if(s.won)return{win:s.won
  if(lostKings(s)&&md!=='lose'&&!l.length)return{win:1-x,how:'cornered'};if(md==='cops')return l.length?null:{win:1-x,how:'cornered'};
  if(md==='lose')return!l.length?{win:x,how:count(s,x)?'stuckwin':'empty'}:s.quiet>=60?{win:-1,how:'quiet'}:null;
  if(!l.length)return inCheck(s,x)?{win:1-x,how:pit(s,x,kingAt(s,x))?'pit':'mate'}:md==='mate3'?{win:1,how:'held'}:md==='mob'?{win:1-x,how:'cornered'}:{win:-1,how:'stuck'};
- if(md==='mate3'&&s.ply>=5)return{win:1,how:'held'};
+ if(md==='mate3'&&s.ply>=5)return{win:1,how:'held'};if(s.last&&s.ply>=s.last)return{win:0,how:'dawn'};if(s.by&&s.ply>=s.by)return{win:1,how:'woke'};
  if(s.quiet>=(s.shape?60:s.big?md==='normal'?100:60:36))return{win:-1,how:'quiet'};if(md==='pawn'&&!s.b.some(p=>p&&p.t==='p'))return{win:-1,how:'nopawns'};
- const r=s.b.filter(p=>p&&p.t!=='k');if(md!=='mob'&&md!=='maze'&&(!r.length||s.big&&r.length===1&&'nb'.includes(r[0].t)))return{win:-1,how:'bare'};
+ const r=s.b.filter(p=>p&&p.t!=='k');if(md!=='mob'&&md!=='maze'&&s.gate===undefined&&(!r.length||s.big&&r.length===1&&'nb'.includes(r[0].t)))return{win:-1,how:'bare'};
  if((s.big||s.shape)&&seen.length){const k=print(s);if(seen.filter(y=>y===k).length>2)return{win:-1,how:'again'}}return null}
 /* What a position is worth to the side to move, in every mode: material, then what a person would look at.
    Pieces out and active, pawns that can run, a tucked-in king while there are big pieces about and a busy one after, and the board's own dangers. */
@@ -231,6 +232,7 @@ function score(s){const b=s.b,md=s.md;if(md==='cops')return(s.turn?-1:1)*copScor
   if(falls){const k=falls[i];if(k<999){const n=Math.max(0,((k-s.gi)/s.step|0)*4-s.ply%4+Math.max(0,s.wait-s.ply));if(n<16)w-=p.t==='k'?(16-n)*5:VAL[t]*.02*(16-n)*(n<5?1.5:.5)}}
   v+=x===s.turn?w:-w}
  // a lead is worth less the longer nothing happens, so the side that is winning gets on with it
+ if(s.gate!==undefined&&KSQ[0]>=0)v+=(s.turn?1:-1)*16*Math.max(Math.abs((KSQ[0]/BW|0)-(s.gate/BW|0)),Math.abs(KSQ[0]%BW-s.gate%BW));
  if(s.seed&&md!=='maze')v+=(s.turn?-1:1)*yearScore(s);
  return v*(1-.5*s.quiet/restAt(s))}
 const restAt=s=>s.shape?60:s.big?s.md==='normal'?100:60:s.md==='lose'?60:36;
@@ -302,6 +304,7 @@ function strong(s,o){const N=STRENGTHS.length,x=Math.max(1,Math.min(N,+o.str||1)
 const bell=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
 function person(s,P,o){const real=legal(s);if(real.length<2)return real[0]||null;const me=s.turn;if(s.vip)s={...s,vip:s.vip.map((v,x)=>x===me?v:-1)};s=blinkered(s);{const r=real.filter(m=>m.sp!=='fake');if(r.length)real.splice(0,real.length,...r)}
  if(s.md==='maze'){const m=real.find(m=>s.b[m.f].t==='k'&&exits(s).includes(m.l));if(m)return m}
+ if(s.gate!==undefined&&!me){const m=real.find(m=>s.b[m.f].t==='k'&&m.l===s.gate);if(m)return m}
  const v0=o.fog?dimmed(s):s,seen=o.seen||[],back=dither(s,seen),lose=s.md==='lose',rough=P.rough*(lose?.5:1),last=s.b.reduce((n,p)=>n+(p?1:0),0)<9?.6:1;
  // which enemy pieces they have not noticed this turn: pawns are the easiest to see coming, knights and long shots the hardest
  const blind=new Set;for(const p of v0.b)if(p&&p.s!==me&&Math.random()<P.miss*last*({p:.75,k:.6,n:1.15}[p.t]||1))blind.add(p.id);
@@ -312,7 +315,7 @@ function person(s,P,o){const real=legal(s);if(real.length<2)return real[0]||null
   if(!best||w>top){top=w;best=m}}
  return best;
  // the worst the other side can do, as far as this player can see
- function answer(n,q,d,floor){if(n.maul||n.free)return-search(n,1,-1e9,1e9);const rs=moves(n,n.turn);if(!rs.length)return-search(n,1,-1e9,1e9);let a=-1e9,any=false;
+ function answer(n,q,d,floor){if(n.maul||n.free||n.how==='gate'||n.how==='hush')return-search(n,1,-1e9,1e9);const rs=moves(n,n.turn);if(!rs.length)return-search(n,1,-1e9,1e9);let a=-1e9,any=false;
   for(const r of rs){if(r.c>=0&&n.b[r.f]&&blind.has(n.b[r.f].id)&&!(q.c>=0&&r.c===q.l&&Math.random()>P.miss*.4))continue;any=true;const g=prize(n,r);if(g>80000)return-g;const w=g||-search(apply(n,r),d-2,-1e9,-a,2);if(w>a)a=w;if(-a<=floor)return-a}
   if(!any)return-score(n);if(a<-80000&&!lose&&s.md!=='mob'&&s.md!=='maze'&&!s.vip&&!inCheck(n,n.turn))return 0;return-a}}
 /* ---------- Extras: board shapes, army abilities, missions with perks, supply crates and head starts ----------

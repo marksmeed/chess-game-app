@@ -18,7 +18,7 @@ fail=0
 # The Google Play answers say the app reads no files, photos or location, so list what it asks for
 PERMS=$("$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)aapt2" dump permissions build/android/app-release.apk); echo "$PERMS"
 echo "$PERMS" | grep -qiE "STORAGE|MEDIA|LOCATION|CONTACTS|CAMERA" && { echo "FAIL asks for a permission it should not need"; fail=1; } || echo "PASS asks for no storage, photo or location permission"
-timeout 780 node tests/android.mjs || fail=1
+timeout 1080 node tests/android.mjs || fail=1
 # The store version is shrunk and can't be inspected, so just check it opens, takes a tap and stays up.
 ID=$(node -p "require('./capacitor.config.json').appId")
 adb uninstall "$ID" >/dev/null; adb install -r build/android/app-release.apk || fail=1

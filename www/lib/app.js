@@ -21,7 +21,7 @@
     if (!document.getElementById('radio').hidden) press('rclose');
     else if (screen === 'look') press('lookdone');
     else if (screen === 'over') press('tomenu');
-    else if (screen === 'done') press(/map/i.test(document.getElementById('dnre').textContent) ? 'dnre' : 'dngo');
+    else if (screen === 'done') press(document.getElementById('dnre').textContent === (window.tr$ || String)('Back to the map') ? 'dnre' : 'dngo');
     else if (screen !== 'hand') dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); // while passing the phone, Back must not reveal the board
   });
 })();
@@ -39,3 +39,5 @@
 <p>To delete what it has saved, uninstall the game. Questions? Use the contact details on the game’s store page.</p>`;
   done.before(d);
 })();
+// A second guard against the iPhone enlarging the whole page. The board's own pinch uses ordinary touches, so it still works.
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });

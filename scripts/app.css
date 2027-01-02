@@ -1,6 +1,8 @@
 /* App-only fixes: keep the controls clear of the iPhone's camera cut-out and home bar */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* The phone must never enlarge the whole page: on an iPhone it could get stuck like that. The game's own board zoom is separate */
+html{touch-action:pan-x pan-y}
 header{padding-top:calc(10px + var(--st))}
 footer{padding-bottom:calc(12px + var(--sb))}
 #toast{top:calc(64px + var(--st))}

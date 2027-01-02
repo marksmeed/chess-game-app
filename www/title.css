@@ -24,10 +24,9 @@ body:not(.moving) #title span{animation:none}
 @keyframes tbreathe{to{transform:scale(1.022)}}
 @keyframes tflare{0%,30%,100%{opacity:0;transform:scale(.5) rotate(0)}55%{opacity:.85;transform:scale(.95) rotate(12deg)}70%{opacity:.5;transform:scale(.9) rotate(18deg)}}
 @keyframes tblink{0%,4%,100%{opacity:0}.5%,3.5%{opacity:1}}
-/* Our own news: a cardboard notice taped up under the start button. It is a separate button, so it never gets in the way of Tap to start. */
+/* Our own news: a cardboard notice under the start button. It is a separate button, so it never gets in the way of Tap to start. */
 #news{position:fixed;z-index:6;left:50%;bottom:calc(max(14px,2.2vh) + var(--sb,env(safe-area-inset-bottom,0px)));width:min(88vw,370px);margin-left:calc(min(88vw,370px)/-2);min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border:3px solid #170826;border-radius:5px 9px 6px 10px;background:#e3bd84;color:#221033;box-shadow:0 4px 0 #170826;transform:rotate(-1deg);text-align:left;font:400 18px/1.15 "Patrick Hand","Comic Sans MS",cursive;cursor:pointer}
 #news[hidden],body:not(.titled) #news{display:none}
-#news::before{content:"";position:absolute;top:-12px;left:50%;width:58px;height:18px;margin-left:-29px;background:#ffe9a8;opacity:.9;transform:rotate(2deg)}
 #news b{flex:none;font:400 15px/1 "Permanent Marker","Marker Felt",cursive;color:#fff;background:#b3126a;border-radius:6px;padding:7px 8px;transform:rotate(-5deg)}
 #news b:empty{display:none}
 #news i{flex:1;font-style:normal}
