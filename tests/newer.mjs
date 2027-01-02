@@ -25,7 +25,11 @@ export async function newer(pg, { ok, shot, until, screen, wait, press }) {
   await until(() => JSON.parse(localStorage.getItem('quirky-chess')).saved, null, 10000);
   const times = []; let why = '', finished = false;
   for (let i = 0; i < 11 && !why && !finished; i++) {
+    // the match is saved a moment before the computer's piece has finished moving, and the game ignores taps until then: Undo lights up when it is ready
+    if (i) await until(() => !document.getElementById('undo').disabled, null, 15000);
     const t = Date.now(); why = await play(i); if (why) break;
+    // like a person, make the move again if the game did not take it, and say so
+    if (!await until(() => { const v = JSON.parse(localStorage.getItem('quirky-chess')).saved; return !v || v.s.ply > window.__ply; }, null, 6000)) { console.log(`move ${i + 1} was not taken the first time, trying again`); why = await play(i); if (why) break; }
     if (!await until(replied, null, 40000)) { why = `no answer to move ${i + 1}`; break; }
     times.push(((Date.now() - t) / 1000).toFixed(1)); finished = await pg.evaluate(() => !JSON.parse(localStorage.getItem('quirky-chess')).saved); await wait(900);
   }
