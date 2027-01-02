@@ -10,7 +10,7 @@ const { appName } = JSON.parse(await readFile(join(root, 'capacitor.config.json'
 let html = await readFile(join(src, 'index.html'), 'utf8');
 const swap = (what, re, to) => { if (!re.test(html)) throw new Error(`The game's index.html changed: could not find ${what}. Update scripts/refresh.mjs.`); html = html.replace(re, () => to); };
 swap('the title', /<title>[^<]*<\/title>/, `<title>${appName}</title>`);
-swap('the viewport tag', /<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
+swap('the viewport tag', /<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">');
 swap('the web fonts', /<link[^>]*fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="lib/fonts.css">');
 swap('three.js', /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/, 'lib/three.min.js');
 swap('the end of <body>', /<script src="game\.js"><\/script>/, '<script src="lib/sound.js"></script>\n<script src="game.js"></script>\n<script src="lib/app.js"></script>');

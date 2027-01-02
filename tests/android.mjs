@@ -71,6 +71,10 @@ const [mx, my] = await pg.evaluate(() => [innerWidth / 2, innerHeight / 2]), zoo
 const pinch = async () => { await touch('touchStart', [mx - 30, my], [mx + 30, my]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [mx - 30 - i * 10, my], [mx + 30 + i * 10, my]); await wait(120); } await touch('touchEnd'); };
 await pinch(); const inn = await until(zoomed, null, 20000), scale = await pg.evaluate(() => visualViewport.scale); await wait(2500); await shot('6a-pinch');
 ok('pinch zooms the board, not the page', inn && scale === 1, `page scale ${scale}`);
+// A pinch on the words or the buttons must not enlarge the page either: on an iPhone that got stuck
+const [qx, qy] = await pg.evaluate(() => { const r = document.getElementById('tip').getBoundingClientRect(); return [innerWidth / 2, r.top + r.height / 2]; });
+await touch('touchStart', [qx - 30, qy], [qx + 30, qy]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [qx - 30 - i * 10, qy], [qx + 30 + i * 10, qy]); await wait(120); } await touch('touchEnd'); await wait(1500);
+ok('pinching the words does not enlarge the page', await pg.evaluate(() => visualViewport.scale) === 1, `page scale ${await pg.evaluate(() => visualViewport.scale)}`);
 // sent together with their times, because this slow phone would stretch two separate taps too far apart
 await pg.evaluate(() => { window.__ups = []; document.getElementById('c').addEventListener('pointerup', e => window.__ups.push(e.timeStamp)); }); let doubled = false; for (let n = 0; n < 3 && !doubled; n++) { await wait(1000); const t0 = Date.now() / 1000; await Promise.all([['touchStart', 0], ['touchEnd', .05], ['touchStart', .15], ['touchEnd', .2]].map(([type, at]) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: t0 + at, touchPoints: type === 'touchStart' ? [{ x: mx, y: my, id: 0 }] : [] }))); doubled = await until(whole, null, 8000); }
 ok('double tap goes back to the whole board', doubled, 'milliseconds between taps: ' + await pg.evaluate(() => window.__ups.slice(1).map((t, i) => Math.round(t - window.__ups[i])).join(', '))); await wait(3000);

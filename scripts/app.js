@@ -39,3 +39,5 @@
 <p>To delete what it has saved, uninstall the game. Questions? Use the contact details on the game’s store page.</p>`;
   done.before(d);
 })();
+// A second guard against the iPhone enlarging the whole page. The board's own pinch uses ordinary touches, so it still works.
+for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
