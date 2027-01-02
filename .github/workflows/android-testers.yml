@@ -1,0 +1,96 @@
+# Sends the Android game to Google Play's closed test. Started by hand, from main. It can't reach the public version.
+name: Android to testers
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: check = try the Google login and the signing key, change nothing. send = build it and send it to testers
+        type: choice
+        options: [check, send]
+        default: check
+      commit:
+        description: For send, the full commit to build. Its "Android app" test must have passed
+        type: string
+      notes:
+        description: For send, what's new, as testers will read it (500 characters at most)
+        type: string
+permissions: {}
+concurrency: android-testers
+env:
+  # Printed by scripts/google-play/google-setup.sh. Not secret.
+  HELPER: play-uploader@quirky-chess-c3608b24.iam.gserviceaccount.com
+  LOGIN: projects/664360017598/locations/global/workloadIdentityPools/github/providers/chess
+jobs:
+  build:
+    if: ${{ inputs.what == 'send' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Has this commit passed the simulated phone test?
+        env:
+          COMMIT: ${{ inputs.commit }}
+          NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "Give the full 40-character commit"; exit 1; }
+          [ -n "$NOTES" ] || { echo "Say what's new"; exit 1; }
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?head_sha=$COMMIT&per_page=1" --jq '.workflow_runs[0] | .conclusion // .status // "never run"')
+          echo "Android app test on this commit: $result"; [ "$result" = success ]
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.commit }}', persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Open the full game for testers
+        run: if [ -f scripts/edition.mjs ]; then node scripts/edition.mjs open; else echo "No locked edition yet"; fi
+      - run: npx cap sync android
+      - run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with: { name: unsigned, path: android/app/build/outputs/bundle/release/app-release.aab, retention-days: 3, if-no-files-found: error }
+  # The signing key and the Google login are only here, where nothing from the game's branch is run.
+  google:
+    needs: build
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (inputs.what == 'check' || needs.build.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.what == 'send' }}
+        with: { name: unsigned, path: bundle }
+      - name: Signing key
+        env:
+          UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
+          WHAT: ${{ inputs.what }}
+        run: |
+          if [ "$WHAT" = send ]; then bash scripts/google-play/sign.sh bundle/app-release.aab bundle/signed.aab; else bash scripts/google-play/sign.sh check; fi
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          service_account: ${{ env.HELPER }}
+          workload_identity_provider: ${{ env.LOGIN }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 1200s
+          create_credentials_file: false
+      - name: Google Play
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+          NOTES: ${{ inputs.notes }}
+          WHAT: ${{ inputs.what }}
+        run: node scripts/google-play/send.mjs "$WHAT" bundle/signed.aab
