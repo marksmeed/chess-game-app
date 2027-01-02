@@ -3002,7 +3002,7 @@ function chMake(o){const f=o.side==='b',mv=a=>f?chTurn(a):a.slice(0,4),line=l=>l
  if(stop){d.turns=o.turns;d.threat=o.threat.split(' ').map(mv).filter((x,i)=>i%2===0);d.cost=Object.fromEntries(but.map(a=>[mv(a),(o.cost||{})[a]?mv(o.cost[a]):'none']));d.bad=obj(Object.fromEntries(Object.entries(o.bad||{}).filter(([a])=>!(o.slow||[]).includes(a))),line)}else if(find){d.mates=o.turns||1;d.reply=mv(o.line.split(' ')[1]||'a1a1')}else if(o.kind==='save-piece'){d.soft=1;d.bad=obj(o.bad,v=>mv(v.split(' ')[0]));d.oops=tr$("Ouch! They took one of yours. Have another go.")}
  return{t:tr$("Puzzle {0}",+o.id.slice(3)),k:CHK[o.kind](o),lv:o.level,steps:[d]}}
 const chGot=fetch('challenges.json').then(r=>r.ok?r.json():[]).then(l=>{for(const o of l)if(CHK[o.kind])try{CH.set(1000+ +o.id.slice(3),chMake(o))}catch(e){}}).catch(()=>{}).then(()=>{$('lespg').children[2].hidden=!CH.size});
-function chList(){const l=[...CH].reverse(),d=l.filter(([n])=>set.les.done[n]).length;$('lesn').textContent=tr$("{0} of {1} done. More on the way!",d,l.length);$('lesc').hidden=true;$('gomodes').hidden=true;let now=0;
+function chList(){const l=[...CH],d=l.filter(([n])=>set.les.done[n]).length;$('lesn').textContent=tr$("{0} of {1} done. More on the way!",d,l.length);$('lesc').hidden=true;$('gomodes').hidden=true;let now=0;
  $('lesl').innerHTML=l.map(([n,L])=>{const ok=set.les.done[n],m=!ok&&!now&&(now=1);return`<li><button data-n="${n}" class="${m?'main':''}"><i>${n-1000}</i><b>${L.k}<span>${['',tr$("Gentle"),tr$("Trickier"),tr$("Hard")][L.lv]||''}</span></b><em>${ok?tr$("✓ Done"):m?tr$("Start##button"):''}</em></button></li>`}).join('')}
 /* The second page of the list */
 let lesPage=0;
