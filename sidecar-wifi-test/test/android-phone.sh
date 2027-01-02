@@ -32,7 +32,8 @@ sleep 6; shot 4-joined; wait $J || fail=1
 adb shell dumpsys servicediscovery 2>/dev/null | grep -i -m3 "sidecar-race" || true
 tap "Stop" || fail=1; sleep 1; tap "2. Join from the other phone" || fail=1; sleep 4; shot 5-looking
 adb shell pidof $ID >/dev/null && echo "PASS still running" || { echo "FAIL it stopped"; fail=1; }
-grep -E "FATAL EXCEPTION" -A8 $OUT/logcat.txt && fail=1; grep -iE "Capacitor.*(error|exception)" $OUT/logcat.txt | head
+# Only this app's crashes count: the tool that reads the screen sometimes crashes by itself
+crashed(){ grep -E "FATAL EXCEPTION" -A8 "$1" | grep -A8 "Process: $ID"; }; crashed $OUT/logcat.txt && fail=1; grep -iE "Capacitor.*(error|exception)" $OUT/logcat.txt | head
 which montage >/dev/null || sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
 montage $OUT/[1-9]-*.png -resize 240x -tile 5x -geometry +4+4 -quality 60 $OUT/sheet.jpg; echo SHEET-START; base64 -w 1000 $OUT/sheet.jpg; echo SHEET-END
 adb emu kill >/dev/null 2>&1; exit $fail
