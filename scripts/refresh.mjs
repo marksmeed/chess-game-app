@@ -33,6 +33,8 @@ if (lost.length) throw new Error('The game lists spoken lines with no recording:
 console.log(`${said.length} spoken lines switched on in the game, ${have.length} recordings copied`);
 await cp(join(mod, 'three/build/three.min.js'), join(www, 'lib/three.min.js'));
 await cp(join(root, 'scripts/app.css'), join(www, 'lib/app.css'));
+for (const f of ['title.css', 'title.webp']) await cp(join(src, f), join(www, f)); // the first screen
+await cp(join(src, 'challenges.json'), join(www, 'challenges.json')); // without it the Puzzles page hides itself
 await cp(join(root, 'scripts/app.js'), join(www, 'lib/app.js'));
 let css = '';
 for (const [family, pkg] of [['Patrick Hand', 'patrick-hand'], ['Permanent Marker', 'permanent-marker']]) {

@@ -13,7 +13,7 @@ The browser game, wrapped with Capacitor 9 so it runs as an iPhone and Android a
 - `scripts/refresh.mjs` stops with a message if the game starts loading something from the internet.
 - `scripts/app.css` keeps controls clear of the camera cut-out and home bar.
 - Changed by hand in `ios/`: sound ignores the silent switch (`AppDelegate.swift`), portrait only, iPhone only, icon and launch picture.
-- Builds: `.github/workflows/ios.yml`, started by hand, on GitHub's `xcode-27` Macs. Unticked, it builds for the simulator and saves pictures and logs to the `build-results` branch (replaced each run); no Apple account needed. Ticked, it sends to TestFlight.
+- Builds: `.github/workflows/ios.yml`, started by hand, on GitHub's `xcode-27` Macs. `simulator` takes pictures and saves them and logs to the `build-results` branch (replaced each run). `iphone` compiles for a real iPhone without signing. `testflight` also signs and uploads it, and is the only one that needs the Apple secrets.
 
 - `scripts/app.js` makes Android's Back button work. `scripts/app.css` also hides the pretend shop in both apps.
 

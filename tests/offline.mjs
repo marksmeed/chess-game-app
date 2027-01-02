@@ -26,6 +26,13 @@ try {
   ok('music starts on the first screen, before any tap', await pg.evaluate(() => window.__started > 0 && window.__ac.some(a => a.state === 'running')));
   await pg.screenshot({ path: join(shots, '1-title.png') });
   await pg.click('#title', { force: true }); await pg.waitForTimeout(600);
+  ok('a new player is asked if they know chess', await pg.evaluate(() => document.body.dataset.screen === 'ask')); await pg.screenshot({ path: join(shots, '1b-question.png') });
+  await pg.click('#askskip'); await pg.waitForTimeout(600);
+  const online = await pg.evaluate(() => { const said = [], look = n => { const t = [...document.querySelectorAll('.panel, header, footer, #bar')].filter(x => x.offsetParent !== null || x.getClientRects().length).map(x => x.innerText).join(' '); if (/online|invite|friend code|play.*link/i.test(t)) said.push(n); }; const go = id => document.getElementById(id).click();
+  look('menu'); go('cog'); look('settings'); dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); go('gopass'); look('play a friend'); if (document.body.dataset.screen !== 'setup') said.push('play a friend opens ' + document.body.dataset.screen); dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); if (document.body.dataset.screen !== 'home') said.push('not back on the menu'); return said; }); ok('nothing about playing online shows, as there is no server', !online.length, online.join(', '));
+  await pg.click('#goles'); await pg.waitForTimeout(400); ok('lessons page is below the camera cut-out', await pg.evaluate(() => document.querySelector('#s-les h2').getBoundingClientRect().top >= 59)); await pg.click('#gohome'); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { document.getElementById('godaily').click(); document.getElementById('gocases').click(); }); await pg.waitForTimeout(400); ok('case book is below the camera cut-out', await pg.evaluate(() => document.body.dataset.screen === 'cases' && document.querySelector('#s-cases button').getBoundingClientRect().top >= 59)); await pg.screenshot({ path: join(shots, '2b-cases.png') });
+  await pg.evaluate(() => { for (let i = 0; i < 2; i++) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }); await pg.waitForTimeout(400);
   await pg.screenshot({ path: join(shots, '2-menu.png') });
   ok('hand-drawn fonts loaded from the app', await pg.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').length >= 2; }));
   await pg.evaluate(() => [...document.querySelectorAll('#s-home button')].find(x => /computer/i.test(x.textContent)).click());
@@ -43,6 +50,9 @@ try {
   ok('game is saved on the phone', await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('quirky-chess') || 'null'); return !!(s && s.saved); }));
   await pg.screenshot({ path: join(shots, '4-game.png') });
   ok('sound effects loaded', [...served].filter(x => x.startsWith('/sfx/')).length > 10, [...served].filter(x => x.startsWith('/sfx/')).length + ' files');
+  await pg.evaluate(() => { document.getElementById('goai').click(); document.getElementById('armyb').click(); }); await pg.waitForTimeout(800); await pg.screenshot({ path: join(shots, '3b-armies.png') }); ok('the armies menu opens and has its own-mix button', await pg.evaluate(() => document.body.dataset.screen === 'match' && !!document.getElementById('mixown').offsetParent)); await pg.evaluate(() => document.getElementById('mixown').click()); await pg.waitForTimeout(1500);
+  ok('every army can be picked, as the shop is hidden', await pg.evaluate(() => document.querySelectorAll('[data-army]').length >= 10 && !document.querySelector('[data-army].shut')));
+  ok('the privacy policy is in Settings', await pg.evaluate(() => { const d = document.querySelector('#s-set #privacy'); return !!d && /does not collect/.test(d.textContent) && d.nextElementSibling.classList.contains('main'); }));
   ok('nothing asked for the internet', !outside.length, outside.join(' '));
   ok('no missing files', !missing.length, missing.join(' '));
   ok('no errors', !errs.length, errs.join(' | '));

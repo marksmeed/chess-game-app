@@ -4,9 +4,13 @@ html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-we
 header{padding-top:calc(10px + var(--st))}
 footer{padding-bottom:calc(12px + var(--sb))}
 #toast{top:calc(64px + var(--st))}
-#s-shop,#s-ach,#s-modes,#s-hand{padding-top:calc(16px + var(--st))}
-#s-setup{max-height:calc(100% - var(--st))}
-#s-pause,#s-set,#s-how{top:var(--st);bottom:var(--sb);max-height:calc(100% - 24px - var(--st) - var(--sb));padding-bottom:16px}
-/* The pretend shop stays out of the app until it can really sell things */
-#goshop{display:none!important}
-#s-home .nav button{grid-column:span 3}
+#s-shop,#s-ach,#s-les,#s-cases,#s-modes,#s-hand,#s-howall,#s-mine{padding-top:calc(16px + var(--st))}
+#s-setup,#s-daily,#s-share,#s-army,#s-look,#s-over,#s-done,#s-idea,#s-match{max-height:calc(100% - var(--st))}
+#s-pause,#s-set,#s-how,#s-slides{top:var(--st);bottom:var(--sb);max-height:calc(100% - 24px - var(--st) - var(--sb));padding-bottom:16px}
+/* The pretend shop stays out of the real app until it can really sell things. Only the test app (ID ending .test) shows it */
+html:not(.testapp) #goshop{display:none!important}
+/* The button that stays at the foot of a long sheet: hide the list that would otherwise show in the gap below it */
+:is(#begin,#s-army .main,#s-shape .main,#s-extras .main,#s-bag .main){box-shadow:0 5px 0 #170826,0 calc(26px + var(--sb)) 0 8px var(--card)}
+/* The privacy policy, folded away at the foot of Settings */
+#privacy summary{min-height:48px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}
+#privacy p{margin:0 0 10px;-webkit-user-select:text;user-select:text}

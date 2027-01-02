@@ -41,5 +41,7 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>So you can save a picture of your game to your photos.</string>
 </dict>
 </plist>
