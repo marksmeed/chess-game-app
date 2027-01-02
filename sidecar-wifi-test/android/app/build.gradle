@@ -24,6 +24,8 @@ android {
     }
     buildTypes {
         release {
+            // -PtestSign: the throwaway debug key, only for the simulated phone. The real test copy is signed outside the repository
+            if (project.hasProperty('testSign')) signingConfig = signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

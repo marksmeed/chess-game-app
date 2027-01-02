@@ -17,7 +17,7 @@
   },
   "scripts": {
     "build:android-half": "javac -d build/java lan-link/android/src/main/java/com/collieandhen/lanlink/LanCore.java test/Bridge.java",
-    "build:iphone-half": "swiftc -O -o build/lanswift lan-link/ios/Sources/LanLinkPlugin/LanCore.swift test/swift/main.swift",
+    "build:iphone-half": "mkdir -p build && swiftc -O -o build/lanswift lan-link/ios/Sources/LanLinkPlugin/LanCore.swift test/swift/main.swift",
     "test": "node test/link.test.mjs"
   }
 }
