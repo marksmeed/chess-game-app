@@ -1,0 +1,23 @@
+{
+  "name": "sidecar-wifi-test",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Smallest possible app to prove that an iPhone and an Android can find and talk to each other over Wi-Fi",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "lan-link": "file:lan-link"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  },
+  "scripts": {
+    "build:android-half": "javac -d build/java lan-link/android/src/main/java/com/collieandhen/lanlink/LanCore.java test/Bridge.java",
+    "build:iphone-half": "swiftc -O -o build/lanswift lan-link/ios/Sources/LanLinkPlugin/LanCore.swift test/swift/main.swift",
+    "test": "node test/link.test.mjs"
+  }
+}

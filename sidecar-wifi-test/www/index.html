@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sidecar Test</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1d1430;color:#fff6e4;font:600 18px/1.4 system-ui,sans-serif;overscroll-behavior:none}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 24px) 22px calc(env(safe-area-inset-bottom,0px) + 20px);overflow:auto}
+[hidden]{display:none!important}
+h1{margin:0;font-size:32px;line-height:1.15}p{margin:0}
+button{font:800 21px/1.2 system-ui,sans-serif;min-height:62px;padding:12px 18px;border:0;border-radius:16px;background:#ffb81f;color:#1d1430}
+button.two{background:#4b3a78;color:#fff6e4}button:active{transform:scale(.98)}
+input{font:700 21px system-ui;min-height:58px;min-width:0;flex:1;padding:8px 14px;border-radius:14px;border:3px solid #6d59a6;background:#2a1e48;color:#fff6e4;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:10px}#games{display:flex;flex-direction:column;gap:10px}
+#note{background:#8d2336;padding:14px;border-radius:14px}
+#play{padding:0;gap:0}#field{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top,#bottom{position:absolute;left:16px;right:16px}#top{top:calc(env(safe-area-inset-top,0px) + 14px);pointer-events:none}
+#verdict{font-size:25px;font-weight:800}#bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:10px}#bottom button{flex:1}
+</style></head><body>
+<div class="page" id="menu">
+ <h1>Can your phones talk to each other?</h1>
+ <p>Put both phones on the same Wi-Fi. If a phone asks about your local network or nearby devices, say yes.</p>
+ <p id="note" hidden></p>
+ <button id="host">1. Start on this phone</button>
+ <button id="look" class="two">2. Join from the other phone</button>
+ <div id="games"></div>
+ <p id="wait" hidden>Looking for the other phone...</p>
+ <div id="byhand" hidden><p style="margin-bottom:8px">Nothing showing up? Type the number from the other phone's screen:</p>
+  <div class="row"><input id="addr" inputmode="decimal" autocomplete="off" placeholder="192.168.1.20" aria-label="Number from the other phone"><button id="go" class="two">Join</button></div></div>
+</div>
+<div class="page" id="play" hidden>
+ <canvas id="field"></canvas>
+ <div id="top"><div id="verdict" role="status"></div><div id="nums"></div></div>
+ <div id="bottom"><button id="honk">Honk!</button><button id="stop" class="two">Stop</button></div>
+</div>
+<script src="capacitor.js"></script><script src="link.js"></script><script src="test.js"></script>
+</body></html>

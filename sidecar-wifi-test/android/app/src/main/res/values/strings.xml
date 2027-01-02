@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sidecar Test</string>
+    <string name="title_activity_main">Sidecar Test</string>
+    <string name="package_name">com.collieandhen.sidecartest</string>
+    <string name="custom_url_scheme">com.collieandhen.sidecartest</string>
+</resources>
