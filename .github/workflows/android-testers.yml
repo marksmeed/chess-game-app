@@ -18,8 +18,8 @@ permissions: {}
 concurrency: android-testers
 env:
   # Printed by scripts/google-play/google-setup.sh. Not secret.
-  HELPER: ''
-  LOGIN: ''
+  HELPER: play-uploader@quirky-chess-c3608b24.iam.gserviceaccount.com
+  LOGIN: projects/664360017598/locations/global/workloadIdentityPools/github/providers/chess
 jobs:
   build:
     if: ${{ inputs.what == 'send' }}
