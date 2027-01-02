@@ -17,6 +17,8 @@ window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),500);
 for(const C of [window.WebGLRenderingContext,window.WebGL2RenderingContext])if(C)for(const k of ['clear','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])if(C.prototype[k])C.prototype[k]=()=>{};
 window.addEventListener('error',e=>console.error('PAGE ERROR '+e.message));
 window.addEventListener('unhandledrejection',e=>console.error('PAGE REJECTION '+e.reason));
+// does each kind of sound file load and decode here? "raw" is what the iPhone gives, "game" is what the game gets
+const raw=window.fetch.bind(window);addEventListener('load',()=>setTimeout(async()=>{for(const f of ['music/menu','music/cars','music/orcs','music/graveyard-surf','music/neon-static','music/wasteland-blues','sfx/win','voice/k1a']){let m='SOUND CHECK '+f;try{const r=await raw(f+'.mp3');m+=' raw='+r.status+'/'+r.ok;const g=await fetch(f+'.mp3');m+=' game='+g.status+'/'+g.ok;const b=await new OfflineAudioContext(2,44100,44100).decodeAudioData(await g.arrayBuffer());m+=' seconds='+b.duration.toFixed(1)}catch(e){m+=' FAILED '+e}console.log(m)}},3000));
 setInterval(()=>{const l=document.getElementById('load'),t=document.getElementById('title');console.log('PAGE STATE loading='+!!l+' title='+!!(t&&!t.hidden)+' size='+innerWidth+'x'+innerHeight+' cutout='+getComputedStyle(document.querySelector('header')).paddingTop)},5000);
 </script><style>/* simulator test only */*,*::before,*::after{animation:none!important;transition:none!important}</style>'''
 assert '<head>' in s; open(p,'w').write(s.replace('<head>','<head>'+shim,1))
