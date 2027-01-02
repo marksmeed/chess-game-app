@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: simulator = pictures only. iphone = compile for a real iPhone, unsigned. testflight = send it to TestFlight (needs the Apple secrets)
+        description: simulator = pictures only. simulator-sound = a plain page that says whether the sound files load. iphone = compile for a real iPhone, unsigned. testflight = send it to TestFlight (needs the Apple secrets)
         type: choice
-        options: [simulator, iphone, testflight]
+        options: [simulator, simulator-sound, iphone, testflight]
         default: simulator
 permissions:
   contents: write # simulator results are saved to the build-results branch
@@ -19,21 +19,21 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - name: Make a light copy for the simulator
-        if: ${{ inputs.what == 'simulator' }}
-        run: bash scripts/simulator-test.sh lighten
+        if: ${{ startsWith(inputs.what, 'simulator') }}
+        run: bash scripts/simulator-test.sh ${{ inputs.what == 'simulator-sound' && 'sound' || 'lighten' }}
       # Test builds get everything and show no shop. An open build must never be submitted to the App Store for sale.
       - name: Open the full game for testers
         run: if [ -f scripts/edition.mjs ]; then node scripts/edition.mjs open; else echo "No locked edition yet"; fi
       - run: npx cap sync ios
       - name: Build for the simulator
-        if: ${{ inputs.what == 'simulator' }}
+        if: ${{ startsWith(inputs.what, 'simulator') }}
         timeout-minutes: 10
         run: |
           set -eo pipefail
           mkdir -p build
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build | tee build/xcodebuild.log
       - name: Start a simulated iPhone
-        if: ${{ inputs.what == 'simulator' }}
+        if: ${{ startsWith(inputs.what, 'simulator') }}
         timeout-minutes: 10
         run: |
           set -eo pipefail
@@ -43,11 +43,11 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
       - name: Open the game and take pictures
-        if: ${{ inputs.what == 'simulator' }}
+        if: ${{ startsWith(inputs.what, 'simulator') }}
         timeout-minutes: 9
         run: bash scripts/simulator-test.sh run
       - name: Save the results
-        if: ${{ always() && inputs.what == 'simulator' }}
+        if: ${{ always() && startsWith(inputs.what, 'simulator') }}
         timeout-minutes: 4
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,7 +73,7 @@ jobs:
           exit $bad
       # Unsigned on purpose: a new Apple team has no registered iPhones, so a development profile can't be made. The export below signs it for the App Store.
       - name: Compile for a real iPhone
-        if: ${{ inputs.what != 'simulator' }}
+        if: ${{ !startsWith(inputs.what, 'simulator') }}
         run: |
           set -eo pipefail
           mkdir -p build

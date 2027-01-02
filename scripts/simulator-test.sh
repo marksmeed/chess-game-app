@@ -17,12 +17,21 @@ window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),500);
 for(const C of [window.WebGLRenderingContext,window.WebGL2RenderingContext])if(C)for(const k of ['clear','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])if(C.prototype[k])C.prototype[k]=()=>{};
 window.addEventListener('error',e=>console.error('PAGE ERROR '+e.message));
 window.addEventListener('unhandledrejection',e=>console.error('PAGE REJECTION '+e.reason));
-// does each kind of sound file load and decode here? "raw" is what the iPhone gives, "game" is what the game gets
-const raw=window.fetch.bind(window);addEventListener('load',()=>setTimeout(async()=>{for(const f of ['music/menu','music/cars','music/orcs','music/graveyard-surf','music/neon-static','music/wasteland-blues','sfx/win','voice/k1a']){let m='SOUND CHECK '+f;try{const r=await raw(f+'.mp3');m+=' raw='+r.status+'/'+r.ok;const g=await fetch(f+'.mp3');m+=' game='+g.status+'/'+g.ok;const b=await new OfflineAudioContext(2,44100,44100).decodeAudioData(await g.arrayBuffer());m+=' seconds='+b.duration.toFixed(1)}catch(e){m+=' FAILED '+e}console.log(m)}},3000));
 setInterval(()=>{const l=document.getElementById('load'),t=document.getElementById('title');console.log('PAGE STATE loading='+!!l+' title='+!!(t&&!t.hidden)+' size='+innerWidth+'x'+innerHeight+' cutout='+getComputedStyle(document.querySelector('header')).paddingTop)},5000);
 </script><style>/* simulator test only */*,*::before,*::after{animation:none!important;transition:none!important}</style>'''
 assert '<head>' in s; open(p,'w').write(s.replace('<head>','<head>'+shim,1))
 P
+  ;;
+sound) # instead of the game, a page that loads the sound files and writes the answers where the picture shows them
+  cat > www/index.html <<'H'
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<body style="font:15px/1.5 monospace;padding:80px 10px;background:#fff;color:#000"><div id="o">Checking</div>
+<script>window.raw=window.fetch.bind(window)</script><script src="lib/sound.js"></script><script>
+(async()=>{const o=document.getElementById('o');o.innerHTML='file: iPhone says / game gets / length';
+for(const f of ['music/menu','music/cars','music/orcs','music/graveyard-surf','music/neon-static','music/wasteland-blues','sfx/win','voice/k1a','voice/h20a']){let m=f;
+try{const r=await raw(f+'.mp3');m+=': '+r.status+' '+(r.ok?'ok':'not ok');const g=await fetch(f+'.mp3');m+=' / '+g.status+' '+(g.ok?'ok':'not ok');const b=await new OfflineAudioContext(2,44100,44100).decodeAudioData(await g.arrayBuffer());m+=' / '+b.duration.toFixed(1)+'s'}catch(e){m+=' FAILED '+e}
+o.append(document.createElement('br'),m)}o.append(document.createElement('br'),'finished')})()</script>
+H
   ;;
 run)
   ID=$(node -p "require('./capacitor.config.json').appId"); ok=1
