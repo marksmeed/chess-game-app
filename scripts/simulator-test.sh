@@ -43,6 +43,8 @@ run)
   # stdout from the app includes the page's console messages
   lim 90 xcrun simctl launch --stdout="$PWD/$OUT/app-out.txt" --stderr="$PWD/$OUT/app-err.txt" "$UDID" "$ID" && note launched || { note "launch FAILED ($?)"; ok=0; }
   sleep 15; shot 1-after-15s
+  # the sound page has said all it has to say, and the longer the Mac runs the likelier it locks up
+  if grep -q "iPhone says" www/index.html; then [ -s "$OUT/1-after-15s.png" ] || ok=0; kill $DOG 2>/dev/null; pkill -9 launchd_sim; [ $ok = 1 ]; exit; fi
   sleep 25; shot 2-after-45s
   lim 60 xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep "$ID" >> "$OUT/steps.txt" && note "still running" || { note "app not running"; ok=0; }
   lim 60 xcrun simctl terminate "$UDID" "$ID"; lim 60 xcrun simctl shutdown "$UDID"
