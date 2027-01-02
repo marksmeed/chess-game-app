@@ -4,3 +4,7 @@ build/
 *.p8
 *.p12
 *.mobileprovision
+*.jks
+*.keystore
+*.aab
+*.apk
