@@ -2,17 +2,19 @@
 name: Wi-Fi test app
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths: ['sidecar-wifi-test/**', '.github/workflows/wifi-test.yml']
 permissions:
   contents: read
 concurrency:
-  group: wifi-test-${{ github.ref }}
+  group: wifi-test-${{ github.ref }}-${{ github.event.action == 'labeled' }}
   cancel-in-progress: true
 defaults:
   run:
     working-directory: sidecar-wifi-test
 jobs:
   iphone:
+    if: ${{ github.event.action != 'labeled' }}
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
@@ -38,6 +40,7 @@ jobs:
           for k in CFBundleIdentifier NSLocalNetworkUsageDescription NSBonjourServices:0; do /usr/libexec/PlistBuddy -c "Print $k" "$APP/Info.plist"; done
           ls "$APP/public"
   android:
+    if: ${{ github.event.action != 'labeled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -58,3 +61,39 @@ jobs:
         env:
           IMG: ${{ matrix.image }}
         run: bash test/android-phone.sh
+  # Putting the label "testflight" on the pull request sends this test app, and only this one, to TestFlight
+  testflight:
+    if: ${{ github.event.action == 'labeled' && github.event.label.name == 'testflight' }}
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.pull_request.head.sha }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npx cap sync ios && mkdir -p build
+      # Unsigned on purpose, as for the chess app. The export below signs it
+      - name: Compile for a real iPhone
+        run: |
+          set -eo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath build/App.xcarchive CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO archive | tee build/archive.log | grep -E "error:|ARCHIVE"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' build/App.xcarchive/Products/Applications/App.app/Info.plist)" = com.collieandhen.sidecartest
+      - name: Sign and send to TestFlight
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -eo pipefail
+          P8="$RUNNER_TEMP/key.p8"; trap 'rm -f "$P8"' EXIT; (umask 077; printf '%s\n' "$KEY" > "$P8")
+          cat > build/export.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out -allowProvisioningUpdates -authenticationKeyPath "$P8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
